@@ -7,7 +7,7 @@
 //   aparte que no depende de VERSION, así la última copia sobrevive a las actualizaciones de la web.
 // - Otros dominios no pasan por aquí (la web no pide nada fuera).
 // Al cambiar la lista PRECACHE o los archivos que se sirven desde la caché, sube VERSION.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `gpu-universe-${VERSION}`;
 const NEWS_CACHE = 'gpu-universe-news';
 

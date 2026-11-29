@@ -915,3 +915,146 @@ y noticias sin imágenes de los medios.
   pasa, las noticias dejan de actualizarse: la web seguiría mostrando «Actualizado hace X días», que
   es honesto, y GitHub avisa por correo para reactivarlas.
 - Las ejecuciones programadas pueden retrasarse en horas de mucha carga de GitHub.
+
+---
+
+# Visor 3D de Aprender: aspecto realista ✅ (29/11/2026; en local, sin commit)
+
+Punto de partida: `bf7e83c`, árbol limpio, `npm test` 166/166. El modelo eran cajas y cilindros
+sin detalle, con colores lavados (sin gestión de color ni tone mapping), metales sin reflejos y
+sombras duras; el resaltado solo cambiaba el color de la pieza.
+
+**Qué cambia** (`js/learn-3d.js`)
+
+No cambian la tabla `PARTS`, las claves de traducción, los ids de pieza (cada malla guarda
+`userData.part`), la lista de piezas, el panel ni el aviso sin WebGL (`.learn-fallback` / `no-webgl`).
+
+*Color, luz y sombras*
+- Gestión de color activada, salida sRGB y tone mapping ACES (`ACESFilmicToneMapping`).
+  - Exposición, entorno, luces, sombra del suelo y brillos de acento y de resaltado se ajustan por
+    tema en la tabla `LOOK`.
+- Entorno `RoomEnvironment` + `PMREMGenerator`, generado en local (sin descargar HDRI): los metales
+  reflejan.
+- Luz principal con sombra y contraluz, teñido con el color de acento en el tema oscuro.
+  - `updateLighting` y su `MutationObserver` siguen; ahora también reaccionan a `data-accent`.
+- Sombras **VSM**, con la cámara de la sombra ajustada a la tarjeta (esfera de radio 9,6 que la
+  contiene en cualquier giro) y un suelo con `ShadowMaterial`: la tarjeta ya no flota.
+  - **No se usa `PCFSoftShadowMap`**: en r186 ya no existe (Three avisa en la consola y usa PCF), y PCF
+    es lo que provoca el aviso de Firefox, porque compara la textura de profundidad con filtrado
+    lineal. VSM la lee sin comparación.
+  - Si la GPU no puede dibujar en coma flotante, se usa PCF.
+
+*Modelo (procedural, sin archivos .glb)*
+- **PCB** con esquinas redondeadas y pestaña PCIe con su muesca.
+  - Textura `CanvasTexture` de color + mapa ORM (relieve, rugosidad y metal), dibujada con una semilla
+    para que salga siempre igual.
+  - Pistas: carriles PCIe entre las memorias, bus de memoria y buses sueltos.
+  - Además, vías, cobre al aire, serigrafía, logotipo y etiqueta.
+  - 240 componentes SMD.
+- **Chip**: sustrato verde con condensadores, marco metálico y die de silicio pulido.
+- **Memoria**: 16 chips GDDR7, como la RTX 5090 de la ficha, con su serigrafía.
+- **VRM**:
+  - 14 fases, cada una con MOSFET, bobina cilíndrica con espiras de cobre y condensador;
+  - 4 condensadores de entrada.
+- **Conector 12V-2x6** con 12 + 4 contactos dorados.
+- **Contactos PCIe** separados, en las dos caras.
+- **Soporte**: huecos de 1 HDMI y 3 DisplayPort, rejillas y pestaña del tornillo.
+- **Disipador**: 89 aletas, base niquelada y 6 heatpipes de cobre en U (`TubeGeometry`).
+- **Carcasa**: tapa con los huecos de los ventiladores, faldones y una línea de luz con el color de
+  acento (emissive).
+- **Ventiladores**: 9 aspas curvas y torcidas, con sombreado suave, aro, buje con anillo de acento y
+  brazos.
+- Lo que se repite va en `InstancedMesh`, y cada pieza comparte sus materiales. En total, 36 mallas
+  y ~68.000 triángulos.
+
+*Selección y capas*
+- **Resaltado**: pulso suave del emissive con el color de acento. Con movimiento reducido, brillo fijo.
+- **Cámara**: va a la pieza con una transición de 0,9 s sobre `controls.target`.
+  - Cada pieza tiene su ángulo: el soporte desde fuera, la placa trasera desde abajo, el conector de
+    alimentación por su boca…
+  - Al deseleccionar vuelve a `CAMERA_HOME`.
+  - Con una pieza elegida se para el giro automático.
+- **Encuadre**: el modelo se centra en el hueco que dejan la barra y los paneles (`setViewOffset`),
+  también en la vista inicial.
+  - En escritorio queda a la derecha del panel.
+  - En móvil queda entre el panel de arriba y la hoja de la pieza.
+- **Vista explosionada**: al cambiar de capa, la carcasa y el disipador suben y se desvanecen
+  (0,7 s).
+  - Los materiales de esas capas son transparentes desde el principio, así no se recompila nada.
+- Con movimiento reducido, todo sin animación.
+
+*Rendimiento*
+- Siguen el dibujo bajo demanda, el `IntersectionObserver` y la pausa con la pestaña oculta.
+- **Calidad según el equipo** (puntero táctil, ≤ 4 núcleos o ≤ 4 GB de memoria): densidad de
+  píxeles 1,5, sombra de 512 y texturas a la mitad.
+  - Si con el giro no llega a 40 fps, baja la densidad a 1 y después la sombra.
+- **Shaders compilados antes del primer dibujo**:
+  - Con `KHR_parallel_shader_compile` (Chrome, Edge, Safari), en paralelo, también los del entorno.
+    Para estos se usan piezas internas de `PMREMGenerator`; si no están, se salta el paso. Sin esto,
+    `fromScene` bloqueaba 300-400 ms en Chrome con la caché vacía.
+  - Sin esa extensión (Firefox), se enlazan de uno en uno cediendo el hilo, en vez de ~0,5 s seguidos
+    en el primer fotograma.
+  - El shader de convolución de PMREM deja un aviso inofensivo del compilador HLSL de ANGLE en
+    Windows (X4122). Three deja de revisar el registro de los shaders solo mientras se genera el
+    entorno.
+- Las texturas grandes se suben a la GPU antes del primer fotograma (`initTexture`).
+
+*Three.js* (`vendor/three/`)
+- `entry.js`:
+  - clases nuevas, más los módulos `RoomEnvironment` y `RoundedBoxGeometry`;
+  - fuera las que ya no se usan (`ColorManagement`, `LinearSRGBColorSpace`, `AmbientLight` y
+    `PointLight`).
+- `three-viewer.min.js` regenerado con esbuild 0.25.12 y Three.js 0.186.1, en una carpeta temporal
+  fuera del proyecto.
+  - Tamaño: **560.254 → 600.773 bytes (+40,5 KB, +7,2 %)**; con gzip, 139.385 → 151.523 (+12,1 KB).
+  - Antes se comprobó que el `entry.js` anterior da el archivo publicado byte a byte (salvo finales de
+    línea).
+- `README.md`: pasos con la versión exacta de esbuild y aviso sobre las piezas internas de PMREM.
+- `sw.js`: `VERSION` pasa a `v4`, porque cambian dos archivos precacheados.
+
+**Cómo se ha comprobado**
+- `npm test`: 166/166 en ~22 s; `shell --check` correcto. No cambia ninguna prueba.
+- **Capturas** antes y después en `screenshots/visor-3d/` (carpeta ignorada por git), con láminas lado a
+  lado en `comparacion/`.
+  - Hechas con Playwright y movimiento reducido para que sean estables.
+  - Chrome, Firefox y WebKit × escritorio 1440×900 y móvil 390×844 × claro y oscuro × es y de.
+  - Además, en español: chip elegido, «Sin carcasa» y «Solo PCB».
+  - Después: 24 vistas con WebGL, **0 errores y 0 avisos de la web** (solo el del service worker
+    bloqueado por la herramienta) y 0 con scroll horizontal.
+  - **El aviso de WebGL de Firefox desaparece** (estaba en la referencia desde el 30/09).
+- **Con animaciones** (Chrome y Firefox):
+  - capas a mitad de la explosión;
+  - transición y pulso de la VRAM;
+  - vuelta a `CAMERA_HOME` al deseleccionar;
+  - un clic sobre el modelo elige «Ventilador» (raycast con `InstancedMesh`) y marca su chip en la
+    lista.
+- **Movimiento reducido** (Chrome y WebKit):
+  - capas y cámara ya en su sitio a los 60 ms del clic;
+  - 0 fotogramas por segundo en reposo, con una pieza elegida y tras cambiar a tema claro y acento
+    ámbar, que se aplican en caliente.
+- **Carga**: navegador en frío, mediana de 3 pasadas.
+
+  | | Antes | Después |
+  |---|---|---|
+  | Chrome escritorio: primer fotograma 3D | 680 ms | ~1.110 ms |
+  | Firefox escritorio: primer fotograma 3D | 543 ms | ~1.360 ms |
+  | Chrome móvil con CPU ×4: FCP / LCP | 464 / 464 ms | 468 / 468 ms |
+  | Chrome móvil con CPU ×4: TBT | 0 ms | 17 ms |
+  | Chrome móvil con CPU ×4: primer fotograma 3D | 745 ms | 1.213 ms |
+
+  - El primer pintado de la página no cambia.
+  - El modelo tarda ~0,5 s más en aparecer en Chrome y ~0,8 s más en Firefox: hay más shaders y se
+    genera el entorno.
+  - En Chrome no bloquea el hilo: con la CPU ×4, ninguna tarea nueva pasa de ~65 ms.
+
+**Pendiente**
+- Tu revisión y el commit (no se ha tocado git).
+- Una pasada de Lighthouse en Aprender. Aquí se ha medido con la CPU limitada ×4 por CDP, sin
+  Lighthouse.
+
+**Riesgos**
+- El precompilado del entorno usa piezas internas de `PMREMGenerator` de r186 (anotado en
+  `vendor/three/README.md`). Si cambian al actualizar Three.js, el visor funciona igual, pero vuelve
+  el bloqueo de 300-400 ms.
+- En Firefox, generar el entorno sigue siendo un bloque de ~0,4 s. Casi todo es un único shader (la
+  convolución GGX), que no se puede repartir.
