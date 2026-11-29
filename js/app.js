@@ -692,18 +692,20 @@ window.gridLimits = {
   gaming: 12,
   workstation: 12,
   mobile: 12,
-  server: 12
+  server: 12,
+  cpu: 12
 };
 
-function renderWithPagination(container, sortedItems, limitKey, buildCardFn) {
+// labels: textos propios del catálogo (los de CPU dicen «CPUs»): { loadMore, noResults }
+function renderWithPagination(container, sortedItems, limitKey, buildCardFn, labels = {}) {
   const currentLimit = window.gridLimits[limitKey];
   const visibleItems = sortedItems.slice(0, currentLimit);
-  
+
   if (!sortedItems.length) {
     const canReset = typeof window.resetFilters === 'function';
     container.innerHTML = window.stateHtml({
       icon: window.GPUIcons ? window.GPUIcons.search : '',
-      title: window.tr('catalog.no_results', window.tr('ui.no_results', 'No se encontraron resultados')),
+      title: labels.noResults || window.tr('catalog.no_results', window.tr('ui.no_results', 'No se encontraron resultados')),
       hint: window.tr('catalog.no_results_hint', ''),
       action: canReset ? `<button type="button" class="btn-load-more" data-reset-filters><span aria-hidden="true">↺</span> ${window.escapeHtml(window.tr('catalog.reset', 'Restablecer'))}</button>` : ''
     });
@@ -722,7 +724,7 @@ function renderWithPagination(container, sortedItems, limitKey, buildCardFn) {
   
   if (sortedItems.length > currentLimit) {
     const remaining = window.tr('catalog.remaining', '{n} restantes', { n: sortedItems.length - currentLimit });
-    btnContainer.innerHTML = `<button type="button" class="btn-load-more" data-load-more="${window.escapeHtml(limitKey)}">${window.tr('catalog.load_more', 'Ver más GPUs')} <small class="load-more-count">${remaining}</small> <span class="arrow" aria-hidden="true">↓</span></button>`;
+    btnContainer.innerHTML = `<button type="button" class="btn-load-more" data-load-more="${window.escapeHtml(limitKey)}">${labels.loadMore || window.tr('catalog.load_more', 'Ver más GPUs')} <small class="load-more-count">${remaining}</small> <span class="arrow" aria-hidden="true">↓</span></button>`;
   } else {
     btnContainer.innerHTML = '';
   }
@@ -749,9 +751,14 @@ document.addEventListener('click', e => {
 // ===== LÓGICA DE RENDERIZADO =====
 
 
+// Páginas de otros componentes (js/cpu.js…): registran aquí su función de pintado, que renderAll
+// llama con los filtros ya aplicados
+window.pageRenderers = window.pageRenderers || [];
+
 window.renderAll = function() {
   // La página gaming (escritorio + portátiles) se gestiona en js/gaming.js
   if (typeof window.renderGamingPage === 'function') window.renderGamingPage();
+  window.pageRenderers.forEach(render => render());
 
   const wg = document.getElementById('workstation-grid');
   if (wg) {
@@ -1150,7 +1157,14 @@ window.openGpuModal = function(name, trigger) {
       <a class="btn-modal-compare" href="${comparePath}?a=${encodeURIComponent(gpu.name)}"><span aria-hidden="true">⚖️</span> ${window.tr('catalog.compare', 'Comparar')}</a>
     </div>
   `;
+  window.showModal(trigger);
+};
 
+// Abre el modal (#gpu-modal) con lo que ya hay en #modal-body; también lo usan las fichas de CPU.
+// trigger: elemento que lo abrió, para devolverle el foco al cerrar
+window.showModal = function(trigger) {
+  const modalOverlay = document.getElementById('gpu-modal');
+  if (!modalOverlay) return;
   const alreadyOpen = modalOverlay.classList.contains('active');
   if (!alreadyOpen) {
     const focusableTrigger = trigger && (trigger.matches('button, a[href]') ? trigger : trigger.querySelector('button, a[href]'));
@@ -1262,8 +1276,53 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Search
-  const searchInput = document.getElementById('gpu-search');
+  // Selector de componente de la barra (botón que despliega una lista de enlaces): Esc lo cierra y
+  // devuelve el foco al botón; también se cierra al hacer clic fuera o al salir el foco. Las flechas
+  // recorren los enlaces. En el menú móvil se despliega dentro del panel.
+  const compBtn = document.getElementById('comp-btn');
+  const compMenu = document.getElementById('comp-menu');
+  if (compBtn && compMenu) {
+    const compWrap = compBtn.closest('.nav-comp') || compBtn.parentElement;
+    const compLinks = () => [...compMenu.querySelectorAll('a[href]')];
+    const isCompOpen = () => !compMenu.hidden;
+    const setComp = open => {
+      compMenu.hidden = !open;
+      compBtn.setAttribute('aria-expanded', String(open));
+      compWrap.classList.toggle('is-open', open);
+    };
+    compBtn.addEventListener('click', () => setComp(!isCompOpen()));
+    // Esc solo cierra la lista: el menú móvil, si está abierto, sigue abierto (se cierra con otro Esc).
+    // Se escucha en el documento en fase de captura porque Safari/WebKit no da el foco al botón al
+    // tocarlo: la tecla no llegaría al selector
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !isCompOpen()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setComp(false);
+      compBtn.focus();
+    }, true);
+    compWrap.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const links = compLinks();
+      if (!links.length) return;
+      e.preventDefault();
+      if (!isCompOpen()) setComp(true);
+      const index = links.indexOf(document.activeElement);
+      const next = e.key === 'ArrowDown'
+        ? links[index < 0 ? 0 : (index + 1) % links.length]
+        : links[index < 0 ? links.length - 1 : (index - 1 + links.length) % links.length];
+      next.focus();
+    });
+    compWrap.addEventListener('focusout', e => {
+      if (isCompOpen() && e.relatedTarget && !compWrap.contains(e.relatedTarget)) setComp(false);
+    });
+    document.addEventListener('click', e => {
+      if (isCompOpen() && !compWrap.contains(e.target)) setComp(false);
+    });
+  }
+
+  // Search (catálogo de GPU o, con data-catalog-search, el de otro componente)
+  const searchInput = document.getElementById('gpu-search') || document.querySelector('[data-catalog-search]');
   if (searchInput) {
     let searchTimeout;
     searchInput.addEventListener('input', (e) => {

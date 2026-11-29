@@ -37,6 +37,10 @@
   const PAGES = ['home', 'gaming', 'workstation', 'server', 'compare', 'history', 'learn', 'tools', 'levels'];
   const TOOLS = ['upgrade', 'psu', 'vram'];
   const LAYERS = ['full', 'pcb-cooler', 'pcb-only'];
+  // CPU (desde la Fase 1): dan XP con sus propios topes, pero no entran en las listas de los logros
+  // de GPU (viewed, compares, layers, tools, quizCount), que siguen contando lo mismo que antes
+  const CPU_LAYERS = ['cpu-full', 'cpu-no-ihs', 'cpu-socket'];
+  const CPU_TOOLS = ['cpu-upgrade', 'cpu-platform', 'cpu-power'];
 
   const ACHIEVEMENTS = [
     { id: 'first_view', icon: 'eye', goal: 1, value: s => s.viewed.length },
@@ -229,18 +233,37 @@
         break;
       }
       case 'quiz':
+        // Recomendador de CPU: su propio tope diario
+        if (payload === 'cpu') {
+          award('quiz', XP.quiz, `quiz:cpu:${day}`);
+          break;
+        }
         state.quizCount++;
         award('quiz', XP.quiz, `quiz:${day}`);
         break;
       case 'layer':
         if (LAYERS.includes(payload) && addUnique(state.layers, payload)) award('layer', XP.layer);
+        else if (CPU_LAYERS.includes(payload)) award('layer', XP.layer, `layer:${payload}`);
         break;
       case 'tool':
         if (TOOLS.includes(payload)) {
           addUnique(state.tools, payload);
           award('tool', XP.tool, `tool:${payload}:${day}`);
+        } else if (CPU_TOOLS.includes(payload)) {
+          award('tool', XP.tool, `tool:${payload}:${day}`);
         }
         break;
+      // Ficha de una CPU: una vez por modelo
+      case 'cpuView':
+        if (typeof payload === 'string' && payload) award('cpuView', XP.view, `cpuview:${payload}`);
+        break;
+      // Comparación de CPUs: una vez por combinación
+      case 'cpuCompare': {
+        const names = (payload || []).filter(Boolean);
+        if (names.length < 2) break;
+        award('compare', XP.compare, `cpucmp:${[...names].sort().join('|')}`);
+        break;
+      }
       case 'lang':
         addUnique(state.langs, payload);
         break;
@@ -353,7 +376,7 @@
   }
 
   window.GPUProgress = {
-    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, COLORS,
+    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, COLORS,
     award: awardAndSave, track, start, levelFor, levelInfo, isUnlocked, unlockLevel,
     getState, achievementList, getAccent, setAccent, reset, today
   };

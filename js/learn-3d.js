@@ -1,11 +1,14 @@
-// ===== VISOR 3D DE UNA GPU (pages/learn.html) =====
+// ===== VISOR 3D DE UNA GPU O UNA CPU (pages/learn.html y pages/cpu-learn.html) =====
 // Script clásico: prepara los textos y la lista de piezas, comprueba WebGL y solo entonces carga
 // Three.js (módulo ES local en vendor/three). Sin WebGL, las piezas se pueden leer igualmente.
+// El modelo sale de data-model en #learn-section: "gpu" (por defecto) o "cpu". Los dos comparten la
+// escena, las capas, la selección de piezas, el encuadre de la cámara y los ajustes de rendimiento.
 (function () {
   const section = document.getElementById('learn-section');
   const container = document.getElementById('canvas-container');
   if (!section || !container) return;
 
+  const MODEL = section.dataset.model === 'cpu' ? 'cpu' : 'gpu';
   const T = key => window.tr(key, '');
   const THREE_URL = new URL('../vendor/three/three-viewer.min.js', document.currentScript.src).href;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,6 +33,44 @@
   // Capa en la que se ve cada pieza al elegirla en la lista (las demás son de la placa: 'pcb-only')
   const PART_LAYER = { heatsink: 'pcb-cooler', shroud: 'full', fan: 'full' };
 
+  // Piezas de la CPU. Las cifras de ejemplo son del Ryzen 9 9950X, las mismas de js/data-cpu.js:
+  // 16 núcleos y 32 hilos, 64 MB de L3, 5,7 GHz de turbo, DDR5-5600 y zócalo AM5.
+  // `v:` es una clave traducible de cpu_learn.val; el resto se muestra tal cual.
+  const CPU_PARTS = {
+    ihs: [['material', { v: 'ihs_material' }], ['function', { v: 'ihs_function' }]],
+    ccd: [['cores', '16 / 32'], ['l3', '64 MB'], ['boost', { v: 'boost_9950x' }], ['function', { v: 'ccd_function' }]],
+    iod: [['memory', 'DDR5-5600'], ['function', { v: 'iod_function' }]],
+    substrate: [['function', { v: 'substrate_function' }]],
+    contacts: [['type', { v: 'contacts_type' }], ['socket', 'AM5']],
+    socket: [['socket', 'AM5'], ['function', { v: 'socket_function' }]],
+    caps: [['function', { v: 'caps_function' }]]
+  };
+  const RYZEN_9950X_EXAMPLES = ['ccd', 'iod', 'contacts', 'socket'];
+  // Capa de cada pieza de la CPU: la tapa tapa los chips y los contactos solo se ven fuera del zócalo
+  const CPU_PART_LAYER = { ihs: 'cpu-full', contacts: 'cpu-socket', socket: 'cpu-socket' };
+
+  // Lo que cambia entre modelos en los paneles: piezas, capas y claves de texto. Las claves se
+  // escriben enteras (sin prefijo variable) para que las pruebas de traducciones las encuentren.
+  const UI = MODEL === 'cpu'
+    ? {
+      parts: CPU_PARTS, examples: RYZEN_9950X_EXAMPLES, partLayer: CPU_PART_LAYER,
+      firstLayer: 'cpu-full', partDefault: 'cpu-no-ihs',
+      title: id => T(`cpu_learn.parts.${id}.title`),
+      desc: id => T(`cpu_learn.parts.${id}.desc`),
+      stat: key => T(`cpu_learn.stat.${key}`),
+      val: key => T(`cpu_learn.val.${key}`),
+      note: () => T('cpu_learn.example_note')
+    }
+    : {
+      parts: PARTS, examples: RTX_5090_EXAMPLES, partLayer: PART_LAYER,
+      firstLayer: 'full', partDefault: 'pcb-only',
+      title: id => T(`learn.parts.${id}.title`),
+      desc: id => T(`learn.parts.${id}.desc`),
+      stat: key => T(`learn.stat.${key}`),
+      val: key => T(`learn.val.${key}`),
+      note: () => T('learn.example_note')
+    };
+
   const els = {
     panel: document.getElementById('part-info-panel'),
     title: document.getElementById('part-title'),
@@ -49,21 +90,21 @@
       els.stats.innerHTML = '';
       return;
     }
-    els.title.textContent = T(`learn.parts.${selectedId}.title`);
-    els.desc.textContent = T(`learn.parts.${selectedId}.desc`);
-    const rows = PARTS[selectedId].map(([label, value]) => `
+    els.title.textContent = UI.title(selectedId);
+    els.desc.textContent = UI.desc(selectedId);
+    const rows = UI.parts[selectedId].map(([label, value]) => `
       <div class="part-stat">
-        <span class="part-stat-label">${esc(T(`learn.stat.${label}`))}</span>
-        <span class="part-stat-value">${esc(typeof value === 'object' ? T(`learn.val.${value.v}`) : value)}</span>
+        <span class="part-stat-label">${esc(UI.stat(label))}</span>
+        <span class="part-stat-value">${esc(typeof value === 'object' ? UI.val(value.v) : value)}</span>
       </div>`).join('');
-    const note = RTX_5090_EXAMPLES.includes(selectedId) ? `<p class="part-note">${esc(T('learn.example_note'))}</p>` : '';
+    const note = UI.examples.includes(selectedId) ? `<p class="part-note">${esc(UI.note())}</p>` : '';
     els.stats.innerHTML = rows + note;
   }
 
   function renderList() {
     if (!els.list) return;
-    els.list.innerHTML = Object.keys(PARTS).map(id => `
-      <li><button type="button" class="part-chip${id === selectedId ? ' active' : ''}" data-part="${id}" aria-pressed="${id === selectedId}">${esc(T(`learn.parts.${id}.title`))}</button></li>`).join('');
+    els.list.innerHTML = Object.keys(UI.parts).map(id => `
+      <li><button type="button" class="part-chip${id === selectedId ? ' active' : ''}" data-part="${id}" aria-pressed="${id === selectedId}">${esc(UI.title(id))}</button></li>`).join('');
   }
 
   function selectPart(id, fromModel) {
@@ -74,7 +115,7 @@
     if (viewer && !fromModel) viewer.highlight(id);
   }
 
-  let currentLayer = 'full';
+  let currentLayer = UI.firstLayer;
   function setLayer(mode) {
     currentLayer = mode;
     els.layerBtns.forEach(b => {
@@ -97,9 +138,9 @@
       if (!btn) return;
       const id = btn.dataset.part;
       if (id === selectedId) return selectPart(null);
-      // Muestra la capa en la que se ve la pieza: las de la placa quedan tapadas por el disipador
-      // y la carcasa, y el disipador por la carcasa
-      setLayer(PART_LAYER[id] || 'pcb-only');
+      // Muestra la capa en la que se ve la pieza: en la GPU, las de la placa quedan tapadas por el
+      // disipador y la carcasa, y el disipador por la carcasa; en la CPU, los chips por la tapa
+      setLayer(UI.partLayer[id] || UI.partDefault);
       selectPart(id);
     });
   }
@@ -126,7 +167,7 @@
 
   renderPart();
   renderList();
-  setLayer('full');
+  setLayer(UI.firstLayer);
 
   if (!hasWebGL()) {
     showFallback();
@@ -188,8 +229,14 @@
     const scene = new THREE.Scene();
     scene.background = null; // transparente: se ve el fondo CSS
 
+    // Medidas de cada modelo: posición de la cámara al empezar, radio de la esfera que lo contiene
+    // (para la cámara de la sombra), altura del modelo y del suelo, y cuánto se aleja la cámara en
+    // pantallas verticales (la tarjeta mide 16 × 8; la CPU, con su trozo de placa base, 10 × 10)
+    const SCENE = MODEL === 'cpu'
+      ? { cameraHome: [9.5, 9.5, 11.5], radius: 7.8, groupY: -0.5, floorY: -0.66, portrait: 0.9, portraitMax: 1.8 }
+      : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
     const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
-    const CAMERA_HOME = [15, 12, 18];
+    const CAMERA_HOME = SCENE.cameraHome;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     // Color gestionado: los colores se dan en sRGB, la luz se calcula en lineal y la salida vuelve a
@@ -261,8 +308,8 @@
     const rimLight = new THREE.DirectionalLight(0xffffff);
     rimLight.position.set(-12, 5, -10);
     scene.add(keyLight, rimLight);
-    // La cámara de la sombra abarca solo la tarjeta: una esfera de radio 9,6 la contiene en cualquier giro
-    const R = 9.6;
+    // La cámara de la sombra abarca solo el modelo: una esfera de radio R lo contiene en cualquier giro
+    const R = SCENE.radius;
     const lightDist = keyLight.position.length();
     Object.assign(keyLight.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: lightDist - R - 2, far: lightDist + R + 2 });
     keyLight.shadow.camera.updateProjectionMatrix();
@@ -279,25 +326,30 @@
     }
     setShadowQuality(Q.shadowMap, Q.shadowRadius, Q.blurSamples);
 
-    // Suelo invisible que solo recibe la sombra, para que la tarjeta no "flote"
+    // Suelo invisible que solo recibe la sombra, para que el modelo no "flote"
     const floorMat = new THREE.ShadowMaterial({ opacity: 0.5 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.22;
+    floor.position.y = SCENE.floorY;
     floor.receiveShadow = true;
     scene.add(floor);
 
     await yieldToMain();
     // ----- Materiales -----
-    // Cada pieza tiene los suyos (compartidos entre sus mallas) para poder resaltarla sola. Los de la
-    // carcasa, los ventiladores y el disipador son transparentes desde el principio (con opacidad 1):
-    // así se desvanecen en la vista explosionada sin tener que recompilar shaders.
-    const LAYER_OF = { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
+    // Cada pieza tiene los suyos (compartidos entre sus mallas) para poder resaltarla sola. Los de las
+    // piezas que se desvanecen en la vista explosionada (en la GPU, carcasa, ventiladores y disipador;
+    // en la CPU, la tapa) son transparentes desde el principio (con opacidad 1): así no hay que
+    // recompilar shaders.
+    // LAYER_OF: capa (grupo) de cada pieza; las que no salen van en la base (la PCB o la placa base).
+    const LAYER_OF = MODEL === 'cpu'
+      ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
+      : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
+    const FADES = MODEL === 'cpu' ? ['ihs'] : ['heatsink', 'shroud', 'fan'];
     const partMats = {};
     const accentMats = [];
     const accent = new THREE.Color();
     function mat(part, color, roughness, metalness, extra = {}) {
-      const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, transparent: !!LAYER_OF[part], ...extra });
+      const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, transparent: FADES.includes(part), ...extra });
       m.userData.emissive = m.emissive.clone();
       m.userData.glow = m.emissiveIntensity;
       (partMats[part] = partMats[part] || []).push(m);
@@ -310,11 +362,21 @@
       return m;
     }
 
-    const gpuGroup = new THREE.Group();
-    const layers = { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
-    gpuGroup.add(layers.pcb, layers.heatsink, layers.shroud);
-    gpuGroup.position.y = -1;
-    scene.add(gpuGroup);
+    // Grupos: en la GPU, PCB, disipador y carcasa; en la CPU, la placa base con el zócalo, el
+    // procesador (que sale del zócalo) y su tapa, que va dentro del procesador
+    const modelGroup = new THREE.Group();
+    const layers = MODEL === 'cpu'
+      ? { base: new THREE.Group(), pkg: new THREE.Group(), ihs: new THREE.Group() }
+      : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
+    const BASE_LAYER = MODEL === 'cpu' ? 'base' : 'pcb';
+    if (MODEL === 'cpu') {
+      layers.pkg.add(layers.ihs);
+      modelGroup.add(layers.base, layers.pkg);
+    } else {
+      modelGroup.add(layers.pcb, layers.heatsink, layers.shroud);
+    }
+    modelGroup.position.y = SCENE.groupY;
+    scene.add(modelGroup);
 
     const meshesByPart = {};
     const interactable = [];
@@ -325,13 +387,22 @@
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData.part = part;
-      layers[LAYER_OF[part] || 'pcb'].add(mesh);
+      layers[LAYER_OF[part] || BASE_LAYER].add(mesh);
       interactable.push(mesh);
       (meshesByPart[part] = meshesByPart[part] || []).push(mesh);
       return mesh;
     }
+    // Decoración que no es una pieza de la lista (la placa base alrededor del zócalo): no se puede
+    // elegir ni se resalta
+    function addStatic(mesh, [x, y, z] = [0, 0, 0]) {
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      layers[BASE_LAYER].add(mesh);
+      return mesh;
+    }
     // Lo que se repite va en una InstancedMesh (una sola llamada de dibujo). Cada copia:
-    // [x, y, z, giro en Y, escala X, escala Y, escala Z]
+    // [x, y, z, giro en Y, escala X, escala Y, escala Z]. Con part = null es decoración (addStatic).
     const dummy = new THREE.Object3D();
     function instances(part, geometry, material, list) {
       const mesh = new THREE.InstancedMesh(geometry, material, list.length);
@@ -342,7 +413,7 @@
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       });
-      return add(part, mesh);
+      return part ? add(part, mesh) : addStatic(mesh);
     }
 
     // ----- Geometrías auxiliares -----
@@ -380,425 +451,654 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 
-    // ----- Distribución de la placa -----
-    // Medidas en unidades de la escena (1 ≈ 19 mm). x a lo largo de la tarjeta; z a lo ancho, con el
-    // conector PCIe en el borde z = +4 y la alimentación en el borde z = -4. La cara de la PCB está en y = 0,092.
-    const TOP = 0.092;
-    // 16 chips de memoria alrededor del chip gráfico, como la RTX 5090: [x, z, girado]
-    const VRAM = [];
-    [-2, -1, 0, 1, 2].forEach(x => VRAM.push([x, -2.05, false], [x, 2.05, false]));
-    [-0.8, 0, 0.8].forEach(z => VRAM.push([-2.25, z, true], [2.25, z, true]));
-    // Fases del VRM a cada lado del chip: etapa de potencia (MOSFET), bobina y condensador
-    const PHASES = [-2.4, -1.6, -0.8, 0, 0.8, 1.6, 2.4];
-    const VRM_X = { stage: 3.05, choke: 3.6, cap: 4.2 };
-    const BULK_CAPS = [[5.15, -3.3], [5.6, -3.3], [5.15, -2.85], [5.6, -2.85]];
-    const POWER = { x: 6.9, z: -3.5 };
-    // Salidas de vídeo en el soporte: [z, tipo, ancho, alto]
-    const PORTS = [[-2.4, 0.78, 0.27], [-1.1, 0.86, 0.3], [0.2, 0.86, 0.3], [1.5, 0.86, 0.3]];
-    // Tres ventiladores grandes que llenan el largo de la tapa (15,84), como en una gráfica real: los
-    // huecos (radio 2,48) y los cuatro tabiques (en los extremos y entre huecos) se reparten por igual,
-    // 3 × 4,96 + 4 × 0,24 = 15,84
-    const FAN_HOLE = 2.48;
-    const FANS_X = [-5.2, 0, 5.2];
-    const HOLES =[[-3.35, -3.05], [3.35, -3.05], [-3.35, 3.05], [3.35, 3.05], [7.55, 3.55]];
+    // ===== Modelo de la GPU =====
+    // Devuelve sus capas para la vista explosionada, cuándo se ve cada pieza, desde dónde se mira y
+    // la animación de los ventiladores
+    async function buildGpu() {
+      // ----- Distribución de la placa -----
+      // Medidas en unidades de la escena (1 ≈ 19 mm). x a lo largo de la tarjeta; z a lo ancho, con el
+      // conector PCIe en el borde z = +4 y la alimentación en el borde z = -4. La cara de la PCB está en y = 0,092.
+      const TOP = 0.092;
+      // 16 chips de memoria alrededor del chip gráfico, como la RTX 5090: [x, z, girado]
+      const VRAM = [];
+      [-2, -1, 0, 1, 2].forEach(x => VRAM.push([x, -2.05, false], [x, 2.05, false]));
+      [-0.8, 0, 0.8].forEach(z => VRAM.push([-2.25, z, true], [2.25, z, true]));
+      // Fases del VRM a cada lado del chip: etapa de potencia (MOSFET), bobina y condensador
+      const PHASES = [-2.4, -1.6, -0.8, 0, 0.8, 1.6, 2.4];
+      const VRM_X = { stage: 3.05, choke: 3.6, cap: 4.2 };
+      const BULK_CAPS = [[5.15, -3.3], [5.6, -3.3], [5.15, -2.85], [5.6, -2.85]];
+      const POWER = { x: 6.9, z: -3.5 };
+      // Salidas de vídeo en el soporte: [z, tipo, ancho, alto]
+      const PORTS = [[-2.4, 0.78, 0.27], [-1.1, 0.86, 0.3], [0.2, 0.86, 0.3], [1.5, 0.86, 0.3]];
+      // Tres ventiladores grandes que llenan el largo de la tapa (15,84), como en una gráfica real: los
+      // huecos (radio 2,48) y los cuatro tabiques (en los extremos y entre huecos) se reparten por igual,
+      // 3 × 4,96 + 4 × 0,24 = 15,84
+      const FAN_HOLE = 2.48;
+      const FANS_X = [-5.2, 0, 5.2];
+      const HOLES =[[-3.35, -3.05], [3.35, -3.05], [-3.35, 3.05], [3.35, 3.05], [7.55, 3.55]];
 
-    // Componentes SMD (condensadores y resistencias): alrededor del chip, junto al VRM y repartidos
-    // por la placa fuera de las zonas ocupadas. [x, z, girado, tipo]
-    const KEEP_OUT = [
-      [-2.7, -2.5, 2.7, 2.5], [-4.5, -2.8, -2.8, 2.8], [2.8, -2.8, 4.5, 2.8], [4.85, -3.95, 7.7, -2.55],
-      [-8, -3.1, -6.85, 2.2], [5.1, 0.85, 7.15, 1.7], [4.75, 2.6, 7.65, 3.75], [-3.05, 2.45, 1.35, 4.6]
-    ];
-    const free = (x, z, m = 0.08) => !KEEP_OUT.some(([x0, z0, x1, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m) &&
-      !HOLES.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 0.3);
-    const SMD = [];
-    for (let i = -5; i <= 5; i++) SMD.push([i * 0.24, -1.55, false, i & 1], [i * 0.24, 1.55, false, i & 1]);
-    for (let i = -4; i <= 4; i++) SMD.push([-1.55, i * 0.24, true, i & 1], [1.55, i * 0.24, true, i & 1]);
-    for (const s of [-1, 1]) PHASES.forEach(z => SMD.push([s * 4.62, z - 0.16, true, 0], [s * 4.62, z + 0.16, true, 1]));
-    for (let tries = 0; tries < 900 && SMD.length < 240; tries++) {
-      const x = -7.6 + rand() * 15.2, z = -3.7 + rand() * 7.4;
-      if (free(x, z)) SMD.push([x, z, rand() < 0.5, rand() < 0.35 ? 1 : 0]);
-    }
+      // Componentes SMD (condensadores y resistencias): alrededor del chip, junto al VRM y repartidos
+      // por la placa fuera de las zonas ocupadas. [x, z, girado, tipo]
+      const KEEP_OUT = [
+        [-2.7, -2.5, 2.7, 2.5], [-4.5, -2.8, -2.8, 2.8], [2.8, -2.8, 4.5, 2.8], [4.85, -3.95, 7.7, -2.55],
+        [-8, -3.1, -6.85, 2.2], [5.1, 0.85, 7.15, 1.7], [4.75, 2.6, 7.65, 3.75], [-3.05, 2.45, 1.35, 4.6]
+      ];
+      const free = (x, z, m = 0.08) => !KEEP_OUT.some(([x0, z0, x1, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m) &&
+        !HOLES.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 0.3);
+      const SMD = [];
+      for (let i = -5; i <= 5; i++) SMD.push([i * 0.24, -1.55, false, i & 1], [i * 0.24, 1.55, false, i & 1]);
+      for (let i = -4; i <= 4; i++) SMD.push([-1.55, i * 0.24, true, i & 1], [1.55, i * 0.24, true, i & 1]);
+      for (const s of [-1, 1]) PHASES.forEach(z => SMD.push([s * 4.62, z - 0.16, true, 0], [s * 4.62, z + 0.16, true, 1]));
+      for (let tries = 0; tries < 900 && SMD.length < 240; tries++) {
+        const x = -7.6 + rand() * 15.2, z = -3.7 + rand() * 7.4;
+        if (free(x, z)) SMD.push([x, z, rand() < 0.5, rand() < 0.35 ? 1 : 0]);
+      }
 
-    // ----- Texturas de la PCB (CanvasTexture) -----
-    // Se dibujan dos a la vez en coordenadas de la placa: el color y un mapa ORM (R = relieve para el
-    // bumpMap, G = rugosidad, B = metal), así el cobre al aire brilla y la máscara es mate.
-    function pcbTextures(S) {
-      const X0 = -8, Z0 = -4, W = 16, H = 8.6;
-      const ctxs = [0, 1].map(() => {
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(W * S);
-        canvas.height = Math.round(H * S);
-        return canvas.getContext('2d');
-      });
-      const ORM = (relief, rough, metal) => `rgb(${relief},${rough},${metal})`;
-      const toBoard = g => g.setTransform(S, 0, 0, S, -X0 * S, -Z0 * S);
-      function paint(color, orm, drawOn) {
-        ctxs.forEach((g, i) => {
+      // ----- Texturas de la PCB (CanvasTexture) -----
+      // Se dibujan dos a la vez en coordenadas de la placa: el color y un mapa ORM (R = relieve para el
+      // bumpMap, G = rugosidad, B = metal), así el cobre al aire brilla y la máscara es mate.
+      function pcbTextures(S) {
+        const X0 = -8, Z0 = -4, W = 16, H = 8.6;
+        const ctxs = [0, 1].map(() => {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(W * S);
+          canvas.height = Math.round(H * S);
+          return canvas.getContext('2d');
+        });
+        const ORM = (relief, rough, metal) => `rgb(${relief},${rough},${metal})`;
+        const toBoard = g => g.setTransform(S, 0, 0, S, -X0 * S, -Z0 * S);
+        function paint(color, orm, drawOn) {
+          ctxs.forEach((g, i) => {
+            toBoard(g);
+            g.fillStyle = g.strokeStyle = i ? orm : color;
+            g.lineCap = g.lineJoin = 'round';
+            drawOn(g);
+          });
+        }
+        const dot = (g, x, z, r) => { g.beginPath(); g.arc(x, z, r, 0, Math.PI * 2); g.fill(); };
+        const ring = (g, x, z, r) => { g.beginPath(); g.arc(x, z, r, 0, Math.PI * 2); g.stroke(); };
+        const line = (g, pts) => { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); g.stroke(); };
+        // El texto se escribe sin la escala de la placa: las fuentes diminutas escaladas se ven mal
+        const text = (g, str, x, z, height, family = 'monospace', weight = 'normal') => {
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.font = `${weight} ${Math.max(6, Math.round(height * S))}px ${family}`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(str, (x - X0) * S, (z - Z0) * S);
           toBoard(g);
-          g.fillStyle = g.strokeStyle = i ? orm : color;
-          g.lineCap = g.lineJoin = 'round';
-          drawOn(g);
+        };
+
+        // Primero se generan las pistas y vías (con la semilla), luego se pintan igual en las dos texturas
+        const traces = [], vias = [], tests = [];
+        // 16 carriles PCIe (pares diferenciales) desde los contactos hasta el chip, entre los chips de memoria
+        for (let i = 0; i < 16; i++) {
+          const x = -2.9 + i * 0.27;
+          const gap = [-1.5, -0.5, 0.5, 1.5][i >> 2] + ((i & 3) - 1.5) * 0.05;
+          for (const d of [-0.016, 0.016]) traces.push([[x + d, 4.1], [x + d, 3.0], [gap + d, 2.55], [gap + d, 1.38]]);
+        }
+        // Bus de memoria: 8 pistas de cada chip hacia el sustrato
+        VRAM.forEach(([x, z, turned]) => {
+          for (let k = 0; k < 8; k++) {
+            const o = (k - 3.5) * 0.045;
+            traces.push(turned
+              ? [[Math.sign(x) * 1.36, z * 0.6 + o], [x - Math.sign(x) * 0.3, z + o]]
+              : [[x * 0.55 + o, Math.sign(z) * 1.36], [x + o, z - Math.sign(z) * 0.3]]);
+          }
+        });
+        // Buses sueltos: grupos de pistas paralelas con un giro de 45°, en las zonas libres
+        const REGIONS = [[-7.6, -3.7, -4.75, 3.7], [4.8, -2.3, 7.6, 3.6], [-2.6, -3.85, 2.6, -2.55], [1.5, 2.6, 4.6, 3.85], [-4.6, 2.95, -3.1, 3.85]];
+        REGIONS.forEach(([x0, z0, x1, z1]) => {
+          const inside = ([x, z]) => [clamp(x, x0, x1), clamp(z, z0, z1)];
+          const count = Math.round((x1 - x0) * (z1 - z0) * 1.1);
+          for (let b = 0; b < count; b++) {
+            const n = 3 + Math.floor(rand() * 6), across = rand() < 0.5, turn = rand() < 0.5 ? -1 : 1;
+            const sx = x0 + rand() * (x1 - x0), sz = z0 + rand() * (z1 - z0);
+            const l1 = 0.3 + rand() * 1.4, l2 = 0.2 + rand() * 0.8;
+            for (let k = 0; k < n; k++) {
+              const o = k * 0.05;
+              const pts = across
+                ? [[sx, sz + o], [sx + l1, sz + o], [sx + l1 + l2, sz + o + turn * l2]]
+                : [[sx + o, sz], [sx + o, sz + l1], [sx + o + turn * l2, sz + l1 + l2]];
+              traces.push(pts.map(inside));
+              vias.push(inside(pts[2]));
+            }
+          }
+          for (let k = 0; k < 5; k++) tests.push([x0 + rand() * (x1 - x0), z0 + rand() * (z1 - z0)]);
+        });
+        // Vías de masa a lo largo del borde
+        for (let x = -7.7; x <= 7.7; x += 0.2) vias.push([x, -3.88], [x, 3.88]);
+        for (let z = -3.7; z <= 3.7; z += 0.2) vias.push([7.88, z], [-7.88, z]);
+        const bars = [];
+        for (let x = 5.35; x < 6.9;) { const bw = 0.012 + rand() * 0.035; bars.push([x, bw]); x += bw + 0.012 + rand() * 0.025; }
+
+        // Máscara de soldadura y planos de cobre debajo (algo más claros y en relieve)
+        paint('#0c2318', ORM(90, 150, 0), g => g.fillRect(X0, Z0, W, H));
+        paint('#0f2a1d', ORM(112, 150, 0), g => {
+          [[-4.6, -2.95, -2.78, 2.95], [2.78, -2.95, 4.6, 2.95], [4.75, -3.85, 7.75, -2.5]].forEach(([x0, z0, x1, z1]) => g.fillRect(x0, z0, x1 - x0, z1 - z0));
+        });
+        paint('#16402f', ORM(150, 138, 0), g => { g.lineWidth = 0.014; traces.forEach(p => line(g, p)); });
+        paint('#1b4d38', ORM(168, 130, 0), g => vias.forEach(([x, z]) => dot(g, x, z, 0.024)));
+        // Cobre al aire (dorado y brillante): pads de los SMD, agujeros de montaje y puntos de prueba
+        paint('#c9a552', ORM(125, 55, 255), g => {
+          SMD.forEach(([x, z, turned]) => [-1, 1].forEach(s => {
+            if (turned) g.fillRect(x - 0.03, z + s * 0.045 - 0.02, 0.06, 0.04);
+            else g.fillRect(x + s * 0.045 - 0.02, z - 0.03, 0.04, 0.06);
+          }));
+          g.lineWidth = 0.07;
+          HOLES.forEach(([x, z]) => ring(g, x, z, 0.15));
+          tests.forEach(([x, z]) => dot(g, x, z, 0.035));
+        });
+        paint('#040605', ORM(40, 255, 0), g => HOLES.forEach(([x, z]) => dot(g, x, z, 0.1)));
+        // Serigrafía: contornos de los componentes, referencias y textos
+        paint('#d9e1d6', ORM(180, 215, 0), g => {
+          g.lineWidth = 0.014;
+          VRAM.forEach(([x, z, turned]) => {
+            const [hw, hd] = turned ? [0.36, 0.41] : [0.41, 0.36];
+            g.strokeRect(x - hw, z - hd, hw * 2, hd * 2);
+            dot(g, x - hw - 0.05, z - hd - 0.05, 0.022);
+          });
+          for (const sx of [-1, 1]) for (const sz of [-1, 1]) line(g, [[sx * 1.45, sz * 1.15], [sx * 1.45, sz * 1.45], [sx * 1.15, sz * 1.45]]);
+          for (const s of [-1, 1]) PHASES.forEach((z, i) => {
+            ring(g, s * VRM_X.choke, z, 0.24);
+            ring(g, s * VRM_X.cap, z, 0.15);
+            text(g, `L${s < 0 ? i + 1 : i + 8}`, s * VRM_X.choke, z + 0.36, 0.08);
+          });
+          g.strokeRect(6.2, -3.9, 1.4, 0.8);
+          text(g, '12V-2x6', 6.9, -2.95, 0.12);
+          text(g, 'PCI EXPRESS 5.0 x16', -0.9, 3.78, 0.12);
+          text(g, 'SILICONHUB', 6.2, 3.0, 0.34, '"Exo 2", sans-serif', 'bold');
+          text(g, 'SH202-PG145 · REV A01', 6.2, 3.42, 0.12);
+        });
+        // Etiqueta con código de barras
+        paint('#e8ebe4', ORM(190, 230, 0), g => g.fillRect(5.25, 1.0, 1.75, 0.55));
+        paint('#121512', ORM(190, 230, 0), g => {
+          bars.forEach(([x, bw]) => g.fillRect(x, 1.06, bw, 0.32));
+          text(g, 'SN 0590-2026-1128', 6.12, 1.47, 0.07);
+        });
+        return ctxs.map(g => g.canvas);
+      }
+      // Serigrafía de los chips de memoria
+      function vramLabel() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 220;
+        const g = canvas.getContext('2d');
+        g.fillStyle = '#141414';
+        g.fillRect(0, 0, 256, 220);
+        g.fillStyle = '#8c8f8d';
+        g.textAlign = 'center';
+        g.font = 'bold 54px "Exo 2", sans-serif';
+        g.fillText('GDDR7', 128, 96);
+        g.font = '26px monospace';
+        g.fillText('2GB 28Gbps', 128, 140);
+        g.fillText('SH7X16-28', 128, 174);
+        g.beginPath();
+        g.arc(26, 196, 9, 0, Math.PI * 2);
+        g.fillStyle = '#2b2b2b';
+        g.fill();
+        return canvas;
+      }
+      const maxAniso = Math.min(Q.anisotropy, renderer.capabilities.getMaxAnisotropy());
+      function texture(canvas, srgb) {
+        const t = new THREE.CanvasTexture(canvas);
+        if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        return t;
+      }
+
+      // Las texturas usan las fuentes de la página: se espera a que estén cargadas
+      try { await document.fonts.ready; } catch (e) { /* sin fuentes: se usan las del sistema */ }
+      await yieldToMain();
+      const [pcbColorCanvas, pcbOrmCanvas] = pcbTextures(Q.texScale);
+      const pcbColor = texture(pcbColorCanvas, true);
+      const pcbOrm = texture(pcbOrmCanvas, false);
+      const vramTop = texture(vramLabel(), true);
+      await yieldToMain();
+      // Se suben ya a la GPU (con sus mipmaps), en su propio turno, en vez de en el primer fotograma
+      [pcbColor, pcbOrm, vramTop].forEach(t => renderer.initTexture(t));
+      await yieldToMain();
+
+      // ----- Capa 1: PCB y lo que va montado en ella -----
+      // Placa con esquinas redondeadas y la pestaña PCIe, con su muesca entre alimentación y datos
+      const pcbShape = new THREE.Shape();
+      const cr = 0.22;
+      pcbShape.moveTo(-8 + cr, -4);
+      [[-5.6, -4], [-5.6, -4.44], [-5.54, -4.5], [-4.2, -4.5], [-4.2, -4.12], [-4.06, -4.12], [-4.06, -4.5], [1.54, -4.5], [1.6, -4.44], [1.6, -4]]
+        .forEach(([x, y]) => pcbShape.lineTo(x, y));
+      pcbShape.lineTo(8 - cr, -4);
+      pcbShape.quadraticCurveTo(8, -4, 8, -4 + cr);
+      pcbShape.lineTo(8, 4 - cr);
+      pcbShape.quadraticCurveTo(8, 4, 8 - cr, 4);
+      pcbShape.lineTo(-8 + cr, 4);
+      pcbShape.quadraticCurveTo(-8, 4, -8, 4 - cr);
+      pcbShape.lineTo(-8, -4 + cr);
+      pcbShape.quadraticCurveTo(-8, -4, -8 + cr, -4);
+      const pcbGeo = slab(pcbShape, 0.16, 0.012, 6).translate(0, -0.08, 0);
+      // UV en coordenadas de la placa, igual que el dibujo de la textura (incluida la pestaña PCIe)
+      const pcbPos = pcbGeo.attributes.position, pcbUv = pcbGeo.attributes.uv;
+      for (let i = 0; i < pcbUv.count; i++) pcbUv.setXY(i, (pcbPos.getX(i) + 8) / 16, 1 - (pcbPos.getZ(i) + 4) / 8.6);
+      add('pcb', new THREE.Mesh(pcbGeo, [
+        mat('pcb', 0xffffff, 1, 1, { map: pcbColor, roughnessMap: pcbOrm, metalnessMap: pcbOrm, bumpMap: pcbOrm, bumpScale: 0.6 }),
+        mat('pcb', 0x34422f, 0.75, 0.05) // canto de fibra de vidrio
+      ]));
+      // Condensadores cerámicos (marrón claro) y resistencias (negras)
+      const smdGeo = box(0.1, 0.045, 0.05);
+      [mat('pcb', 0x8b6b42, 0.45, 0.2), mat('pcb', 0x151515, 0.45, 0.2)].forEach((material, kind) => {
+        instances('pcb', smdGeo, material, SMD.filter(c => c[3] === kind).map(([x, z, turned]) => [x, TOP + 0.0225, z, turned ? Math.PI / 2 : 0]));
+      });
+
+      // Contactos PCIe dorados, separados, por las dos caras de la pestaña
+      const fingers = [];
+      for (let x = -5.47; x <= -4.29; x += 0.09) fingers.push(x);
+      for (let x = -3.93; x <= 1.49; x += 0.09) fingers.push(x);
+      instances('pcie', box(0.062, 0.006, 0.4), mat('pcie', 0xd9ad4f, 0.22, 1),
+        fingers.flatMap(x => [[x, TOP + 0.003, 4.27], [x, -TOP - 0.003, 4.27]]));
+
+      // Placa trasera metálica con ranuras de ventilación
+      const backShape = roundRect(new THREE.Shape(), -7.95, -3.96, 7.95, 3.96, 0.3);
+      for (let i = 0; i < 6; i++) backShape.holes.push(roundRect(new THREE.Path(), 4.4 + i * 0.5, -2.3, 4.58 + i * 0.5, 2.3, 0.09));
+      add('backplate', new THREE.Mesh(slab(backShape, 0.05, 0.012, 8), mat('backplate', 0x2b2f35, 0.38, 0.85)), [0, -0.175, 0]);
+
+      await yieldToMain();
+      // Chip gráfico: sustrato verde con sus condensadores, marco metálico y el die de silicio pulido
+      add('die', new THREE.Mesh(rbox(2.7, 0.1, 2.7, 0.03), mat('die', 0x2e5b33, 0.5, 0.15)), [0, 0.15, 0]);
+      add('die', new THREE.Mesh(rbox(1.55, 0.06, 1.2, 0.015), mat('die', 0xc2c7cf, 0.12, 1)), [0, 0.23, 0]);
+      const frameShape = roundRect(new THREE.Shape(), -1.12, -1.12, 1.12, 1.12, 0.08);
+      frameShape.holes.push(roundRect(new THREE.Path(), -0.95, -0.95, 0.95, 0.95, 0.05));
+      add('die', new THREE.Mesh(slab(frameShape, 0.03, 0.005, 4), mat('die', 0x9ba1a8, 0.35, 1)), [0, 0.205, 0]);
+      const dieCaps = [];
+      for (let i = -4; i <= 4; i++) dieCaps.push([i * 0.2, 0.218, -0.78], [i * 0.2, 0.218, 0.78]);
+      for (let i = -2; i <= 2; i++) dieCaps.push([-0.86, 0.218, i * 0.2, Math.PI / 2], [0.86, 0.218, i * 0.2, Math.PI / 2]);
+      for (let i = -5; i <= 5; i++) {
+        dieCaps.push([i * 0.2, 0.218, -1.24], [i * 0.2, 0.218, 1.24], [-1.24, 0.218, i * 0.2, Math.PI / 2], [1.24, 0.218, i * 0.2, Math.PI / 2]);
+      }
+      instances('die', box(0.09, 0.035, 0.05), mat('die', 0x8b6a3e, 0.45, 0.2), dieCaps);
+
+      // Memoria: 16 chips GDDR7 con su serigrafía en la cara de arriba
+      const vramSide = mat('vram', 0x131313, 0.5, 0.1);
+      const vramMats = [vramSide, vramSide, mat('vram', 0xffffff, 0.45, 0.1, { map: vramTop }), vramSide, vramSide, vramSide];
+      instances('vram', box(0.72, 0.09, 0.62), vramMats, VRAM.map(([x, z, turned]) => [x, 0.15, z, turned ? Math.PI / 2 : 0]));
+
+      // VRM: en cada fase, etapa de potencia (MOSFET), bobina (núcleo de ferrita con espiras de cobre)
+      // y condensador sólido; más 4 condensadores grandes junto a la entrada de 12 V
+      const chokes = [], coils = [], stages = [], caps = [];
+      for (const s of [-1, 1]) {
+        PHASES.forEach(z => {
+          chokes.push([s * VRM_X.choke, 0.242, z]);
+          [0.17, 0.242, 0.314].forEach(y => coils.push([s * VRM_X.choke, y, z]));
+          stages.push([s * VRM_X.stage, 0.13, z]);
+          caps.push([s * VRM_X.cap, 0.242, z]);
         });
       }
-      const dot = (g, x, z, r) => { g.beginPath(); g.arc(x, z, r, 0, Math.PI * 2); g.fill(); };
-      const ring = (g, x, z, r) => { g.beginPath(); g.arc(x, z, r, 0, Math.PI * 2); g.stroke(); };
-      const line = (g, pts) => { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); g.stroke(); };
-      // El texto se escribe sin la escala de la placa: las fuentes diminutas escaladas se ven mal
-      const text = (g, str, x, z, height, family = 'monospace', weight = 'normal') => {
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.font = `${weight} ${Math.max(6, Math.round(height * S))}px ${family}`;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText(str, (x - X0) * S, (z - Z0) * S);
-        toBoard(g);
-      };
+      instances('vrm', cyl(0.17, 0.3, 20), mat('vrm', 0x2a2b2e, 0.55, 0.35), chokes);
+      instances('vrm', new THREE.TorusGeometry(0.175, 0.032, 6, 20).rotateX(Math.PI / 2), mat('vrm', 0xc77a48, 0.3, 1), coils);
+      instances('vrm', rbox(0.3, 0.07, 0.36, 0.015), mat('vrm', 0x101010, 0.4, 0.2), stages);
+      const capMats = [mat('vrm', 0x2c2346, 0.4, 0.3), mat('vrm', 0xb7bcc2, 0.3, 1)];
+      instances('vrm', cyl(0.12, 0.3, 18), [capMats[0], capMats[1], capMats[1]], caps);
+      instances('vrm', cyl(0.17, 0.36, 20), [capMats[0], capMats[1], capMats[1]], BULK_CAPS.map(([x, z]) => [x, TOP + 0.18, z]));
 
-      // Primero se generan las pistas y vías (con la semilla), luego se pintan igual en las dos texturas
-      const traces = [], vias = [], tests = [];
-      // 16 carriles PCIe (pares diferenciales) desde los contactos hasta el chip, entre los chips de memoria
-      for (let i = 0; i < 16; i++) {
-        const x = -2.9 + i * 0.27;
-        const gap = [-1.5, -0.5, 0.5, 1.5][i >> 2] + ((i & 3) - 1.5) * 0.05;
-        for (const d of [-0.016, 0.016]) traces.push([[x + d, 4.1], [x + d, 3.0], [gap + d, 2.55], [gap + d, 1.38]]);
-      }
-      // Bus de memoria: 8 pistas de cada chip hacia el sustrato
-      VRAM.forEach(([x, z, turned]) => {
-        for (let k = 0; k < 8; k++) {
-          const o = (k - 3.5) * 0.045;
-          traces.push(turned
-            ? [[Math.sign(x) * 1.36, z * 0.6 + o], [x - Math.sign(x) * 0.3, z + o]]
-            : [[x * 0.55 + o, Math.sign(z) * 1.36], [x + o, z - Math.sign(z) * 0.3]]);
+      // Conector 12V-2x6: carcasa, pestillo y 12 contactos de potencia + 4 de señal, con su pin dorado
+      const housing = mat('power', 0x1c1c1e, 0.45, 0.1);
+      add('power', new THREE.Mesh(rbox(1.3, 0.56, 0.7, 0.04), housing), [POWER.x, 0.372, POWER.z]);
+      add('power', new THREE.Mesh(box(0.5, 0.05, 0.22), housing), [POWER.x, 0.665, POWER.z - 0.18]);
+      const cells = [], pins = [];
+      for (let c = 0; c < 6; c++) {
+        for (const y of [0.26, 0.44]) {
+          const x = POWER.x + (c - 2.5) * 0.195;
+          cells.push([x, y, POWER.z - 0.355]);
+          pins.push([x, y, POWER.z - 0.362]);
         }
-      });
-      // Buses sueltos: grupos de pistas paralelas con un giro de 45°, en las zonas libres
-      const REGIONS = [[-7.6, -3.7, -4.75, 3.7], [4.8, -2.3, 7.6, 3.6], [-2.6, -3.85, 2.6, -2.55], [1.5, 2.6, 4.6, 3.85], [-4.6, 2.95, -3.1, 3.85]];
-      REGIONS.forEach(([x0, z0, x1, z1]) => {
-        const inside = ([x, z]) => [clamp(x, x0, x1), clamp(z, z0, z1)];
-        const count = Math.round((x1 - x0) * (z1 - z0) * 1.1);
-        for (let b = 0; b < count; b++) {
-          const n = 3 + Math.floor(rand() * 6), across = rand() < 0.5, turn = rand() < 0.5 ? -1 : 1;
-          const sx = x0 + rand() * (x1 - x0), sz = z0 + rand() * (z1 - z0);
-          const l1 = 0.3 + rand() * 1.4, l2 = 0.2 + rand() * 0.8;
+      }
+      for (let c = 0; c < 4; c++) {
+        const x = POWER.x + (c - 1.5) * 0.12;
+        cells.push([x, 0.585, POWER.z - 0.355, 0, 0.45, 0.4, 1]);
+        pins.push([x, 0.585, POWER.z - 0.362, 0, 0.5, 0.5, 1]);
+      }
+      instances('power', box(0.16, 0.15, 0.02), mat('power', 0x040404, 0.8, 0), cells);
+      instances('power', box(0.06, 0.06, 0.012), mat('power', 0xd9ad4f, 0.25, 1), pins);
+
+      // Soporte (bracket) con los huecos de las salidas de vídeo y rejillas, y la pestaña del tornillo.
+      // La forma se dibuja en (−z, y) y se gira para que el grosor quede en x.
+      const portY = hy => TOP + hy / 2 + 0.02;
+      const bracketShape = roundRect(new THREE.Shape(), -4.25, -0.2, 4.25, 2.75, 0.06);
+      PORTS.forEach(([z, wz, hy]) => bracketShape.holes.push(roundRect(new THREE.Path(), -z - wz / 2 - 0.04, portY(hy) - hy / 2 - 0.04, -z + wz / 2 + 0.04, portY(hy) + hy / 2 + 0.04, 0.03)));
+      for (const y0 of [1.0, 1.78]) {
+        for (let i = 0; i < 6; i++) bracketShape.holes.push(roundRect(new THREE.Path(), -3.7 + i * 1.25, y0, -2.7 + i * 1.25, y0 + 0.6, 0.12));
+      }
+      [[-4.0, -3.15], [-3.0, -2.15], [3.05, 3.95]].forEach(([s0, s1]) => bracketShape.holes.push(roundRect(new THREE.Path(), s0, 0.12, s1, 0.48, 0.1)));
+      const bracketGeo = new THREE.ExtrudeGeometry(bracketShape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1, curveSegments: 6 });
+      const bracketMat = mat('io', 0xc4c8cd, 0.3, 1);
+      add('io', new THREE.Mesh(bracketGeo.rotateY(Math.PI / 2), bracketMat), [-8.16, 0, 0]);
+      add('io', new THREE.Mesh(box(0.5, 2.95, 0.05), bracketMat), [-8.4, 1.275, -4.27]);
+      // 1 HDMI y 3 DisplayPort: carcasa metálica con la boca oscura
+      instances('io', box(0.9, 0.3, 0.86), mat('io', 0x4d5259, 0.5, 0.7), PORTS.map(([z, wz, hy]) => [-7.75, portY(hy), z, 0, 1, hy / 0.3, wz / 0.86]));
+      instances('io', box(0.02, 0.22, 0.76), mat('io', 0x070707, 0.7, 0), PORTS.map(([z, wz, hy]) => [-8.205, portY(hy), z, 0, 1, (hy - 0.08) / 0.22, (wz - 0.1) / 0.76]));
+
+      await yieldToMain();
+      // ----- Capa 2: disipador -----
+      // 89 aletas de aluminio (más cortas encima del conector de alimentación), base niquelada sobre el
+      // chip y 6 heatpipes de cobre que salen por los extremos en forma de U
+      const fins = [];
+      for (let x = -7.4; x <= 7.63; x += 0.17) {
+        const z0 = x > 6.05 ? -2.95 : -3.88;
+        fins.push([x, 0.95, (z0 + 3.88) / 2, 0, 1, 1, 3.88 - z0]);
+      }
+      instances('heatsink', box(0.035, 0.9, 1), mat('heatsink', 0xc5c9ce, 0.32, 1), fins);
+      add('heatsink', new THREE.Mesh(rbox(3.3, 0.14, 3.2, 0.03), mat('heatsink', 0xb9bcc1, 0.28, 1)), [0, 0.332, 0]);
+      const PIPE = [[-7.1, 0.62], [-7.62, 0.66], [-7.88, 0.86], [-7.62, 1.06], [-7.1, 1.12], [-4.6, 1.1], [-2.3, 0.46], [0, 0.44],
+        [2.3, 0.46], [4.6, 1.1], [7.2, 1.12], [7.75, 1.06], [7.98, 0.86], [7.75, 0.66], [7.2, 0.62]];
+      const pipeCurve = new THREE.CatmullRomCurve3(PIPE.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
+      instances('heatsink', new THREE.TubeGeometry(pipeCurve, 120, 0.085, 10, false), mat('heatsink', 0xc97b4a, 0.28, 1),
+        [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25].map(z => [0, 0, z]));
+
+      await yieldToMain();
+      // ----- Capa 3: carcasa y ventiladores -----
+      // Tapa con bordes redondeados y los huecos de los ventiladores, faldones laterales y una línea de
+      // luz con el color de acento del tema
+      const coverShape = roundRect(new THREE.Shape(), -7.92, -3.92, 7.92, 3.92, 0.5);
+      FANS_X.forEach(x => coverShape.holes.push(circle(x, 0, FAN_HOLE)));
+      const shroudMat = mat('shroud', 0x16181b, 0.55, 0.5);
+      add('shroud', new THREE.Mesh(slab(coverShape, 0.16, 0.05, 64), shroudMat), [0, 1.46, 0]);
+      const lightBar = accentMat('shroud');
+      for (const s of [-1, 1]) {
+        add('shroud', new THREE.Mesh(box(15.5, 0.36, 0.05), shroudMat), [0, 1.23, s * 3.93]);
+        add('shroud', new THREE.Mesh(box(11, 0.04, 0.012), lightBar), [0, 1.2, s * 3.961]);
+      }
+
+      // Ventiladores: 9 aspas curvas y torcidas, aro, buje con un anillo de acento y 3 brazos. Llenan el
+      // hueco de la tapa: el bisel lo estrecha hasta 2,43, así que el aro mide 2,40 por fuera. En altura
+      // siguen entre el disipador (y = 1,4) y la cara de la tapa (1,67); solo el anillo de acento asoma un
+      // poco sobre el buje.
+      function bladeGeometry() {
+        const r0 = 0.52, r1 = 2.24, N = 14;
+        const sweep = t => 0.5 * t * t; // barrido de la pala, de la raíz (t = 0) a la punta (t = 1)
+        const half = t => 0.17 + 0.08 * t; // media anchura (en radianes)
+        const at = (t, side) => {
+          const r = r0 + (r1 - r0) * t, a = sweep(t) + side * half(t);
+          return [r * Math.cos(a), r * Math.sin(a)];
+        };
+        const shape = new THREE.Shape();
+        shape.moveTo(...at(0, 1));
+        for (let i = 1; i <= N; i++) shape.lineTo(...at(i / N, 1));
+        for (let i = N; i >= 0; i--) shape.lineTo(...at(i / N, -1));
+        const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1 });
+        geometry.translate(0, 0, -0.01).rotateX(-Math.PI / 2);
+        // Torsión: cada punto gira alrededor del eje de la pala, más en la raíz que en la punta. La normal
+        // gira lo mismo (en el plano tangencial-vertical), así el sombreado queda suave y sin facetas.
+        const p = geometry.attributes.position, n = geometry.attributes.normal;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+          const r = Math.hypot(x, z), t = clamp((r - r0) / (r1 - r0), 0, 1);
+          // Inclinación pensada para que el aspa no pase de ±0,1 de alto
+          const center = sweep(t), pitch = lerp(0.34, 0.17, t);
+          const a0 = Math.atan2(-z, x);
+          const s = r * (a0 - center); // distancia al eje de la pala, a lo largo del arco
+          const a = center + (s * Math.cos(pitch)) / r;
+          p.setXYZ(i, r * Math.cos(a), y + s * Math.sin(pitch), -r * Math.sin(a));
+          // Normal en componentes radial, tangencial y vertical; se gira y se lleva al ángulo nuevo
+          const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
+          const nr = nx * Math.cos(a0) - nz * Math.sin(a0), nt = -nx * Math.sin(a0) - nz * Math.cos(a0);
+          const nt2 = nt * Math.cos(pitch) - ny * Math.sin(pitch), ny2 = nt * Math.sin(pitch) + ny * Math.cos(pitch);
+          n.setXYZ(i, nr * Math.cos(a) - nt2 * Math.sin(a), ny2, -nr * Math.sin(a) - nt2 * Math.cos(a));
+        }
+        return geometry;
+      }
+      const BLADES = 9;
+      const fanAngle = [0.2, 1.1, 2.3];
+      const blades = instances('fan', bladeGeometry(), mat('fan', 0x15171a, 0.42, 0.25), new Array(FANS_X.length * BLADES).fill([0, 0, 0]));
+      function placeBlades() {
+        FANS_X.forEach((x, f) => {
+          for (let b = 0; b < BLADES; b++) {
+            dummy.position.set(x, 1.56, 0);
+            dummy.rotation.set(0, fanAngle[f] + (b * Math.PI * 2) / BLADES, 0);
+            dummy.scale.set(1, 1, 1);
+            dummy.updateMatrix();
+            blades.setMatrixAt(f * BLADES + b, dummy.matrix);
+          }
+        });
+        blades.instanceMatrix.needsUpdate = true;
+      }
+      placeBlades();
+      const ringShape = circle(0, 0, 2.4, new THREE.Shape());
+      ringShape.holes.push(circle(0, 0, 2.29));
+      const fanFrame = mat('fan', 0x2a2d32, 0.38, 0.7);
+      instances('fan', slab(ringShape, 0.22, 0.012, 64), fanFrame, FANS_X.map(x => [x, 1.43, 0]));
+      instances('fan', cyl(0.61, 0.2, 48), mat('fan', 0x1b1d21, 0.35, 0.4), FANS_X.map(x => [x, 1.57, 0]));
+      instances('fan', new THREE.TorusGeometry(0.43, 0.026, 6, 48).rotateX(Math.PI / 2), accentMat('fan'), FANS_X.map(x => [x, 1.672, 0]));
+      // Brazos del buje (radio 0,61) al aro (2,29)
+      instances('fan', box(1.68, 0.04, 0.13), fanFrame, FANS_X.flatMap(x => [0, 1, 2].map(k => {
+        const a = (k * Math.PI * 2) / 3 + Math.PI / 6;
+        return [x + 1.45 * Math.cos(a), 1.45, -1.45 * Math.sin(a), a];
+      })));
+
+      return {
+        // Vista explosionada: el disipador y la carcasa (con los ventiladores) suben y se desvanecen
+        anim: {
+          heatsink: { group: layers.heatsink, lift: 2.2, fade: true, mats: partMats.heatsink },
+          shroud: { group: layers.shroud, lift: 3.4, fade: true, mats: [...partMats.shroud, ...partMats.fan] }
+        },
+        targets: mode => ({ shroud: mode === 'full' ? 0 : 1, heatsink: mode === 'pcb-only' ? 1 : 0 }),
+        shown: (id, mode) => {
+          const layer = LAYER_OF[id] || 'pcb';
+          return layer === 'pcb' || (layer === 'heatsink' ? mode !== 'pcb-only' : mode === 'full');
+        },
+        // Desde dónde se mira cada pieza (en coordenadas del modelo); las demás, desde CAMERA_HOME
+        focusDir: {
+          pcie: [0.3, 0.45, 1], backplate: [0.35, -0.8, 0.55], io: [-1, 0.55, 0.5], power: [0.45, 0.8, -0.8],
+          die: [0.25, 1, 0.6], vram: [0.25, 1, 0.6], vrm: [0.3, 1, 0.5], fan: [0.3, 1, 0.6]
+        },
+        // Los ventiladores giran mientras se ven
+        animate(delta) {
+          if (!layers.shroud.visible) return;
+          for (let f = 0; f < fanAngle.length; f++) fanAngle[f] += delta * 9;
+          placeBlades();
+        }
+      };
+    }
+
+
+    // ===== Modelo de la CPU =====
+    // Un procesador de chiplets en su zócalo LGA, sobre un trozo de placa base. Medidas en unidades de
+    // la escena (1 ≈ 10 mm): el sustrato mide 4 × 4, como los 40 × 40 mm de un AM5. La cara de la placa
+    // está en y = 0. Capas: la placa base con el zócalo; el marco de presión del zócalo, que se abre
+    // girando sobre su bisagra; el procesador, que sale del zócalo y se inclina para enseñar los
+    // contactos, y su tapa, que sube y se desvanece.
+    async function buildCpu() {
+      layers.plate = new THREE.Group();
+      layers.plate.position.set(-2.75, 0, 0); // bisagra del marco, en el lado izquierdo del zócalo
+      layers.base.add(layers.plate);
+
+      // ----- Textura de la placa base: máscara oscura, pistas, vías y serigrafía -----
+      function boardTexture(S) {
+        const X0 = -5, Z0 = -5, W = 10;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = Math.round(W * S);
+        const g = canvas.getContext('2d');
+        g.setTransform(S, 0, 0, S, -X0 * S, -Z0 * S);
+        g.fillStyle = '#101512';
+        g.fillRect(X0, Z0, W, W);
+        g.lineCap = g.lineJoin = 'round';
+        // Buses de pistas fuera del zócalo, con un giro de 45°
+        g.strokeStyle = '#1d2a23';
+        g.lineWidth = 0.016;
+        const outside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) > 2.8;
+        for (let b = 0; b < 70; b++) {
+          const sx = -4.8 + rand() * 9.6, sz = -4.8 + rand() * 9.6;
+          if (!outside(sx, sz)) continue;
+          const n = 3 + Math.floor(rand() * 5), across = rand() < 0.5, turn = rand() < 0.5 ? -1 : 1;
+          const l1 = 0.3 + rand() * 1.2, l2 = 0.2 + rand() * 0.6;
           for (let k = 0; k < n; k++) {
-            const o = k * 0.05;
+            const o = k * 0.055;
             const pts = across
               ? [[sx, sz + o], [sx + l1, sz + o], [sx + l1 + l2, sz + o + turn * l2]]
               : [[sx + o, sz], [sx + o, sz + l1], [sx + o + turn * l2, sz + l1 + l2]];
-            traces.push(pts.map(inside));
-            vias.push(inside(pts[2]));
+            if (!pts.every(([x, z]) => outside(x, z) && Math.abs(x) < 4.9 && Math.abs(z) < 4.9)) continue;
+            g.beginPath();
+            pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z)));
+            g.stroke();
           }
         }
-        for (let k = 0; k < 5; k++) tests.push([x0 + rand() * (x1 - x0), z0 + rand() * (z1 - z0)]);
-      });
-      // Vías de masa a lo largo del borde
-      for (let x = -7.7; x <= 7.7; x += 0.2) vias.push([x, -3.88], [x, 3.88]);
-      for (let z = -3.7; z <= 3.7; z += 0.2) vias.push([7.88, z], [-7.88, z]);
-      const bars = [];
-      for (let x = 5.35; x < 6.9;) { const bw = 0.012 + rand() * 0.035; bars.push([x, bw]); x += bw + 0.012 + rand() * 0.025; }
-
-      // Máscara de soldadura y planos de cobre debajo (algo más claros y en relieve)
-      paint('#0c2318', ORM(90, 150, 0), g => g.fillRect(X0, Z0, W, H));
-      paint('#0f2a1d', ORM(112, 150, 0), g => {
-        [[-4.6, -2.95, -2.78, 2.95], [2.78, -2.95, 4.6, 2.95], [4.75, -3.85, 7.75, -2.5]].forEach(([x0, z0, x1, z1]) => g.fillRect(x0, z0, x1 - x0, z1 - z0));
-      });
-      paint('#16402f', ORM(150, 138, 0), g => { g.lineWidth = 0.014; traces.forEach(p => line(g, p)); });
-      paint('#1b4d38', ORM(168, 130, 0), g => vias.forEach(([x, z]) => dot(g, x, z, 0.024)));
-      // Cobre al aire (dorado y brillante): pads de los SMD, agujeros de montaje y puntos de prueba
-      paint('#c9a552', ORM(125, 55, 255), g => {
-        SMD.forEach(([x, z, turned]) => [-1, 1].forEach(s => {
-          if (turned) g.fillRect(x - 0.03, z + s * 0.045 - 0.02, 0.06, 0.04);
-          else g.fillRect(x + s * 0.045 - 0.02, z - 0.03, 0.04, 0.06);
-        }));
-        g.lineWidth = 0.07;
-        HOLES.forEach(([x, z]) => ring(g, x, z, 0.15));
-        tests.forEach(([x, z]) => dot(g, x, z, 0.035));
-      });
-      paint('#040605', ORM(40, 255, 0), g => HOLES.forEach(([x, z]) => dot(g, x, z, 0.1)));
-      // Serigrafía: contornos de los componentes, referencias y textos
-      paint('#d9e1d6', ORM(180, 215, 0), g => {
-        g.lineWidth = 0.014;
-        VRAM.forEach(([x, z, turned]) => {
-          const [hw, hd] = turned ? [0.36, 0.41] : [0.41, 0.36];
-          g.strokeRect(x - hw, z - hd, hw * 2, hd * 2);
-          dot(g, x - hw - 0.05, z - hd - 0.05, 0.022);
-        });
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) line(g, [[sx * 1.45, sz * 1.15], [sx * 1.45, sz * 1.45], [sx * 1.15, sz * 1.45]]);
-        for (const s of [-1, 1]) PHASES.forEach((z, i) => {
-          ring(g, s * VRM_X.choke, z, 0.24);
-          ring(g, s * VRM_X.cap, z, 0.15);
-          text(g, `L${s < 0 ? i + 1 : i + 8}`, s * VRM_X.choke, z + 0.36, 0.08);
-        });
-        g.strokeRect(6.2, -3.9, 1.4, 0.8);
-        text(g, '12V-2x6', 6.9, -2.95, 0.12);
-        text(g, 'PCI EXPRESS 5.0 x16', -0.9, 3.78, 0.12);
-        text(g, 'SILICONHUB', 6.2, 3.0, 0.34, '"Exo 2", sans-serif', 'bold');
-        text(g, 'SH202-PG145 · REV A01', 6.2, 3.42, 0.12);
-      });
-      // Etiqueta con código de barras
-      paint('#e8ebe4', ORM(190, 230, 0), g => g.fillRect(5.25, 1.0, 1.75, 0.55));
-      paint('#121512', ORM(190, 230, 0), g => {
-        bars.forEach(([x, bw]) => g.fillRect(x, 1.06, bw, 0.32));
-        text(g, 'SN 0590-2026-1128', 6.12, 1.47, 0.07);
-      });
-      return ctxs.map(g => g.canvas);
-    }
-    // Serigrafía de los chips de memoria
-    function vramLabel() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 220;
-      const g = canvas.getContext('2d');
-      g.fillStyle = '#141414';
-      g.fillRect(0, 0, 256, 220);
-      g.fillStyle = '#8c8f8d';
-      g.textAlign = 'center';
-      g.font = 'bold 54px "Exo 2", sans-serif';
-      g.fillText('GDDR7', 128, 96);
-      g.font = '26px monospace';
-      g.fillText('2GB 28Gbps', 128, 140);
-      g.fillText('SH7X16-28', 128, 174);
-      g.beginPath();
-      g.arc(26, 196, 9, 0, Math.PI * 2);
-      g.fillStyle = '#2b2b2b';
-      g.fill();
-      return canvas;
-    }
-    const maxAniso = Math.min(Q.anisotropy, renderer.capabilities.getMaxAnisotropy());
-    function texture(canvas, srgb) {
-      const t = new THREE.CanvasTexture(canvas);
-      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = maxAniso;
-      return t;
-    }
-
-    // Las texturas usan las fuentes de la página: se espera a que estén cargadas
-    try { await document.fonts.ready; } catch (e) { /* sin fuentes: se usan las del sistema */ }
-    await yieldToMain();
-    const [pcbColorCanvas, pcbOrmCanvas] = pcbTextures(Q.texScale);
-    const pcbColor = texture(pcbColorCanvas, true);
-    const pcbOrm = texture(pcbOrmCanvas, false);
-    const vramTop = texture(vramLabel(), true);
-    await yieldToMain();
-    // Se suben ya a la GPU (con sus mipmaps), en su propio turno, en vez de en el primer fotograma
-    [pcbColor, pcbOrm, vramTop].forEach(t => renderer.initTexture(t));
-    await yieldToMain();
-
-    // ----- Capa 1: PCB y lo que va montado en ella -----
-    // Placa con esquinas redondeadas y la pestaña PCIe, con su muesca entre alimentación y datos
-    const pcbShape = new THREE.Shape();
-    const cr = 0.22;
-    pcbShape.moveTo(-8 + cr, -4);
-    [[-5.6, -4], [-5.6, -4.44], [-5.54, -4.5], [-4.2, -4.5], [-4.2, -4.12], [-4.06, -4.12], [-4.06, -4.5], [1.54, -4.5], [1.6, -4.44], [1.6, -4]]
-      .forEach(([x, y]) => pcbShape.lineTo(x, y));
-    pcbShape.lineTo(8 - cr, -4);
-    pcbShape.quadraticCurveTo(8, -4, 8, -4 + cr);
-    pcbShape.lineTo(8, 4 - cr);
-    pcbShape.quadraticCurveTo(8, 4, 8 - cr, 4);
-    pcbShape.lineTo(-8 + cr, 4);
-    pcbShape.quadraticCurveTo(-8, 4, -8, 4 - cr);
-    pcbShape.lineTo(-8, -4 + cr);
-    pcbShape.quadraticCurveTo(-8, -4, -8 + cr, -4);
-    const pcbGeo = slab(pcbShape, 0.16, 0.012, 6).translate(0, -0.08, 0);
-    // UV en coordenadas de la placa, igual que el dibujo de la textura (incluida la pestaña PCIe)
-    const pcbPos = pcbGeo.attributes.position, pcbUv = pcbGeo.attributes.uv;
-    for (let i = 0; i < pcbUv.count; i++) pcbUv.setXY(i, (pcbPos.getX(i) + 8) / 16, 1 - (pcbPos.getZ(i) + 4) / 8.6);
-    add('pcb', new THREE.Mesh(pcbGeo, [
-      mat('pcb', 0xffffff, 1, 1, { map: pcbColor, roughnessMap: pcbOrm, metalnessMap: pcbOrm, bumpMap: pcbOrm, bumpScale: 0.6 }),
-      mat('pcb', 0x34422f, 0.75, 0.05) // canto de fibra de vidrio
-    ]));
-    // Condensadores cerámicos (marrón claro) y resistencias (negras)
-    const smdGeo = box(0.1, 0.045, 0.05);
-    [mat('pcb', 0x8b6b42, 0.45, 0.2), mat('pcb', 0x151515, 0.45, 0.2)].forEach((material, kind) => {
-      instances('pcb', smdGeo, material, SMD.filter(c => c[3] === kind).map(([x, z, turned]) => [x, TOP + 0.0225, z, turned ? Math.PI / 2 : 0]));
-    });
-
-    // Contactos PCIe dorados, separados, por las dos caras de la pestaña
-    const fingers = [];
-    for (let x = -5.47; x <= -4.29; x += 0.09) fingers.push(x);
-    for (let x = -3.93; x <= 1.49; x += 0.09) fingers.push(x);
-    instances('pcie', box(0.062, 0.006, 0.4), mat('pcie', 0xd9ad4f, 0.22, 1),
-      fingers.flatMap(x => [[x, TOP + 0.003, 4.27], [x, -TOP - 0.003, 4.27]]));
-
-    // Placa trasera metálica con ranuras de ventilación
-    const backShape = roundRect(new THREE.Shape(), -7.95, -3.96, 7.95, 3.96, 0.3);
-    for (let i = 0; i < 6; i++) backShape.holes.push(roundRect(new THREE.Path(), 4.4 + i * 0.5, -2.3, 4.58 + i * 0.5, 2.3, 0.09));
-    add('backplate', new THREE.Mesh(slab(backShape, 0.05, 0.012, 8), mat('backplate', 0x2b2f35, 0.38, 0.85)), [0, -0.175, 0]);
-
-    await yieldToMain();
-    // Chip gráfico: sustrato verde con sus condensadores, marco metálico y el die de silicio pulido
-    add('die', new THREE.Mesh(rbox(2.7, 0.1, 2.7, 0.03), mat('die', 0x2e5b33, 0.5, 0.15)), [0, 0.15, 0]);
-    add('die', new THREE.Mesh(rbox(1.55, 0.06, 1.2, 0.015), mat('die', 0xc2c7cf, 0.12, 1)), [0, 0.23, 0]);
-    const frameShape = roundRect(new THREE.Shape(), -1.12, -1.12, 1.12, 1.12, 0.08);
-    frameShape.holes.push(roundRect(new THREE.Path(), -0.95, -0.95, 0.95, 0.95, 0.05));
-    add('die', new THREE.Mesh(slab(frameShape, 0.03, 0.005, 4), mat('die', 0x9ba1a8, 0.35, 1)), [0, 0.205, 0]);
-    const dieCaps = [];
-    for (let i = -4; i <= 4; i++) dieCaps.push([i * 0.2, 0.218, -0.78], [i * 0.2, 0.218, 0.78]);
-    for (let i = -2; i <= 2; i++) dieCaps.push([-0.86, 0.218, i * 0.2, Math.PI / 2], [0.86, 0.218, i * 0.2, Math.PI / 2]);
-    for (let i = -5; i <= 5; i++) {
-      dieCaps.push([i * 0.2, 0.218, -1.24], [i * 0.2, 0.218, 1.24], [-1.24, 0.218, i * 0.2, Math.PI / 2], [1.24, 0.218, i * 0.2, Math.PI / 2]);
-    }
-    instances('die', box(0.09, 0.035, 0.05), mat('die', 0x8b6a3e, 0.45, 0.2), dieCaps);
-
-    // Memoria: 16 chips GDDR7 con su serigrafía en la cara de arriba
-    const vramSide = mat('vram', 0x131313, 0.5, 0.1);
-    const vramMats = [vramSide, vramSide, mat('vram', 0xffffff, 0.45, 0.1, { map: vramTop }), vramSide, vramSide, vramSide];
-    instances('vram', box(0.72, 0.09, 0.62), vramMats, VRAM.map(([x, z, turned]) => [x, 0.15, z, turned ? Math.PI / 2 : 0]));
-
-    // VRM: en cada fase, etapa de potencia (MOSFET), bobina (núcleo de ferrita con espiras de cobre)
-    // y condensador sólido; más 4 condensadores grandes junto a la entrada de 12 V
-    const chokes = [], coils = [], stages = [], caps = [];
-    for (const s of [-1, 1]) {
-      PHASES.forEach(z => {
-        chokes.push([s * VRM_X.choke, 0.242, z]);
-        [0.17, 0.242, 0.314].forEach(y => coils.push([s * VRM_X.choke, y, z]));
-        stages.push([s * VRM_X.stage, 0.13, z]);
-        caps.push([s * VRM_X.cap, 0.242, z]);
-      });
-    }
-    instances('vrm', cyl(0.17, 0.3, 20), mat('vrm', 0x2a2b2e, 0.55, 0.35), chokes);
-    instances('vrm', new THREE.TorusGeometry(0.175, 0.032, 6, 20).rotateX(Math.PI / 2), mat('vrm', 0xc77a48, 0.3, 1), coils);
-    instances('vrm', rbox(0.3, 0.07, 0.36, 0.015), mat('vrm', 0x101010, 0.4, 0.2), stages);
-    const capMats = [mat('vrm', 0x2c2346, 0.4, 0.3), mat('vrm', 0xb7bcc2, 0.3, 1)];
-    instances('vrm', cyl(0.12, 0.3, 18), [capMats[0], capMats[1], capMats[1]], caps);
-    instances('vrm', cyl(0.17, 0.36, 20), [capMats[0], capMats[1], capMats[1]], BULK_CAPS.map(([x, z]) => [x, TOP + 0.18, z]));
-
-    // Conector 12V-2x6: carcasa, pestillo y 12 contactos de potencia + 4 de señal, con su pin dorado
-    const housing = mat('power', 0x1c1c1e, 0.45, 0.1);
-    add('power', new THREE.Mesh(rbox(1.3, 0.56, 0.7, 0.04), housing), [POWER.x, 0.372, POWER.z]);
-    add('power', new THREE.Mesh(box(0.5, 0.05, 0.22), housing), [POWER.x, 0.665, POWER.z - 0.18]);
-    const cells = [], pins = [];
-    for (let c = 0; c < 6; c++) {
-      for (const y of [0.26, 0.44]) {
-        const x = POWER.x + (c - 2.5) * 0.195;
-        cells.push([x, y, POWER.z - 0.355]);
-        pins.push([x, y, POWER.z - 0.362]);
+        // Serigrafía: contorno del zócalo, marca del pin 1 y textos
+        g.strokeStyle = g.fillStyle = '#c9d1c8';
+        g.lineWidth = 0.02;
+        g.strokeRect(-2.75, -2.75, 5.5, 5.5);
+        g.beginPath();
+        g.moveTo(-2.95, 2.95); g.lineTo(-2.6, 2.95); g.lineTo(-2.95, 2.6);
+        g.closePath();
+        g.fill();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const label = (str, x, z, size, weight = 'normal', family = 'monospace') => {
+          g.font = `${weight} ${Math.max(6, Math.round(size * S))}px ${family}`;
+          g.fillText(str, (x - X0) * S, (z - Z0) * S);
+        };
+        label('CPU1', 0, -3.05, 0.16);
+        label('SILICONHUB', 2.6, 4.35, 0.3, 'bold', '"Exo 2", sans-serif');
+        label('CPU_FAN', 3.75, -3.75, 0.13);
+        return canvas;
       }
-    }
-    for (let c = 0; c < 4; c++) {
-      const x = POWER.x + (c - 1.5) * 0.12;
-      cells.push([x, 0.585, POWER.z - 0.355, 0, 0.45, 0.4, 1]);
-      pins.push([x, 0.585, POWER.z - 0.362, 0, 0.5, 0.5, 1]);
-    }
-    instances('power', box(0.16, 0.15, 0.02), mat('power', 0x040404, 0.8, 0), cells);
-    instances('power', box(0.06, 0.06, 0.012), mat('power', 0xd9ad4f, 0.25, 1), pins);
-
-    // Soporte (bracket) con los huecos de las salidas de vídeo y rejillas, y la pestaña del tornillo.
-    // La forma se dibuja en (−z, y) y se gira para que el grosor quede en x.
-    const portY = hy => TOP + hy / 2 + 0.02;
-    const bracketShape = roundRect(new THREE.Shape(), -4.25, -0.2, 4.25, 2.75, 0.06);
-    PORTS.forEach(([z, wz, hy]) => bracketShape.holes.push(roundRect(new THREE.Path(), -z - wz / 2 - 0.04, portY(hy) - hy / 2 - 0.04, -z + wz / 2 + 0.04, portY(hy) + hy / 2 + 0.04, 0.03)));
-    for (const y0 of [1.0, 1.78]) {
-      for (let i = 0; i < 6; i++) bracketShape.holes.push(roundRect(new THREE.Path(), -3.7 + i * 1.25, y0, -2.7 + i * 1.25, y0 + 0.6, 0.12));
-    }
-    [[-4.0, -3.15], [-3.0, -2.15], [3.05, 3.95]].forEach(([s0, s1]) => bracketShape.holes.push(roundRect(new THREE.Path(), s0, 0.12, s1, 0.48, 0.1)));
-    const bracketGeo = new THREE.ExtrudeGeometry(bracketShape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1, curveSegments: 6 });
-    const bracketMat = mat('io', 0xc4c8cd, 0.3, 1);
-    add('io', new THREE.Mesh(bracketGeo.rotateY(Math.PI / 2), bracketMat), [-8.16, 0, 0]);
-    add('io', new THREE.Mesh(box(0.5, 2.95, 0.05), bracketMat), [-8.4, 1.275, -4.27]);
-    // 1 HDMI y 3 DisplayPort: carcasa metálica con la boca oscura
-    instances('io', box(0.9, 0.3, 0.86), mat('io', 0x4d5259, 0.5, 0.7), PORTS.map(([z, wz, hy]) => [-7.75, portY(hy), z, 0, 1, hy / 0.3, wz / 0.86]));
-    instances('io', box(0.02, 0.22, 0.76), mat('io', 0x070707, 0.7, 0), PORTS.map(([z, wz, hy]) => [-8.205, portY(hy), z, 0, 1, (hy - 0.08) / 0.22, (wz - 0.1) / 0.76]));
-
-    await yieldToMain();
-    // ----- Capa 2: disipador -----
-    // 89 aletas de aluminio (más cortas encima del conector de alimentación), base niquelada sobre el
-    // chip y 6 heatpipes de cobre que salen por los extremos en forma de U
-    const fins = [];
-    for (let x = -7.4; x <= 7.63; x += 0.17) {
-      const z0 = x > 6.05 ? -2.95 : -3.88;
-      fins.push([x, 0.95, (z0 + 3.88) / 2, 0, 1, 1, 3.88 - z0]);
-    }
-    instances('heatsink', box(0.035, 0.9, 1), mat('heatsink', 0xc5c9ce, 0.32, 1), fins);
-    add('heatsink', new THREE.Mesh(rbox(3.3, 0.14, 3.2, 0.03), mat('heatsink', 0xb9bcc1, 0.28, 1)), [0, 0.332, 0]);
-    const PIPE = [[-7.1, 0.62], [-7.62, 0.66], [-7.88, 0.86], [-7.62, 1.06], [-7.1, 1.12], [-4.6, 1.1], [-2.3, 0.46], [0, 0.44],
-      [2.3, 0.46], [4.6, 1.1], [7.2, 1.12], [7.75, 1.06], [7.98, 0.86], [7.75, 0.66], [7.2, 0.62]];
-    const pipeCurve = new THREE.CatmullRomCurve3(PIPE.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
-    instances('heatsink', new THREE.TubeGeometry(pipeCurve, 120, 0.085, 10, false), mat('heatsink', 0xc97b4a, 0.28, 1),
-      [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25].map(z => [0, 0, z]));
-
-    await yieldToMain();
-    // ----- Capa 3: carcasa y ventiladores -----
-    // Tapa con bordes redondeados y los huecos de los ventiladores, faldones laterales y una línea de
-    // luz con el color de acento del tema
-    const coverShape = roundRect(new THREE.Shape(), -7.92, -3.92, 7.92, 3.92, 0.5);
-    FANS_X.forEach(x => coverShape.holes.push(circle(x, 0, FAN_HOLE)));
-    const shroudMat = mat('shroud', 0x16181b, 0.55, 0.5);
-    add('shroud', new THREE.Mesh(slab(coverShape, 0.16, 0.05, 64), shroudMat), [0, 1.46, 0]);
-    const lightBar = accentMat('shroud');
-    for (const s of [-1, 1]) {
-      add('shroud', new THREE.Mesh(box(15.5, 0.36, 0.05), shroudMat), [0, 1.23, s * 3.93]);
-      add('shroud', new THREE.Mesh(box(11, 0.04, 0.012), lightBar), [0, 1.2, s * 3.961]);
-    }
-
-    // Ventiladores: 9 aspas curvas y torcidas, aro, buje con un anillo de acento y 3 brazos. Llenan el
-    // hueco de la tapa: el bisel lo estrecha hasta 2,43, así que el aro mide 2,40 por fuera. En altura
-    // siguen entre el disipador (y = 1,4) y la cara de la tapa (1,67); solo el anillo de acento asoma un
-    // poco sobre el buje.
-    function bladeGeometry() {
-      const r0 = 0.52, r1 = 2.24, N = 14;
-      const sweep = t => 0.5 * t * t; // barrido de la pala, de la raíz (t = 0) a la punta (t = 1)
-      const half = t => 0.17 + 0.08 * t; // media anchura (en radianes)
-      const at = (t, side) => {
-        const r = r0 + (r1 - r0) * t, a = sweep(t) + side * half(t);
-        return [r * Math.cos(a), r * Math.sin(a)];
-      };
-      const shape = new THREE.Shape();
-      shape.moveTo(...at(0, 1));
-      for (let i = 1; i <= N; i++) shape.lineTo(...at(i / N, 1));
-      for (let i = N; i >= 0; i--) shape.lineTo(...at(i / N, -1));
-      const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1 });
-      geometry.translate(0, 0, -0.01).rotateX(-Math.PI / 2);
-      // Torsión: cada punto gira alrededor del eje de la pala, más en la raíz que en la punta. La normal
-      // gira lo mismo (en el plano tangencial-vertical), así el sombreado queda suave y sin facetas.
-      const p = geometry.attributes.position, n = geometry.attributes.normal;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-        const r = Math.hypot(x, z), t = clamp((r - r0) / (r1 - r0), 0, 1);
-        // Inclinación pensada para que el aspa no pase de ±0,1 de alto
-        const center = sweep(t), pitch = lerp(0.34, 0.17, t);
-        const a0 = Math.atan2(-z, x);
-        const s = r * (a0 - center); // distancia al eje de la pala, a lo largo del arco
-        const a = center + (s * Math.cos(pitch)) / r;
-        p.setXYZ(i, r * Math.cos(a), y + s * Math.sin(pitch), -r * Math.sin(a));
-        // Normal en componentes radial, tangencial y vertical; se gira y se lleva al ángulo nuevo
-        const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
-        const nr = nx * Math.cos(a0) - nz * Math.sin(a0), nt = -nx * Math.sin(a0) - nz * Math.cos(a0);
-        const nt2 = nt * Math.cos(pitch) - ny * Math.sin(pitch), ny2 = nt * Math.sin(pitch) + ny * Math.cos(pitch);
-        n.setXYZ(i, nr * Math.cos(a) - nt2 * Math.sin(a), ny2, -nr * Math.sin(a) - nt2 * Math.cos(a));
-      }
-      return geometry;
-    }
-    const BLADES = 9;
-    const fanAngle = [0.2, 1.1, 2.3];
-    const blades = instances('fan', bladeGeometry(), mat('fan', 0x15171a, 0.42, 0.25), new Array(FANS_X.length * BLADES).fill([0, 0, 0]));
-    function placeBlades() {
-      FANS_X.forEach((x, f) => {
-        for (let b = 0; b < BLADES; b++) {
-          dummy.position.set(x, 1.56, 0);
-          dummy.rotation.set(0, fanAngle[f] + (b * Math.PI * 2) / BLADES, 0);
-          dummy.scale.set(1, 1, 1);
-          dummy.updateMatrix();
-          blades.setMatrixAt(f * BLADES + b, dummy.matrix);
+      // Grabado de la tapa (fondo transparente)
+      function lidTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 512;
+        const g = canvas.getContext('2d');
+        g.fillStyle = 'rgba(46, 50, 56, 0.6)';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.font = 'bold 66px "Exo 2", sans-serif';
+        g.fillText('SILICONHUB', 256, 196);
+        g.font = '40px monospace';
+        g.fillText('SH-9950X', 256, 268);
+        g.fillText('16 CORES · AM5', 256, 320);
+        // Código de seguimiento: una cuadrícula de puntos que sale siempre igual
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) if (rand() < 0.5) g.fillRect(224 + c * 8, 360 + r * 8, 7, 7);
         }
-      });
-      blades.instanceMatrix.needsUpdate = true;
+        return canvas;
+      }
+      const maxAniso = Math.min(Q.anisotropy, renderer.capabilities.getMaxAnisotropy());
+      const texture = canvas => {
+        const t = new THREE.CanvasTexture(canvas);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        return t;
+      };
+      // Las texturas usan las fuentes de la página: se espera a que estén cargadas
+      try { await document.fonts.ready; } catch (e) { /* sin fuentes: se usan las del sistema */ }
+      await yieldToMain();
+      const boardMap = texture(boardTexture(Q.texScale));
+      const lidMap = texture(lidTexture());
+      [boardMap, lidMap].forEach(t => renderer.initTexture(t));
+      await yieldToMain();
+
+      // ----- Placa base (decoración) -----
+      const boardShape = roundRect(new THREE.Shape(), -5, -5, 5, 5, 0.25);
+      [[-3.9, -3.9], [3.9, -3.9], [-3.9, 3.9], [3.9, 3.9]].forEach(([x, z]) => boardShape.holes.push(circle(x, -z, 0.16)));
+      const boardGeo = slab(boardShape, 0.14, 0.01, 8).translate(0, -0.14, 0);
+      const boardPos = boardGeo.attributes.position, boardUv = boardGeo.attributes.uv;
+      for (let i = 0; i < boardUv.count; i++) boardUv.setXY(i, (boardPos.getX(i) + 5) / 10, 1 - (boardPos.getZ(i) + 5) / 10);
+      addStatic(new THREE.Mesh(boardGeo, [mat('board', 0xffffff, 0.8, 0.1, { map: boardMap }), mat('board', 0x2b3528, 0.75, 0.05)]));
+      // Componentes SMD repartidos fuera del zócalo y de los agujeros
+      const smd = [];
+      for (let tries = 0; tries < 700 && smd.length < 150; tries++) {
+        const x = -4.7 + rand() * 9.4, z = -4.7 + rand() * 9.4;
+        if (Math.max(Math.abs(x), Math.abs(z)) < 3.05 || Math.abs(x) > 3.6 && Math.abs(z) > 3.6 || x < -3.7) continue;
+        smd.push([x, 0.022, z, rand() < 0.5 ? Math.PI / 2 : 0]);
+      }
+      instances(null, box(0.1, 0.045, 0.05), mat('board', 0x8b6b42, 0.45, 0.2), smd);
+      // Fases de alimentación de la CPU a la izquierda del zócalo: bobina y etapa de potencia
+      const PHASES_Z = [-3.25, -2.15, -1.05, 0.05, 1.15, 2.25, 3.35];
+      instances(null, rbox(0.62, 0.42, 0.62, 0.05), mat('board', 0x2a2b2e, 0.55, 0.35), PHASES_Z.map(z => [-4.25, 0.21, z]));
+      instances(null, rbox(0.34, 0.07, 0.4, 0.015), mat('board', 0x101010, 0.4, 0.2), PHASES_Z.map(z => [-3.55, 0.035, z]));
+      // Conector del ventilador de la CPU
+      addStatic(new THREE.Mesh(rbox(0.5, 0.3, 0.22, 0.02), mat('board', 0xf2f2ee, 0.5, 0)), [3.75, 0.15, -4.05]);
+
+      await yieldToMain();
+      // ----- Zócalo: carcasa, lecho de pines, palanca y marco de presión -----
+      const housingShape = roundRect(new THREE.Shape(), -2.6, -2.6, 2.6, 2.6, 0.12);
+      housingShape.holes.push(roundRect(new THREE.Path(), -2.12, -2.12, 2.12, 2.12, 0.05));
+      const plastic = mat('socket', 0x1b1c1f, 0.6, 0.05);
+      add('socket', new THREE.Mesh(slab(housingShape, 0.24, 0.01, 6), plastic));
+      add('socket', new THREE.Mesh(box(4.24, 0.02, 4.24), plastic), [0, 0.01, 0]);
+      // Pines elásticos del zócalo LGA (los del procesador son contactos planos)
+      const GRID = 36, PITCH = 0.107;
+      const grid = [];
+      for (let i = 0; i < GRID; i++) for (let j = 0; j < GRID; j++) grid.push([(i - (GRID - 1) / 2) * PITCH, (j - (GRID - 1) / 2) * PITCH]);
+      const gold = mat('socket', 0xd9ad4f, 0.25, 1);
+      instances('socket', box(0.045, 0.05, 0.045), gold, grid.map(([x, z]) => [x, 0.045, z]));
+      // Palanca de cierre, a la derecha
+      const metal = mat('socket', 0xb9bdc3, 0.3, 1);
+      add('socket', new THREE.Mesh(cyl(0.055, 5.1, 12).rotateX(Math.PI / 2), metal), [2.88, 0.1, 0]);
+      add('socket', new THREE.Mesh(cyl(0.055, 0.8, 12).rotateZ(Math.PI / 2), metal), [3.25, 0.1, 2.55]);
+      add('socket', new THREE.Mesh(cyl(0.09, 0.35, 12).rotateZ(Math.PI / 2), mat('socket', 0x1b1c1f, 0.5, 0.1)), [3.6, 0.1, 2.55]);
+      // Marco de presión: apoya en las patas de la tapa y gira sobre la bisagra (coordenadas del marco)
+      const plateShape = roundRect(new THREE.Shape(), -2.6, -2.6, 2.6, 2.6, 0.1);
+      plateShape.holes.push(roundRect(new THREE.Path(), -1.66, -1.66, 1.66, 1.66, 0.12));
+      const skirtShape = roundRect(new THREE.Shape(), -2.6, -2.6, 2.6, 2.6, 0.1);
+      skirtShape.holes.push(roundRect(new THREE.Path(), -2.48, -2.48, 2.48, 2.48, 0.06));
+      [
+        add('socket', new THREE.Mesh(slab(plateShape, 0.04, 0.008, 6), metal), [2.75, 0.33, 0]),
+        add('socket', new THREE.Mesh(slab(skirtShape, 0.09, 0, 6), metal), [2.75, 0.24, 0]),
+        add('socket', new THREE.Mesh(box(0.3, 0.06, 1.2), metal), [5.45, 0.32, 0]) // pestaña de la palanca
+      ].forEach(m => layers.plate.add(m));
+
+      await yieldToMain();
+      // ----- Procesador: contactos, sustrato, condensadores y chips -----
+      instances('contacts', box(0.07, 0.006, 0.07), mat('contacts', 0xd9ad4f, 0.22, 1), grid.map(([x, z]) => [x, 0.077, z]));
+      add('substrate', new THREE.Mesh(rbox(4.0, 0.12, 4.0, 0.02), mat('substrate', 0x1f5a3a, 0.55, 0.12)), [0, 0.14, 0]);
+      const triangle = new THREE.Shape();
+      triangle.moveTo(-1.95, -1.95); triangle.lineTo(-1.6, -1.95); triangle.lineTo(-1.95, -1.6);
+      add('substrate', new THREE.Mesh(slab(triangle, 0.004, 0, 1), mat('substrate', 0xd9ad4f, 0.25, 1)), [0, 0.2, 0]);
+      // Condensadores entre las patas de la tapa: en el centro de cada lado y en las esquinas
+      const caps = [];
+      for (const s of [-1, 1]) {
+        for (let k = -2; k <= 2; k++) {
+          caps.push([s * 1.7, 0.225, k * 0.13, Math.PI / 2], [k * 0.13, 0.225, s * 1.7]);
+          if (k >= -1 && k <= 1) caps.push([s * 1.86, 0.225, k * 0.13, Math.PI / 2], [k * 0.13, 0.225, s * 1.86]);
+        }
+        for (const t of [-1, 1]) caps.push([s * 1.72, 0.225, t * 1.6], [s * 1.6, 0.225, t * 1.72, Math.PI / 2]);
+      }
+      instances('caps', box(0.1, 0.05, 0.06), mat('caps', 0x8b6a3e, 0.45, 0.2), caps);
+      // Dos chiplets de núcleos y el chip de entrada y salida, de silicio pulido
+      const silicon = { roughness: 0.16, metalness: 0.9 };
+      instances('ccd', rbox(0.72, 0.05, 1.0, 0.01), mat('ccd', 0x8f9aab, silicon.roughness, silicon.metalness), [[-0.5, 0.225, -0.68], [0.5, 0.225, -0.68]]);
+      add('iod', new THREE.Mesh(rbox(1.25, 0.05, 1.0, 0.01), mat('iod', 0x858fa0, silicon.roughness, silicon.metalness)), [0, 0.225, 0.72]);
+
+      // ----- Tapa (IHS): placa superior, 8 patas y el grabado -----
+      const nickel = mat('ihs', 0xc9ccd1, 0.22, 1);
+      add('ihs', new THREE.Mesh(rbox(3.05, 0.2, 3.05, 0.04), nickel), [0, 0.43, 0]);
+      const legs = [];
+      for (const s of [-1, 1]) {
+        for (const t of [-0.95, 0.95]) legs.push([s * 1.62, 0.265, t, 0], [t, 0.265, s * 1.62, Math.PI / 2]);
+      }
+      instances('ihs', box(0.36, 0.13, 0.5), nickel, legs);
+      add('ihs', new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8).rotateX(-Math.PI / 2),
+        mat('ihs', 0xffffff, 0.4, 0.6, { map: lidMap, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })), [0, 0.531, 0]);
+
+      return {
+        // Vista explosionada: la tapa sube y se desvanece; el marco se abre; el procesador sale del
+        // zócalo y se inclina hacia la cámara para enseñar los contactos
+        anim: {
+          ihs: { group: layers.ihs, lift: 1.5, fade: true, mats: partMats.ihs },
+          plate: { group: layers.plate, hinge: 2.0 },
+          pkg: { group: layers.pkg, lift: 2.6, tilt: 0.95 }
+        },
+        targets: mode => ({ ihs: mode === 'cpu-no-ihs' ? 1 : 0, plate: mode === 'cpu-full' ? 0 : 1, pkg: mode === 'cpu-socket' ? 1 : 0 }),
+        shown: (id, mode) => id !== 'ihs' || mode !== 'cpu-no-ihs',
+        focusDir: {
+          ihs: [0.3, 1, 0.55], ccd: [0.15, 1, 0.3], iod: [0.15, 1, 0.3], caps: [0.35, 1, 0.5],
+          // Los contactos, ya fuera del zócalo e inclinados hacia la cámara: por encima de la placa base
+          substrate: [0.4, 0.8, 0.7], contacts: [0.15, 0.12, 1], socket: [0.35, 1, 0.6]
+        }
+      };
     }
-    placeBlades();
-    const ringShape = circle(0, 0, 2.4, new THREE.Shape());
-    ringShape.holes.push(circle(0, 0, 2.29));
-    const fanFrame = mat('fan', 0x2a2d32, 0.38, 0.7);
-    instances('fan', slab(ringShape, 0.22, 0.012, 64), fanFrame, FANS_X.map(x => [x, 1.43, 0]));
-    instances('fan', cyl(0.61, 0.2, 48), mat('fan', 0x1b1d21, 0.35, 0.4), FANS_X.map(x => [x, 1.57, 0]));
-    instances('fan', new THREE.TorusGeometry(0.43, 0.026, 6, 48).rotateX(Math.PI / 2), accentMat('fan'), FANS_X.map(x => [x, 1.672, 0]));
-    // Brazos del buje (radio 0,61) al aro (2,29)
-    instances('fan', box(1.68, 0.04, 0.13), fanFrame, FANS_X.flatMap(x => [0, 1, 2].map(k => {
-      const a = (k * Math.PI * 2) / 3 + Math.PI / 6;
-      return [x + 1.45 * Math.cos(a), 1.45, -1.45 * Math.sin(a), a];
-    })));
+
+    const model = MODEL === 'cpu' ? await buildCpu() : await buildGpu();
 
     // Caja de cada pieza en reposo y en coordenadas del modelo: con ella se encuadra la cámara
-    gpuGroup.updateMatrixWorld(true);
-    const toModel = gpuGroup.matrixWorld.clone().invert();
+    modelGroup.updateMatrixWorld(true);
+    const toModel = modelGroup.matrixWorld.clone().invert();
     const partBox = {};
     Object.keys(meshesByPart).forEach(id => {
       const b = new THREE.Box3();
@@ -807,17 +1107,19 @@
     });
 
     // ----- Capas: vista explosionada -----
-    // e = 0: en su sitio y opaca; e = 1: levantada y transparente (oculta)
-    const layerAnim = {
-      heatsink: { group: layers.heatsink, lift: 2.2, e: 0, to: 0, mats: partMats.heatsink, solid: true },
-      shroud: { group: layers.shroud, lift: 3.4, e: 0, to: 0, mats: [...partMats.shroud, ...partMats.fan], solid: true }
-    };
-    let layerMode = 'full';
+    // Cada capa del modelo va de e = 0 (en su sitio) a e = 1: sube `lift`, se inclina `tilt` (giro en
+    // x), se abre `hinge` (giro en z sobre su bisagra) y, si `fade`, se vuelve transparente y se oculta
+    const layerAnim = model.anim;
+    Object.values(layerAnim).forEach(s => Object.assign(s, { e: 0, to: 0, solid: true }));
+    let layerMode = UI.firstLayer;
     const LAYER_MS = 700;
     const easeInOut = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
     function applyLayer(s) {
       const k = easeInOut(s.e);
-      s.group.position.y = k * s.lift;
+      if (s.lift) s.group.position.y = k * s.lift;
+      if (s.tilt) s.group.rotation.x = -k * s.tilt;
+      if (s.hinge) s.group.rotation.z = k * s.hinge;
+      if (!s.fade) return;
       s.mats.forEach(m => { m.opacity = 1 - k; });
       s.group.visible = s.e < 1;
       // Lo que se está yendo deja de dar y recibir sombra (con VSM también se dibuja en la sombra lo que la recibe)
@@ -837,14 +1139,34 @@
       });
       return moving;
     }
-    const layerShown = layer => layer === 'pcb' || (layer === 'heatsink' ? layerMode !== 'pcb-only' : layerMode === 'full');
     // Visible según la capa elegida (no a mitad de la animación): lo que se va ya no se puede tocar
-    const isVisible = id => !!meshesByPart[id] && layerShown(LAYER_OF[id] || 'pcb');
+    const isVisible = id => !!meshesByPart[id] && model.shown(id, layerMode);
+
+    // Las piezas que se mueven sin ocultarse (la CPU fuera del zócalo) se encuadran donde acaban:
+    // su caja con la capa en e = 1
+    const movedBox = {};
+    const movedBy = {};
+    const inside = (obj, group) => { for (let o = obj; o; o = o.parent) if (o === group) return true; return false; };
+    Object.values(layerAnim).filter(s => !s.fade).forEach(s => {
+      s.e = 1;
+      applyLayer(s);
+      modelGroup.updateMatrixWorld(true);
+      Object.keys(meshesByPart).forEach(id => {
+        if (!meshesByPart[id].every(m => inside(m, s.group))) return;
+        const b = new THREE.Box3();
+        meshesByPart[id].forEach(m => b.expandByObject(m));
+        movedBox[id] = b.applyMatrix4(toModel);
+        movedBy[id] = s;
+      });
+      s.e = 0;
+      applyLayer(s);
+    });
+    modelGroup.updateMatrixWorld(true);
 
     function setLayer(mode, instant) {
       layerMode = mode;
-      layerAnim.shroud.to = mode === 'full' ? 0 : 1;
-      layerAnim.heatsink.to = mode === 'pcb-only' ? 1 : 0;
+      const to = model.targets(mode);
+      Object.keys(layerAnim).forEach(key => { layerAnim[key].to = to[key] || 0; });
       if (instant || reduceMotion.matches) {
         Object.values(layerAnim).forEach(s => { s.e = s.to; applyLayer(s); });
       }
@@ -878,24 +1200,21 @@
       if (bottom - top < area.height * 0.12) { top = 0; bottom = area.height; }
       return { offset: [w / 2 - (left + right) / 2, h / 2 - (top + bottom) / 2], w: right - left, h: bottom - top };
     }
-    // En pantallas verticales la tarjeta (16 × 8) no cabe a la distancia de escritorio: se aleja la cámara
-    const homeScale = () => clamp(1.25 / (w / h), 1, 2.4);
+    // En pantallas verticales el modelo no cabe a la distancia de escritorio: se aleja la cámara
+    const homeScale = () => clamp(SCENE.portrait / (w / h), 1, SCENE.portraitMax);
     const fitLimits = () => { controls.maxDistance = Math.max(40, Math.hypot(...CAMERA_HOME) * homeScale() * 1.3); };
     function homeView() {
       const pos = new THREE.Vector3(...CAMERA_HOME).multiplyScalar(homeScale());
       return { pos, target: new THREE.Vector3(), offset: freeArea().offset };
     }
-    // Desde dónde se mira cada pieza (en coordenadas del modelo); las demás, desde CAMERA_HOME
-    const FOCUS_DIR = {
-      pcie: [0.3, 0.45, 1], backplate: [0.35, -0.8, 0.55], io: [-1, 0.55, 0.5], power: [0.45, 0.8, -0.8],
-      die: [0.25, 1, 0.6], vram: [0.25, 1, 0.6], vrm: [0.3, 1, 0.5], fan: [0.3, 1, 0.6]
-    };
+    // Desde dónde se mira cada pieza (model.focusDir, en coordenadas del modelo); las demás, desde CAMERA_HOME
+    const FOCUS_DIR = model.focusDir;
     function focusView(id) {
-      const b = partBox[id];
+      const b = movedBy[id] && movedBy[id].to === 1 ? movedBox[id] : partBox[id];
       const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 1.5);
-      gpuGroup.updateMatrixWorld();
-      const target = gpuGroup.localToWorld(b.getCenter(new THREE.Vector3()));
-      const dir = new THREE.Vector3(...(FOCUS_DIR[id] || CAMERA_HOME)).normalize().applyQuaternion(gpuGroup.quaternion);
+      modelGroup.updateMatrixWorld();
+      const target = modelGroup.localToWorld(b.getCenter(new THREE.Vector3()));
+      const dir = new THREE.Vector3(...(FOCUS_DIR[id] || CAMERA_HOME)).normalize().applyQuaternion(modelGroup.quaternion);
       const area = freeArea();
       // Distancia para que la pieza ocupe algo más de la mitad del hueco libre (se ve lo que la rodea)
       const dist = clamp(radius * h / (0.55 * Math.tan(degToRad(camera.fov / 2)) * Math.min(area.w, area.h)), controls.minDistance, controls.maxDistance);
@@ -1011,12 +1330,9 @@
       last = now;
       const anim = animating();
       if (anim) {
-        if (layers.shroud.visible) {
-          for (let f = 0; f < fanAngle.length; f++) fanAngle[f] += delta * 9;
-          placeBlades();
-        }
+        if (model.animate) model.animate(delta);
         // Con una pieza elegida el modelo se queda quieto, para que no se salga del encuadre
-        if (!dragging && !highlighted && !tween) gpuGroup.rotation.y += delta * 0.1;
+        if (!dragging && !highlighted && !tween) modelGroup.rotation.y += delta * 0.1;
         measure(delta);
       }
       const layersMoving = stepLayers(delta);
@@ -1098,7 +1414,7 @@
     if (parallel) await renderer.compileAsync(scene, camera);
     else {
       const meshes = [];
-      gpuGroup.traverse(o => { if (o.isMesh) meshes.push(o); });
+      modelGroup.traverse(o => { if (o.isMesh) meshes.push(o); });
       meshes.forEach(m => { m.visible = false; });
       renderer.setScissorTest(true);
       renderer.setScissor(0, 0, 1, 1);

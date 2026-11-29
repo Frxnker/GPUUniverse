@@ -4,8 +4,10 @@
 ![Versión](https://img.shields.io/badge/versión-2.0.0-19e6b4)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-Portal sobre tarjetas gráficas: catálogo, comparador, historia, un visor 3D de las piezas de una GPU
-y calculadoras. Está en 6 idiomas, funciona sin conexión y no necesita compilar nada.
+Guía del hardware de PC: tarjetas gráficas y procesadores, cada uno con catálogo, comparador,
+historia, un visor 3D de sus piezas, calculadoras y recomendador. Está en 6 idiomas, funciona sin
+conexión y no necesita compilar nada. RAM, placas base, almacenamiento, fuentes y cajas llegarán por
+fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
 **Web publicada:** <https://frxnker.github.io/GPUUniverse/>
 
@@ -13,6 +15,12 @@ y calculadoras. Está en 6 idiomas, funciona sin conexión y no necesita compila
 
 ## Qué tiene
 
+- **Portada con menú de componentes**: una tarjeta por componente; los que aún no están salen como
+  «Próximamente», sin enlace. En la barra, un selector cambia de componente y muestra sus secciones.
+
+### Tarjetas gráficas (GPU)
+
+- **Resumen** (`pages/gpu.html`): cifras, categorías y recomendador (tres preguntas).
 - **Catálogo**:
   - 147 GPUs de escritorio (2009-2025) y 24 de portátil en *Gaming*;
   - 10 profesionales en *Workstation*;
@@ -26,10 +34,24 @@ y calculadoras. Está en 6 idiomas, funciona sin conexión y no necesita compila
   WebGL, las piezas se pueden leer igual.
 - **Herramientas**: qué GPU mejora la tuya, qué fuente de alimentación necesitas y cuánta VRAM
   hace falta para jugar o para IA local.
+
+### Procesadores (CPU)
+
+- **Resumen** (`pages/cpu.html`) con el recomendador «¿Qué CPU elegir?».
+- **Catálogo** de AMD e Intel con fuentes: 47 de escritorio (2011-2025), 16 de workstation y 13 de
+  servidor. Filtros por fabricante, núcleos, zócalo, año y gráficos integrados; ficha con zócalo,
+  memoria, consumo y procesadores del mismo zócalo (`?cpu=`).
+- **Comparador** de hasta 4 CPUs (`?cpus=`), con su propia lista guardada.
+- **Historia**: cronología del Intel 4004 a hoy y Salón de la Fama.
+- **Aprender**: modelo 3D de una CPU en su zócalo (tapa, chiplets, chip de entrada y salida,
+  sustrato, contactos y zócalo), en el mismo visor que la GPU.
+- **Herramientas**: qué procesador mejora el tuyo, plataforma y memoria, y consumo y refrigeración.
+
+### Para toda la web
+
 - **Niveles**: experiencia, logros, retos diarios y colores de LED desbloqueables. El progreso se
   guarda en el navegador.
 - **Buscador rápido** (Ctrl+K), favoritas, recientes y bandeja de comparación.
-- **Recomendador** en la portada (tres preguntas).
 - **Noticias** de TechPowerUp, Tom's Hardware, Wccftech y PC Gamer, con «Actualizado hace…». Las
   recoge cada 3 horas una GitHub Action y se sirven desde el propio sitio (`news.json`): el
   navegador no contacta con ningún servicio externo y, sin conexión, se ve la última copia guardada.
@@ -45,7 +67,10 @@ y calculadoras. Está en 6 idiomas, funciona sin conexión y no necesita compila
   de Tom's Hardware.
 - **Datos pendientes:** lo que no se ha podido verificar con una fuente aparece como «pendiente»,
   nunca inventado.
-- **Revisión:** fecha y fuentes en `DATA_META` y `DATA_SOURCES` de `js/data.js`.
+- **Revisión:** fecha y fuentes en `DATA_META` y `DATA_SOURCES` de `js/data.js` (GPU) y en
+  `CPU_DATA_META` y `CPU_SOURCES` de `js/data-cpu.js` (CPU).
+- **CPU:** sin índice de rendimiento (se comparan las especificaciones de la ficha) y sin precio
+  actual de tienda: solo el de lanzamiento y, si el fabricante lo publica, uno de referencia posterior.
 
 ## Tecnología
 
@@ -68,9 +93,9 @@ y calculadoras. Está en 6 idiomas, funciona sin conexión y no necesita compila
 ## Estructura
 
 ```text
-├── index.html, 404.html        Portada y página de error
-├── pages/                      Gaming, Workstation, Servidor, Comparar, Historia, Aprender,
-│                               Herramientas y Niveles
+├── index.html, 404.html        Portada (menú de componentes) y página de error
+├── pages/                      gpu.html y las secciones de GPU (gaming.html, compare.html…, con sus
+│                               URL de siempre), cpu*.html (procesadores) y levels.html
 ├── partials/                   Bloques comunes (cabecera, barra, pie, modal, noticias, metadatos)
 ├── css/style.css               Estilos (índice de secciones al principio)
 ├── js/                         i18n, datos, lógica común y un script por página
@@ -137,8 +162,11 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
 - **Textos:** en `js/i18n.js`, siempre en los 6 idiomas con las mismas claves.
   - El título y la descripción de cada página están en `meta.*`.
   - `npm run shell` los usa también para el HTML y los metadatos para compartir.
-- **Datos de GPUs:** en `js/data.js`, con su fuente (`src`). Si no se puede verificar un dato, se
-  deja en `null` (se muestra como pendiente).
+- **Datos:** GPUs en `js/data.js` y CPUs en `js/data-cpu.js`, cada una con su fuente (`src`). Si no se
+  puede verificar un dato, se deja en `null` (se muestra como pendiente).
+- **Componentes de la barra y de la portada:** en el registro `COMPONENTS` de `scripts/shell.js`
+  (resumen, secciones e icono). Un componente sin páginas sale como «Próximamente»; al darle sus
+  páginas (`pages/<id>.html`, `pages/<id>-….html`) y ejecutar `npm run shell` aparece en todas.
 - **Estilos:** `css/style.css` está en capas y el orden importa (ver su índice).
 - **Service worker:** si cambia la lista de archivos que guarda, sube `VERSION` en `sw.js`.
 - **Noticias:** los feeds y el filtro de GPUs están en `scripts/news.js`; la forma de `news.json`

@@ -150,7 +150,8 @@
 
   // ---------- Selector de GPU con autocompletado (comparador y herramientas) ----------
   // keepValue: el campo muestra la GPU elegida (herramientas); si no, se vacía (comparador)
-  window.createGpuPicker = function ({ input, list, pool, onSelect, limit = 7, exclude = () => false, keepValue = false }) {
+  // search y meta: búsqueda y línea resumen de otro componente (las de CPU en js/cpu.js)
+  window.createGpuPicker = function ({ input, list, pool, onSelect, limit = 7, exclude = () => false, keepValue = false, search = window.searchGpus, meta = window.gpuMetaLine }) {
     let items = [];
     let active = -1;
     input.setAttribute('role', 'combobox');
@@ -179,13 +180,13 @@
     function render() {
       const q = input.value.trim();
       if (!q) { close(); return; }
-      items = window.searchGpus(q, pool(), limit + 6).filter(g => !exclude(g)).slice(0, limit);
+      items = search(q, pool(), limit + 6).filter(g => !exclude(g)).slice(0, limit);
       list.innerHTML = items.length
         ? items.map((g, i) => `
             <div role="option" id="${list.id}-${i}" class="picker-item" data-i="${i}">
               ${window.brandBadge(g)}
               <span class="picker-name">${esc(g.name)}</span>
-              <span class="picker-meta">${esc(window.gpuMetaLine(g))}</span>
+              <span class="picker-meta">${esc(meta(g))}</span>
             </div>`).join('')
         : `<div class="picker-empty">${T('fx.search_empty', { q: esc(q) })}</div>`;
       list.hidden = false;
@@ -777,7 +778,8 @@
   let tray = null;
   function renderTray() {
     const names = Store.get('compare');
-    const show = names.length > 0 && PAGE_ID !== 'compare';
+    // Solo lleva GPUs: en las páginas de CPU (body[data-cpu-page]) no se muestra
+    const show = names.length > 0 && PAGE_ID !== 'compare' && !document.body.hasAttribute('data-cpu-page');
     if (!tray) {
       if (!show) return;
       tray = document.createElement('div');
@@ -827,6 +829,10 @@
 
   const PAGES = [
     { id: 'home', key: 'fx.page_home', icon: 'home' },
+    { id: 'gpu', key: 'comp.gpu', icon: 'monitor' },
+    { id: 'cpu', key: 'comp.cpu', icon: 'chip' },
+    { id: 'cpu-desktop', key: 'cpu.catalog_title', icon: 'chip' },
+    { id: 'cpu-compare', key: 'comp.cmp_cpu', icon: 'compare' },
     { id: 'gaming', key: 'nav.gaming', icon: 'gamepad' },
     { id: 'workstation', key: 'nav.workstation', icon: 'monitor' },
     { id: 'server', key: 'nav.server', icon: 'server' },

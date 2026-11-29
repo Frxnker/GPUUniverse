@@ -35,14 +35,15 @@
               </button>
             </div>
           </li>
-          <li><a href="{{pages}}gaming.html"{{current:gaming}} data-i18n="nav.gaming">Gaming</a></li>
-          <li><a href="{{pages}}workstation.html"{{current:workstation}} data-i18n="nav.workstation">Workstation</a></li>
-          <li><a href="{{pages}}server.html"{{current:server}} data-i18n="nav.server">Servidor</a></li>
-          <li><a href="{{pages}}compare.html"{{current:compare}} data-i18n="nav.compare">Comparar</a></li>
-          <li><a href="{{pages}}history.html"{{current:history}} data-i18n="nav.history">Historia</a></li>
-          <li><a href="{{pages}}learn.html"{{current:learn}} data-i18n="nav.learn">Aprender</a></li>
-          <li><a href="{{pages}}tools.html"{{current:tools}} data-i18n="nav.tools">Herramientas</a></li>
-          <li><a href="{{pages}}levels.html"{{current:levels}} data-i18n="nav.levels">Niveles</a></li>
+          <!-- Selector de componente (GPU, CPU…) y, a continuación, las secciones del componente actual.
+               Lo genera npm run shell a partir del registro COMPONENTS de scripts/shell.js -->
+          <li class="nav-comp">
+            {{compbutton}}
+            <ul class="comp-menu" id="comp-menu" hidden>
+              {{compmenu}}
+            </ul>
+          </li>
+          {{sections}}
         </ul>
       </div>
 

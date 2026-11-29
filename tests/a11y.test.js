@@ -128,7 +128,8 @@ test('noticias: sin servicio, error con icono y reintento; sin conexión, lo dic
 
 // quiz.js ya no deja variables globales (Fase 6): la lógica se prueba con window.GPUQuiz.recommend
 test('recomendador: una GPU sin precio oficial nunca encaja en un presupuesto', async () => {
-  const { window, close } = await loadPage('index.html', { lang: 'es' });
+  // Desde la Fase 0 el recomendador de GPU está en su resumen (pages/gpu.html), no en la portada
+  const { window, close } = await loadPage('pages/gpu.html', { lang: 'es' });
   const bad = [];
   for (const use of ['gaming', 'work']) {
     for (const budget of ['low', 'mid', 'high']) {
@@ -144,7 +145,7 @@ test('recomendador: una GPU sin precio oficial nunca encaja en un presupuesto', 
 });
 
 test('recomendador: se recorre con botones (sin onclick en línea) y el foco sigue a cada paso', async () => {
-  const { window, document, close } = await loadPage('index.html', { lang: 'es' });
+  const { window, document, close } = await loadPage('pages/gpu.html', { lang: 'es' });
   const click = sel => document.querySelector(sel).click();
   click('[data-quiz-start]');
   const focus1 = document.activeElement.textContent;

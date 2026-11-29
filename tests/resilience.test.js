@@ -113,9 +113,10 @@ test('si un efecto decorativo falla, se desactiva solo ese efecto y el error que
   }
 });
 
-test('portada: la cifra «Revisión de datos» se muestra fija, sin animarse desde 0', async () => {
+// Las cifras de la antigua portada están en el resumen de GPU (pages/gpu.html) desde la Fase 0
+test('resumen de GPU: la cifra «Revisión de datos» se muestra fija, sin animarse desde 0', async () => {
   const year = String(loadData().DATA_META.reviewed).slice(0, 4);
-  const { window, document, errors, close } = await loadPage('index.html', { lang: 'es' });
+  const { window, document, errors, close } = await loadPage('pages/gpu.html', { lang: 'es' });
   const reviewed = document.querySelector('[data-stat="reviewed"]');
   const models = document.querySelector('[data-stat="models"]');
   const samples = [reviewed.textContent];

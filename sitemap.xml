@@ -2,38 +2,74 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/compare.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-compare.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-desktop.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-history.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-learn.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-server.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-tools.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu-workstation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/cpu.html</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/gaming.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://frxnker.github.io/GPUUniverse/pages/gpu.html</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/history.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/learn.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/levels.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/server.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/tools.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://frxnker.github.io/GPUUniverse/pages/workstation.html</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
 </urlset>

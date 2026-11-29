@@ -1140,3 +1140,60 @@ este registro.
   viejas después de que otra ya haya migrado se descarta en la carga siguiente (manda la clave nueva).
 - **Volver atrás tras publicar**: si se publica una versión anterior al cambio, esa versión no ve los datos,
   ya guardados con las claves nuevas. Siguen ahí al volver a publicar esta.
+
+---
+
+# Plan: web de hardware general (desde el 29/11/2026)
+
+Objetivo: SiliconHub deja de girar solo en torno a la GPU. La portada pasa a ser un menú de componentes
+y cada componente tiene las mismas secciones que hoy tiene la GPU (catálogos, comparador, historia,
+aprender, herramientas y recomendador). Al final, un asistente «Monta tu PC» usa los datos de todos.
+
+**Decisión de URL (Fase 0).** Las URL de GPU se quedan donde están (`pages/gaming.html`,
+`pages/compare.html`…):
+- GitHub Pages no permite redirecciones HTTP 301. Moverlas obligaría a dejar páginas puente con
+  `<meta http-equiv="refresh">` o JavaScript, que los buscadores tratan peor.
+- Las páginas puente también duplicarían las del service worker y la sitemap.
+- Cambiarían los identificadores de página con los que se guarda el progreso (`pages` en
+  `siliconhub-progress`).
+- Los componentes nuevos usan el prefijo del componente en `pages/`: `pages/cpu.html` (resumen),
+  `pages/cpu-desktop.html`, `pages/cpu-compare.html`… Así no hacen falta subcarpetas, que
+  complicarían las rutas relativas de los partials, la 404 y las pruebas.
+- La GPU estrena su propio resumen, `pages/gpu.html`, con lo que era la portada: cabecera, cifras,
+  categorías y recomendador.
+
+| Fase | Contenido | Archivos | Criterio de cierre |
+|---|---|---|---|
+| 0 — Estructura y menú | Portada con selector de componentes (tarjetas con icono propio; los que faltan, «Próximamente» sin enlace). Barra con selector de componente y, debajo, las secciones del componente actual. Resumen de GPU. Datos por componente. Textos de marca de «GPU» a «hardware». | `scripts/shell.js` (registro de componentes y barra generada), `partials/nav.html`, `partials/footer.html`, `partials/components.html`, `index.html`, `pages/gpu.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `manifest.webmanifest`, `sw.js`, pruebas | URL de GPU intactas (prueba), barra usable con teclado y en móvil, `npm test` en verde, revisión en navegador |
+| 1 — CPU | Catálogos de escritorio, workstation y servidor con datos reales y fuentes; comparador; historia (cronología y Salón de la Fama); aprender (modelo 3D de CPU con el mismo visor); herramientas; recomendador «¿Qué CPU elegir?»; XP. | `js/data-cpu.js`, `js/cpu.js`, `js/learn-3d.js`, `js/progress.js`, `js/features.js`, `pages/cpu*.html`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Datos verificados (sin cifras inventadas), pruebas de datos y de páginas, revisión en 3 motores, XP sin romper el progreso guardado |
+| 2 — RAM | Módulos DDR4/DDR5 (capacidad, velocidad, latencias, voltaje, perfiles XMP/EXPO), comparador, historia (SDRAM → DDR5), aprender (módulo en 3D), herramientas (cuánta RAM y qué velocidad para tu CPU/placa) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, … | Ídem |
+| 3 — Placas base | Chipsets y formatos (socket, chipset, formato, ranuras de memoria y su tipo, M.2, PCIe, VRM), comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU-placa-RAM) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, … | Ídem |
+| 4 — Almacenamiento | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
+| 5 — Fuentes, cajas y refrigeración | Fuentes (potencia, certificación, conectores 12V-2x6), cajas (formatos admitidos, largo máximo de GPU, altura máxima de disipador, radiadores) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-case.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
+| 6 — «Monta tu PC» | Asistente: uso (gaming, edición, programación, IA, ofimática, streaming…), resolución u objetivo y presupuesto. Propone una configuración completa con reparto del presupuesto, alternativas más baratas y más caras y comprobaciones de compatibilidad (socket CPU/placa, tipo de RAM, potencia de la fuente con margen, largo de la GPU y altura del disipador en la caja). | `js/build.js`, `pages/build.html`, `js/i18n.js`, pruebas | Cada propuesta pasa todas las comprobaciones (pruebas con muchos presupuestos y usos) |
+| 7 — Repaso final | Búsqueda global (Ctrl+K con todos los componentes), favoritos y bandeja de comparación por componente, niveles/XP y logros de los componentes nuevos, SEO (metadatos y sitemap), rendimiento (Lighthouse) y accesibilidad (axe). | `js/features.js`, `js/progress.js`, pruebas, docs | Lighthouse ≥ 90 en móvil y 0 infracciones de axe en todas las páginas |
+
+**Datos pensados para «Monta tu PC».** Desde la Fase 1, cada componente guarda lo que el asistente
+necesita para comprobar la compatibilidad:
+- CPU: socket, tipo y velocidad de memoria, canales, TDP y potencia máxima, gráficos integrados.
+- Plataformas: tabla `CPU_PLATFORMS` con el tipo de memoria de cada socket.
+- RAM: tipo y formato.
+- Placa: socket, chipset, formato y tipo de memoria.
+- Fuente: potencia y conectores.
+- Caja: formatos admitidos, largo máximo de GPU y altura máxima de disipador.
+- Refrigeración: TDP admitido y altura.
+
+Las GPU ya tienen el consumo; para la Fase 6 hará falta añadirles el largo de la tarjeta, con fuente.
+
+**Propuestas sobre el orden** (no aplicadas: esperan tu decisión):
+1. **Placas base antes que RAM.** La compatibilidad de la memoria depende de la placa (tipo, ranuras y
+   velocidad admitida), así que las herramientas de RAM serían más útiles con las placas ya hechas.
+2. **Dividir la Fase 5 en dos.** Fuentes y refrigeración por un lado, cajas por otro: son tres catálogos
+   distintos y cada uno necesita sus propios datos verificados.
+3. **Adelantar a la Fase 2 la búsqueda global** (Ctrl+K con GPU y CPU). Hoy solo busca GPU; con dos
+   componentes ya se echa en falta.
+4. **Falta en el plan: precios actuales.** El precio aproximado actual exige una fuente fechada y
+   revisable para cada modelo. Para la CPU no se ha encontrado una que cumpla la regla de no inventar,
+   así que solo hay precio de lanzamiento (y un precio de referencia posterior cuando el fabricante lo
+   publica). Si se quiere precio actual, haría falta decidir la fuente (por ejemplo, una acción
+   programada que lo recoja con fecha).

@@ -210,14 +210,14 @@ function scriptsOf(page) {
     .map(src => path.posix.normalize(path.posix.join(dir, src)));
 }
 
-// Evalúa data.js y devuelve sus constantes (sin navegador)
-function loadData() {
+// Evalúa data.js (u otro archivo de datos de js/, como data-cpu.js) y devuelve sus constantes (sin navegador)
+function loadData(file = 'data.js') {
   const vm = require('vm');
-  const src = fs.readFileSync(path.join(ROOT, 'js', 'data.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'js', file), 'utf8');
   const names = [...src.matchAll(/^(?:const|let|var)\s+([A-Z_][A-Z0-9_]*)\s*=/gm)].map(m => m[1]);
   const fnNames = [...src.matchAll(/^function\s+([A-Za-z_]\w*)/gm)].map(m => m[1]);
   const ctx = vm.createContext({});
-  return vm.runInContext(`${src}\n;({ ${[...names, ...fnNames].join(', ')} })`, ctx, { filename: 'data.js' });
+  return vm.runInContext(`${src}\n;({ ${[...names, ...fnNames].join(', ')} })`, ctx, { filename: file });
 }
 
 // Evalúa i18n.js (con un documento vacío de mentira) y devuelve el objeto de traducciones

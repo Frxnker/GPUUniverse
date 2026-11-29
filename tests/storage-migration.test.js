@@ -9,6 +9,8 @@ const { ROOT, listPages, loadPage, delay } = require('./helpers/env');
 
 const PAGES = listPages();
 const NAMES = ['theme', 'accent', 'progress', 'favorites', 'compare', 'recent', 'mygpu', 'welcome', 'drawer-seen', 'lang'];
+// Claves creadas después del cambio de nombre: nunca existieron con el nombre anterior y no se migran
+const SINCE_RENAME = ['cpu-compare'];
 const oldKey = name => (name === 'lang' ? 'gpu_lang' : `gpu-universe-${name}`);
 const newKey = name => `siliconhub-${name}`;
 
@@ -173,7 +175,7 @@ test('la migración es el primer script de cada página y cubre todas las claves
     const src = fs.readFileSync(path.join(ROOT, 'js', file), 'utf8');
     for (const m of src.matchAll(/'siliconhub-([a-z-]+)'/g)) used.add(m[1]);
   }
-  assert.deepEqual([...used].sort(), [...NAMES].sort(), 'cada clave de la web tiene su migración');
+  assert.deepEqual([...used].filter(n => !SINCE_RENAME.includes(n)).sort(), [...NAMES].sort(), 'cada clave de la web tiene su migración');
   for (const page of PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
     const first = /<script\b[^>]*>([\s\S]*?)<\/script>/.exec(html);

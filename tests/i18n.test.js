@@ -16,7 +16,7 @@ const DYNAMIC = {
   'ui.tier_*': ['entry', 'mid', 'high', 'ultra'],
   'fx.cat_*': ['desktop', 'laptop', 'workstation', 'server'],
   'fx.empty_*': ['favorites', 'recent', 'compare'],
-  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game'],
+  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView'],
   'levels.titles.l*': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
   'levels.g_*': ['daily', 'hl', 'year', 'arch', 'time', 'expert'],
   'levels.g_*_desc': ['daily', 'hl', 'year', 'arch', 'time'],
@@ -28,7 +28,13 @@ const DYNAMIC = {
   'learn.parts.*.title': LEARN().parts,
   'learn.parts.*.desc': LEARN().parts,
   'learn.stat.*': LEARN().stats,
-  'learn.val.*': LEARN().vals
+  'learn.val.*': LEARN().vals,
+  'cpu_learn.parts.*.title': LEARN('CPU_PARTS').parts,
+  'cpu_learn.parts.*.desc': LEARN('CPU_PARTS').parts,
+  'cpu_learn.stat.*': LEARN('CPU_PARTS').stats,
+  'cpu_learn.val.*': LEARN('CPU_PARTS').vals,
+  'cpu.seg_*': ['desktop', 'workstation', 'server'],
+  'cpu_quiz.why_*': ['gaming', 'create', 'office']
 };
 
 function ACHIEVEMENT_IDS() {
@@ -36,10 +42,11 @@ function ACHIEVEMENT_IDS() {
   const block = src.slice(src.indexOf('const ACHIEVEMENTS'), src.indexOf('];', src.indexOf('const ACHIEVEMENTS')));
   return [...block.matchAll(/id:\s*'([a-z0-9_]+)'/g)].map(m => m[1]);
 }
-// Piezas, etiquetas y valores del visor 3D, leídos de la tabla PARTS de js/learn-3d.js
-function LEARN() {
+// Piezas, etiquetas y valores del visor 3D, leídos de la tabla PARTS (GPU) o CPU_PARTS de js/learn-3d.js
+function LEARN(table = 'PARTS') {
   const src = fs.readFileSync(path.join(ROOT, 'js', 'learn-3d.js'), 'utf8');
-  const block = src.slice(src.indexOf('const PARTS = {'), src.indexOf('};', src.indexOf('const PARTS = {')));
+  const start = src.indexOf(`const ${table} = {`);
+  const block = src.slice(start, src.indexOf('};', start));
   return {
     parts: [...block.matchAll(/^\s+([a-z0-9_]+): \[/gm)].map(m => m[1]),
     stats: [...new Set([...block.matchAll(/\['([a-z0-9_]+)',/g)].map(m => m[1]))],

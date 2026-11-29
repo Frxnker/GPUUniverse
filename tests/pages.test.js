@@ -7,7 +7,8 @@ const { ROOT, LANGS, listPages, loadPage, scriptsOf, loadData } = require('./hel
 
 const PAGES = listPages();
 const NAMESPACES = ['nav', 'filters', 'quiz', 'hero', 'news', 'categories', 'sections', 'compare', 'compare2', 'footer', 'ui', 'table',
-  'hof', 'defs', 'arch_map', 'value', 'catalog', 'gaming_page', 'fx', 'levels', 'tools', 'learn', 'meta', 'a11y', 'history', 'common'];
+  'hof', 'defs', 'arch_map', 'value', 'catalog', 'gaming_page', 'fx', 'levels', 'tools', 'learn', 'meta', 'a11y', 'history', 'common',
+  'comp', 'home', 'cpu', 'cpu_cmp', 'cpu_hist', 'cpu_learn', 'cpu_tools', 'cpu_quiz'];
 const RAW_KEY = new RegExp(`\\b(?:${NAMESPACES.join('|')})\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\b`, 'g');
 // Textos legítimos con forma de clave (nombres de archivo, dominios)
 const ALLOWED = /\.(html|js|css|com|png|webp|svg)$/;
