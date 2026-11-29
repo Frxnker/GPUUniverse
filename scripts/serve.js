@@ -10,8 +10,8 @@ const zlib = require('zlib');
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT) || Number(process.argv[2]) || 8080;
-// Como en GitHub Pages, la web también responde bajo su ruta publicada (/GPUUniverse/):
-// así la 404, que usa <base href="/GPUUniverse/">, funciona igual en local
+// Como en GitHub Pages, la web también responde bajo su ruta publicada (la de "homepage" en
+// package.json): así la 404, que usa esa ruta en su <base href>, funciona igual en local
 const BASE_PATH = new URL(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).homepage).pathname;
 
 const TYPES = {
@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`GPU Universe en http://localhost:${PORT}/`);
+  console.log(`SiliconHub en http://localhost:${PORT}/`);
 });
 
 module.exports = server;

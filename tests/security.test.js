@@ -42,14 +42,14 @@ test('parámetros de la URL hostiles (?gpu, ?gpus, ?q, ?play, #) no inyectan nad
 
 test('localStorage hostil (listas, mi GPU, progreso, idioma, tema y color) no inyecta nada', async () => {
   const storage = {
-    'gpu-universe-favorites': JSON.stringify([XSS, 'RTX 5090']),
-    'gpu-universe-compare': JSON.stringify([XSS, 'RTX 4090', 'RTX 5090']),
-    'gpu-universe-recent': JSON.stringify([XSS]),
-    'gpu-universe-mygpu': XSS,
-    'gpu-universe-progress': JSON.stringify({ v: 1, xp: XSS, viewed: XSS, pages: [XSS], compares: [XSS], games: { played: XSS, best: { [XSS]: XSS } }, streak: { count: XSS, best: XSS, last: XSS }, once: XSS, achievements: [XSS] }),
-    gpu_lang: XSS,
-    'gpu-universe-theme': XSS,
-    'gpu-universe-accent': XSS
+    'siliconhub-favorites': JSON.stringify([XSS, 'RTX 5090']),
+    'siliconhub-compare': JSON.stringify([XSS, 'RTX 4090', 'RTX 5090']),
+    'siliconhub-recent': JSON.stringify([XSS]),
+    'siliconhub-mygpu': XSS,
+    'siliconhub-progress': JSON.stringify({ v: 1, xp: XSS, viewed: XSS, pages: [XSS], compares: [XSS], games: { played: XSS, best: { [XSS]: XSS } }, streak: { count: XSS, best: XSS, last: XSS }, once: XSS, achievements: [XSS] }),
+    'siliconhub-lang': XSS,
+    'siliconhub-theme': XSS,
+    'siliconhub-accent': XSS
   };
   for (const page of ['pages/levels.html', 'pages/tools.html', 'pages/gaming.html', 'pages/compare.html']) {
     const { document, window, errors, close } = await loadPage(page, { storage, wait: 150 });
@@ -75,7 +75,7 @@ const hostileNews = {
     { title: 'Intel con enlace data:', link: 'data:text/html,<script>1</script>', source: 'X', date: '2026-09-28T11:00:00.000Z', excerpt: 'x' }
   ]
 };
-const newsResponse = (data, offline = false) => () => Promise.resolve({ ok: true, status: 200, headers: { get: name => (offline && /x-gpu-universe-copy/i.test(name) ? 'offline' : null) }, json: () => Promise.resolve(JSON.parse(JSON.stringify(data))) });
+const newsResponse = (data, offline = false) => () => Promise.resolve({ ok: true, status: 200, headers: { get: name => (offline && /x-siliconhub-copy/i.test(name) ? 'offline' : null) }, json: () => Promise.resolve(JSON.parse(JSON.stringify(data))) });
 
 test('news.json hostil: el texto se muestra como texto y solo quedan enlaces https', async () => {
   const { document, window, close } = await loadPage('index.html', { lang: 'es', fetchImpl: newsResponse(hostileNews), wait: 200 });
@@ -104,7 +104,7 @@ test('copia sin conexión de news.json manipulada (caché del service worker): s
 
 test('estado de progreso: versión, migración y saneado de lo guardado', async () => {
   const load = async saved => {
-    const { window, errors, close } = await loadPage('pages/levels.html', { storage: { 'gpu-universe-progress': typeof saved === 'string' ? saved : JSON.stringify(saved) } });
+    const { window, errors, close } = await loadPage('pages/levels.html', { storage: { 'siliconhub-progress': typeof saved === 'string' ? saved : JSON.stringify(saved) } });
     // Copia en el ámbito de la prueba (los objetos de la página son de otro «realm»)
     const state = JSON.parse(JSON.stringify(window.GPUProgress.getState()));
     close();

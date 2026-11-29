@@ -1,4 +1,4 @@
-# GPU Universe
+# SiliconHub (lo genera npm run shell a partir de "homepage" de package.json)
 #
 # Ojo: los buscadores solo leen robots.txt en la raíz del dominio. Mientras la web se publique en
 # https://frxnker.github.io/GPUUniverse/ este archivo no tiene efecto (manda el de frxnker.github.io).

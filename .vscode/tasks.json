@@ -11,8 +11,8 @@
                 "pattern": { "regexp": "^x^" },
                 "background": {
                     "activelyMatching": true,
-                    "beginsPattern": "^GPU Universe",
-                    "endsPattern": "^GPU Universe en http"
+                    "beginsPattern": "^SiliconHub",
+                    "endsPattern": "^SiliconHub en http"
                 }
             }
         }

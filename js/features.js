@@ -230,7 +230,7 @@
 
   // ---------- Almacén persistente: favoritos, comparación, recientes ----------
   const Store = (function () {
-    const KEYS = { favorites: 'gpu-universe-favorites', compare: 'gpu-universe-compare', recent: 'gpu-universe-recent' };
+    const KEYS = { favorites: 'siliconhub-favorites', compare: 'siliconhub-compare', recent: 'siliconhub-recent' };
     const LIMITS = { favorites: 300, compare: 4, recent: 12 };
     let known = null;
     const isKnown = name => {
@@ -492,7 +492,7 @@
     Progress.track('share', name);
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     if (navigator.share && isTouch) {
-      try { await navigator.share({ title: `${name} — GPU Universe`, url: link }); return; } catch (e) { /* cancelado: se copia */ }
+      try { await navigator.share({ title: `${name} — SiliconHub`, url: link }); return; } catch (e) { /* cancelado: se copia */ }
     }
     const copied = await copyText(link);
     toast({ icon: ICONS.share, tone: copied ? 'success' : 'warning', text: copied ? T('fx.share_copied') : link, timeout: copied ? 3000 : 8000 });
@@ -767,7 +767,7 @@
     if (!drawer) buildDrawer();
     if (tab) drawerTab = tab;
     renderDrawer();
-    try { localStorage.setItem('gpu-universe-drawer-seen', '1'); } catch (e) { /* nada */ }
+    try { localStorage.setItem('siliconhub-drawer-seen', '1'); } catch (e) { /* nada */ }
     document.getElementById('level-chip')?.classList.remove('is-new');
     openLayer(drawer, drawer.querySelector('.drawer-tab[aria-selected="true"]'));
   }
@@ -1104,7 +1104,7 @@
   // página antes de que se vea y no se convierte en el elemento más grande de la carga (LCP)
   function maybeWelcome() {
     let seen = false;
-    try { seen = localStorage.getItem('gpu-universe-welcome') === '1'; } catch (e) { seen = true; }
+    try { seen = localStorage.getItem('siliconhub-welcome') === '1'; } catch (e) { seen = true; }
     if (seen) return;
     const EVENTS = ['scroll', 'pointerdown', 'keydown'];
     const onFirstInteraction = () => {
@@ -1139,7 +1139,7 @@
     requestAnimationFrame(() => card.classList.add('is-visible'));
     card.addEventListener('click', e => {
       if (!e.target.closest('[data-welcome-close]')) return;
-      try { localStorage.setItem('gpu-universe-welcome', '1'); } catch (err) { /* nada */ }
+      try { localStorage.setItem('siliconhub-welcome', '1'); } catch (err) { /* nada */ }
       card.classList.remove('is-visible');
       setTimeout(() => card.remove(), 250);
     });
@@ -1187,7 +1187,7 @@
     const chip = document.getElementById('level-chip');
     if (chip) {
       chip.addEventListener('click', () => openDrawer());
-      try { if (!localStorage.getItem('gpu-universe-drawer-seen')) chip.classList.add('is-new'); } catch (e) { /* nada */ }
+      try { if (!localStorage.getItem('siliconhub-drawer-seen')) chip.classList.add('is-new'); } catch (e) { /* nada */ }
     }
     translateStatic();
     renderTray();

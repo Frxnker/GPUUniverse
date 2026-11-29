@@ -531,8 +531,8 @@
         g.strokeRect(6.2, -3.9, 1.4, 0.8);
         text(g, '12V-2x6', 6.9, -2.95, 0.12);
         text(g, 'PCI EXPRESS 5.0 x16', -0.9, 3.78, 0.12);
-        text(g, 'GPU UNIVERSE', 6.2, 3.0, 0.34, '"Exo 2", sans-serif', 'bold');
-        text(g, 'GU202-PG145 · REV A01', 6.2, 3.42, 0.12);
+        text(g, 'SILICONHUB', 6.2, 3.0, 0.34, '"Exo 2", sans-serif', 'bold');
+        text(g, 'SH202-PG145 · REV A01', 6.2, 3.42, 0.12);
       });
       // Etiqueta con código de barras
       paint('#e8ebe4', ORM(190, 230, 0), g => g.fillRect(5.25, 1.0, 1.75, 0.55));
@@ -556,7 +556,7 @@
       g.fillText('GDDR7', 128, 96);
       g.font = '26px monospace';
       g.fillText('2GB 28Gbps', 128, 140);
-      g.fillText('GU7X16-28', 128, 174);
+      g.fillText('SH7X16-28', 128, 174);
       g.beginPath();
       g.arc(26, 196, 9, 0, Math.PI * 2);
       g.fillStyle = '#2b2b2b';

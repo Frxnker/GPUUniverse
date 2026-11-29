@@ -1,7 +1,8 @@
 // Bloques compartidos de las páginas: cabecera común, metadatos, barra, pie, modal, noticias y scripts.
 // Cada bloque se edita UNA vez en partials/<nombre>.html y este script lo copia en cada página HTML
 // (index.html, 404.html y pages/*.html), entre las marcas <!-- shell:nombre --> y <!-- /shell:nombre -->.
-// Además genera sitemap.xml con las páginas públicas.
+// Además genera sitemap.xml con las páginas públicas y robots.txt.
+// Las URL del sitio y del repositorio salen solo de package.json ("homepage" y "repository").
 // Los HTML publicados siguen completos (funcionan sin JS y sin compilar nada); esto solo evita
 // copiar a mano los cambios en cada archivo.
 //   npm run shell            -> reescribe las páginas y sitemap.xml
@@ -16,7 +17,8 @@
 //   {{desc}}        descripción en español (meta.<id>_desc)
 //   {{url}}         URL pública de la página ("homepage" de package.json + ruta)
 //   {{site}}        URL pública del sitio, acabada en /
-//   {{basepath}}    ruta del sitio en el dominio (/GPUUniverse/)
+//   {{basepath}}    ruta del sitio en el dominio (la de "homepage", acabada en /)
+//   {{repo}}        URL del repositorio en GitHub ("repository" de package.json, sin .git)
 //   {{scripthash}}  hashes sha256 de los <script> en línea de la misma plantilla (para la CSP)
 const crypto = require('crypto');
 const fs = require('fs');
@@ -26,10 +28,16 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const PARTIALS = path.join(ROOT, 'partials');
 const MARK = /^([ \t]*)<!-- shell:([a-z-]+) -->$/;
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const SITE = (() => {
-  const home = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).homepage;
+  const home = PKG.homepage;
   if (!home) throw new Error('package.json: falta "homepage" (URL pública del sitio)');
   return home.endsWith('/') ? home : `${home}/`;
+})();
+const REPO = (() => {
+  const url = typeof PKG.repository === 'string' ? PKG.repository : (PKG.repository || {}).url;
+  if (!url) throw new Error('package.json: falta "repository" (URL del repositorio)');
+  return url.replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '');
 })();
 
 function listPages() {
@@ -97,6 +105,7 @@ function render(name, page) {
     if (key === 'url') return escAttr(SITE + (page === 'index.html' ? '' : page));
     if (key === 'site') return escAttr(SITE);
     if (key === 'basepath') return escAttr(new URL(SITE).pathname);
+    if (key === 'repo') return escAttr(REPO);
     throw new Error(`partials/${name}.html: marcador desconocido ${all}`);
   });
 }
@@ -149,21 +158,55 @@ function sitemapStatus() {
   return { file, changed: true, xml: sitemapXml(new Date().toISOString().slice(0, 10)) };
 }
 
+// robots.txt: la URL de la sitemap sale de "homepage"
+function robotsTxt() {
+  const url = new URL(SITE);
+  const note = url.pathname === '/' ? [] : [
+    '# Ojo: los buscadores solo leen robots.txt en la raíz del dominio. Mientras la web se publique en',
+    `# ${SITE} este archivo no tiene efecto (manda el de ${url.host}).`,
+    '# Sirve tal cual si el sitio pasa a un dominio propio.'
+  ];
+  return [
+    '# SiliconHub (lo genera npm run shell a partir de "homepage" de package.json)',
+    '#',
+    ...note,
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /partials/',
+    'Disallow: /tests/',
+    'Disallow: /scripts/',
+    'Disallow: /docs/',
+    '',
+    `Sitemap: ${SITE}sitemap.xml`,
+    ''
+  ].join('\n');
+}
+
+function robotsStatus() {
+  const file = path.join(ROOT, 'robots.txt');
+  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : '';
+  const txt = robotsTxt();
+  return { file, changed: current !== txt, txt };
+}
+
 if (require.main === module) {
   const check = process.argv.includes('--check');
   const results = listPages().map(syncPage);
   const changed = results.filter(r => r.changed);
   const sitemap = sitemapStatus();
+  const robots = robotsStatus();
   if (check) {
     changed.forEach(r => console.error(`✖ ${r.page} no coincide con partials/ (ejecuta npm run shell)`));
     if (sitemap.changed) console.error('✖ sitemap.xml no coincide con las páginas (ejecuta npm run shell)');
-    if (!changed.length && !sitemap.changed) console.log(`✔ ${results.length} páginas y sitemap.xml sincronizados con partials/`);
-    process.exitCode = changed.length || sitemap.changed ? 1 : 0;
+    if (robots.changed) console.error('✖ robots.txt no coincide con package.json (ejecuta npm run shell)');
+    if (!changed.length && !sitemap.changed && !robots.changed) console.log(`✔ ${results.length} páginas, sitemap.xml y robots.txt sincronizados con partials/ y package.json`);
+    process.exitCode = changed.length || sitemap.changed || robots.changed ? 1 : 0;
   } else {
     changed.forEach(r => fs.writeFileSync(r.file, r.after));
     if (sitemap.changed) fs.writeFileSync(sitemap.file, sitemap.xml);
-    console.log(`${changed.length} de ${results.length} páginas actualizadas${changed.length ? ': ' + changed.map(r => r.page).join(', ') : ''}${sitemap.changed ? ' · sitemap.xml actualizado' : ''}`);
+    if (robots.changed) fs.writeFileSync(robots.file, robots.txt);
+    console.log(`${changed.length} de ${results.length} páginas actualizadas${changed.length ? ': ' + changed.map(r => r.page).join(', ') : ''}${sitemap.changed ? ' · sitemap.xml actualizado' : ''}${robots.changed ? ' · robots.txt actualizado' : ''}`);
   }
 }
 
-module.exports = { SITE, listPages, pageId, render, syncHtml, syncPage, sitemapStatus };
+module.exports = { SITE, REPO, listPages, pageId, render, syncHtml, syncPage, sitemapStatus, robotsStatus };

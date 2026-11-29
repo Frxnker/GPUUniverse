@@ -7,7 +7,7 @@
 //   progress:change      { state }
 // La interfaz (avisos, chip del menú...) vive en features.js; aquí solo hay lógica.
 (function () {
-  const STORAGE_KEY = 'gpu-universe-progress';
+  const STORAGE_KEY = 'siliconhub-progress';
 
   // XP acumulada necesaria para cada nivel (índice 0 = nivel 1)
   const LEVEL_XP = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
@@ -65,7 +65,7 @@
     { id: 'emerald', level: 1 }, { id: 'blue', level: 2 }, { id: 'amber', level: 4 },
     { id: 'magenta', level: 6 }, { id: 'red', level: 8 }, { id: 'gold', level: 10 }
   ];
-  const ACCENT_KEY = 'gpu-universe-accent';
+  const ACCENT_KEY = 'siliconhub-accent';
 
   function freshState() {
     return {

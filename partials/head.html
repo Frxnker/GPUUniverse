@@ -11,5 +11,10 @@
   <link rel="icon" href="{{root}}assets/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="{{root}}assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="{{root}}manifest.webmanifest" />
-  <!-- Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos -->
-  <script>(function(d){try{var s=localStorage,t=s.getItem('gpu-universe-theme'),a=s.getItem('gpu-universe-accent'),l=s.getItem('gpu_lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}})(document.documentElement);</script>
+  <!-- Antes que ningún otro script:
+       1. Migración de las claves del nombre anterior del sitio (gpu-universe-* y gpu_lang) a siliconhub-*:
+          si existe la antigua y no la nueva, se copia; después la antigua se borra. Cada clave va por
+          separado y solo se borra si su copia ha ido bien; si falla (p. ej. sin espacio), esa clave se
+          reintenta en la siguiente carga.
+       2. Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos. -->
+  <script>(function(d){var s,k=['theme','accent','progress','favorites','compare','recent','mygpu','welcome','drawer-seen','lang'],i,o,n;try{s=localStorage;}catch(e){}for(i=0;s&&i<k.length;i++){try{o=k[i]==='lang'?'gpu_lang':'gpu-universe-'+k[i];n='siliconhub-'+k[i];if(s.getItem(o)!==null){if(s.getItem(n)===null)s.setItem(n,s.getItem(o));s.removeItem(o);}}catch(e){}}try{var t=s.getItem('siliconhub-theme'),a=s.getItem('siliconhub-accent'),l=s.getItem('siliconhub-lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}})(document.documentElement);</script>

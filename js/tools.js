@@ -6,7 +6,7 @@
   const T = (key, vars) => window.tr(key, undefined, vars);
   const esc = s => window.escapeHtml(s);
   const ICONS = window.GPUIcons;
-  const MY_GPU_KEY = 'gpu-universe-mygpu';
+  const MY_GPU_KEY = 'siliconhub-mygpu';
   const lang = () => window.currentLang || 'es';
   const fmt = (v, digits = 0) => Number(v).toLocaleString(lang(), { maximumFractionDigits: digits, minimumFractionDigits: digits });
   const priceUsd = g => window.gpuPrice(g);

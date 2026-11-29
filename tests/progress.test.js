@@ -169,16 +169,16 @@ test('colores de acento: solo se aplican si están desbloqueados', async () => {
 test('el estado se guarda en localStorage y se recupera', async () => {
   const first = await engine();
   first.P.track('view', 'RTX 5090');
-  const saved = first.window.localStorage.getItem('gpu-universe-progress');
+  const saved = first.window.localStorage.getItem('siliconhub-progress');
   first.close();
-  const second = await engine({ storage: { 'gpu-universe-progress': saved } });
+  const second = await engine({ storage: { 'siliconhub-progress': saved } });
   assert.equal(second.P.getState().xp, 30);
   assert.deepEqual(plain(second.P.getState().viewed), ['RTX 5090']);
   second.close();
 });
 
 test('un estado guardado corrupto no rompe la página', async () => {
-  const { P, errors, close } = await engine({ storage: { 'gpu-universe-progress': '{no es json' } });
+  const { P, errors, close } = await engine({ storage: { 'siliconhub-progress': '{no es json' } });
   assert.equal(P.getState().xp, 0);
   assert.deepEqual(errors, []);
   close();

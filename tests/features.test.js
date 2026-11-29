@@ -12,7 +12,7 @@ test('la comparación admite 4 GPUs como máximo e ignora nombres desconocidos',
   assert.equal(Store.add('compare', 'RTX 3060'), false);
   assert.equal(Store.add('favorites', 'GPU inventada'), false);
   assert.equal(Store.count('compare'), 4);
-  assert.deepEqual(plain(JSON.parse(window.localStorage.getItem('gpu-universe-compare'))), ['RTX 5090', 'RTX 4090', 'Arc B580', 'Radeon RX 7900 XTX']);
+  assert.deepEqual(plain(JSON.parse(window.localStorage.getItem('siliconhub-compare'))), ['RTX 5090', 'RTX 4090', 'Arc B580', 'Radeon RX 7900 XTX']);
   close();
 });
 

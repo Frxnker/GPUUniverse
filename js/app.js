@@ -153,7 +153,7 @@ function effectObserver(name, onVisible, options) {
 (function initTheme() {
   // Solo "light" o "dark": un valor guardado desconocido vuelve al tema oscuro
   let saved = 'dark';
-  try { saved = localStorage.getItem('gpu-universe-theme') === 'light' ? 'light' : 'dark'; } catch (e) { /* almacenamiento no disponible */ }
+  try { saved = localStorage.getItem('siliconhub-theme') === 'light' ? 'light' : 'dark'; } catch (e) { /* almacenamiento no disponible */ }
   document.documentElement.setAttribute('data-theme', saved);
 
   // La etiqueta del botón dice qué hará al pulsarlo ("Cambiar a tema claro" en el tema oscuro)
@@ -172,7 +172,7 @@ function effectObserver(name, onVisible, options) {
         const current = document.documentElement.getAttribute('data-theme');
         const next = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('gpu-universe-theme', next); } catch (e) { /* sin persistencia */ }
+        try { localStorage.setItem('siliconhub-theme', next); } catch (e) { /* sin persistencia */ }
         updateLabels();
 
         // Vuelve a renderizar los gráficos del canvas para que usen los nuevos colores del tema
@@ -1398,7 +1398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Salen de news.json, en el propio sitio: lo genera cada 3 horas la GitHub Action de publicación
 // (scripts/news.js) a partir de los feeds de TechPowerUp, Tom's Hardware, Wccftech y PC Gamer. El
 // navegador no contacta con ningún servicio externo. Sin conexión, el service worker sirve la última
-// copia guardada y lo indica con la cabecera X-GPU-Universe-Copy: offline.
+// copia guardada y lo indica con la cabecera X-SiliconHub-Copy: offline.
 const NEWS_COUNT = 6;
 const NEWS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>';
 let newsState = null; // última carga correcta, para volver a pintarla al cambiar de idioma
@@ -1446,7 +1446,7 @@ async function loadNews() {
     .filter(item => item && typeof item === 'object' && text(item.title).trim() && httpsUrl(item.link))
     .slice(0, NEWS_COUNT)
     .map(item => ({ title: text(item.title), link: httpsUrl(item.link), source: text(item.source), date: newsDate(item.date), excerpt: text(item.excerpt) }));
-  return { items, updated: newsDate(data.generatedAt), offline: res.headers.get('X-GPU-Universe-Copy') === 'offline' };
+  return { items, updated: newsDate(data.generatedAt), offline: res.headers.get('X-SiliconHub-Copy') === 'offline' };
 }
 
 // «Actualizado hace 2 horas»; sin conexión, que es la última copia guardada

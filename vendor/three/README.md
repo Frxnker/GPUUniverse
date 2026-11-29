@@ -16,7 +16,7 @@ o si el visor necesita otra clase (añádela a `entry.js`):
 ```sh
 # en una carpeta temporal, fuera del proyecto
 npm pack three@0.186.1 && tar xzf three-0.186.1.tgz && mkdir -p node_modules && mv package node_modules/three
-cp /ruta/a/GPUUniverse/vendor/three/entry.js .
+cp /ruta/al/proyecto/vendor/three/entry.js .
 npx esbuild@0.25.12 entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=three-viewer.min.js
 ```
 

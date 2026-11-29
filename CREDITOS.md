@@ -2,7 +2,7 @@
 
 ## Código
 
-El código de GPU Universe (HTML, CSS, JavaScript, pruebas y scripts) se publica con la
+El código de SiliconHub (HTML, CSS, JavaScript, pruebas y scripts) se publica con la
 [licencia MIT](LICENSE). © 2025-2026 Frxnker.
 
 ## Imágenes
@@ -76,5 +76,5 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - Apple, Mac y MetalFX son marcas de Apple Inc.
 - 3dfx y Voodoo pertenecen a sus respectivos titulares.
 - Las demás marcas citadas son de sus propietarios.
-- GPU Universe es un proyecto independiente, sin relación con ninguno de ellos ni patrocinado
+- SiliconHub es un proyecto independiente, sin relación con ninguno de ellos ni patrocinado
   por ellos. Los nombres se usan solo para identificar los productos.

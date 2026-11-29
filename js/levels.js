@@ -120,6 +120,8 @@
     const expert = id === 'hl' && Progress.isUnlocked('feature', 'expert') && document.getElementById('expert-toggle')?.checked;
     run = {
       id, cfg, expert,
+      // Semilla del reto diario: decide las preguntas de cada día para todos. Conserva el nombre anterior
+      // del sitio a propósito; si cambiara, el reto de ese día cambiaría a mitad de día.
       rng: cfg.seeded ? mulberry32(hashString(`gpu-universe-${Progress.today()}`)) : Math.random,
       round: 0, correct: 0, streak: 0, bestStreak: 0, answered: false,
       timeLeft: cfg.seconds || 0, timer: null, bestBefore: Progress.getState().games.best[id] || 0

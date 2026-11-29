@@ -3,7 +3,7 @@ const translations = {
     a11y: {
       skip: "Saltar al contenido",
       nav: "Navegación principal",
-      home: "GPU Universe, inicio",
+      home: "SiliconHub, inicio",
       theme_to_light: "Cambiar a tema claro",
       theme_to_dark: "Cambiar a tema oscuro",
       language: "Idioma",
@@ -14,25 +14,25 @@ const translations = {
       breadcrumb: "Ruta de navegación"
     },
     meta: {
-      home_title: "GPU Universe — Todas las GPUs, de gaming a servidor",
+      home_title: "SiliconHub — Todas las GPUs, de gaming a servidor",
       home_desc: "Explora el universo de las GPUs: tarjetas gráficas de gaming, workstation y aceleradores de IA para servidor, con comparador, historia y herramientas.",
-      gaming_title: "GPUs gaming de escritorio y portátil | GPU Universe",
+      gaming_title: "GPUs gaming de escritorio y portátil | SiliconHub",
       gaming_desc: "Catálogo de más de 150 GPUs gaming de escritorio y portátil, de la GTX 460 a la RTX 5090: especificaciones, precios e índice de rendimiento en juegos.",
-      workstation_title: "GPUs workstation: NVIDIA RTX PRO, Radeon PRO y Apple | GPU Universe",
+      workstation_title: "GPUs workstation: NVIDIA RTX PRO, Radeon PRO y Apple | SiliconHub",
       workstation_desc: "GPUs profesionales para 3D, CAD, vídeo e IA: memoria, rendimiento, consumo y precio de lanzamiento de NVIDIA, AMD y Apple.",
-      server_title: "GPUs de servidor y aceleradores de IA | GPU Universe",
+      server_title: "GPUs de servidor y aceleradores de IA | SiliconHub",
       server_desc: "Aceleradores para IA y HPC en centros de datos: memoria HBM, rendimiento BF16 y FP32, ancho de banda, consumo e interconexión de NVIDIA, AMD e Intel.",
-      compare_title: "Comparador de GPUs: hasta 4 cara a cara | GPU Universe",
+      compare_title: "Comparador de GPUs: hasta 4 cara a cara | SiliconHub",
       compare_desc: "Compara hasta 4 GPUs con veredicto, gráfica de rendimiento y tabla de especificaciones, y comparte la comparación con un enlace.",
-      history_title: "Historia de las GPUs y mapa de arquitecturas | GPU Universe",
+      history_title: "Historia de las GPUs y mapa de arquitecturas | SiliconHub",
       history_desc: "Cronología de las tarjetas gráficas desde los años 80 hasta la era de la IA, mapa de arquitecturas de NVIDIA y AMD y las GPUs legendarias.",
-      learn_title: "Anatomía de una GPU en 3D | GPU Universe",
+      learn_title: "Anatomía de una GPU en 3D | SiliconHub",
       learn_desc: "Explora en 3D las piezas de una tarjeta gráfica: chip, memoria, alimentación, disipador y ventiladores, y para qué sirve cada una.",
-      tools_title: "Herramientas: mejora de GPU, fuente y VRAM | GPU Universe",
+      tools_title: "Herramientas: mejora de GPU, fuente y VRAM | SiliconHub",
       tools_desc: "Calcula qué GPU mejora la tuya, qué fuente de alimentación necesitas, cuánto consume y cuánta VRAM hace falta para jugar o ejecutar IA en local.",
-      levels_title: "Niveles, logros y retos | GPU Universe",
-      levels_desc: "Tu progreso en GPU Universe: nivel, experiencia, retos diarios sobre GPUs, logros y colores desbloqueables.",
-      notfound_title: "Página no encontrada | GPU Universe",
+      levels_title: "Niveles, logros y retos | SiliconHub",
+      levels_desc: "Tu progreso en SiliconHub: nivel, experiencia, retos diarios sobre GPUs, logros y colores desbloqueables.",
+      notfound_title: "Página no encontrada | SiliconHub",
       notfound_desc: "Esta página no existe. Vuelve al inicio o busca una GPU."
     },
     notfound: {
@@ -150,9 +150,9 @@ const translations = {
       tagline: "La guía definitiva de GPUs 2026",
       categories: "Categorías",
       brands: "Marcas",
-      bottom: "© 2026 GPU Universe — Información actualizada sobre hardware gráfico",
+      bottom: "© 2026 SiliconHub — Información actualizada sobre hardware gráfico",
       explore: "Explora",
-      trademarks: "NVIDIA, AMD, Intel, Apple y los nombres de sus productos son marcas de sus propietarios. GPU Universe es un proyecto independiente, sin relación con ellos.",
+      trademarks: "NVIDIA, AMD, Intel, Apple y los nombres de sus productos son marcas de sus propietarios. SiliconHub es un proyecto independiente, sin relación con ellos.",
       credits: "Créditos y licencias"
     },
     ui: {
@@ -708,7 +708,7 @@ const translations = {
     a11y: {
       skip: "Skip to content",
       nav: "Main navigation",
-      home: "GPU Universe, home",
+      home: "SiliconHub, home",
       theme_to_light: "Switch to light theme",
       theme_to_dark: "Switch to dark theme",
       language: "Language",
@@ -719,25 +719,25 @@ const translations = {
       breadcrumb: "Breadcrumb"
     },
     meta: {
-      home_title: "GPU Universe — Every GPU, from gaming to data center",
+      home_title: "SiliconHub — Every GPU, from gaming to data center",
       home_desc: "Explore the world of GPUs: gaming and workstation graphics cards and data-center AI accelerators, with a comparison tool, history and calculators.",
-      gaming_title: "Desktop and laptop gaming GPUs | GPU Universe",
+      gaming_title: "Desktop and laptop gaming GPUs | SiliconHub",
       gaming_desc: "A catalogue of 150+ desktop and laptop gaming GPUs, from the GTX 460 to the RTX 5090: specifications, prices and a gaming performance index.",
-      workstation_title: "Workstation GPUs: NVIDIA RTX PRO, Radeon PRO and Apple | GPU Universe",
+      workstation_title: "Workstation GPUs: NVIDIA RTX PRO, Radeon PRO and Apple | SiliconHub",
       workstation_desc: "Professional GPUs for 3D, CAD, video and AI: memory, performance, power and launch price from NVIDIA, AMD and Apple.",
-      server_title: "Data-center GPUs and AI accelerators | GPU Universe",
+      server_title: "Data-center GPUs and AI accelerators | SiliconHub",
       server_desc: "AI and HPC accelerators for data centers: HBM memory, BF16 and FP32 performance, bandwidth, power and interconnect from NVIDIA, AMD and Intel.",
-      compare_title: "GPU comparison: up to 4 head to head | GPU Universe",
+      compare_title: "GPU comparison: up to 4 head to head | SiliconHub",
       compare_desc: "Compare up to 4 GPUs with a verdict, a performance chart and a specification table, and share the comparison with a link.",
-      history_title: "GPU history and architecture map | GPU Universe",
+      history_title: "GPU history and architecture map | SiliconHub",
       history_desc: "A timeline of graphics cards from the 1980s to the AI era, a map of NVIDIA and AMD architectures and the legendary GPUs.",
-      learn_title: "GPU anatomy in 3D | GPU Universe",
+      learn_title: "GPU anatomy in 3D | SiliconHub",
       learn_desc: "Explore the parts of a graphics card in 3D: the chip, memory, power delivery, heatsink and fans, and what each one does.",
-      tools_title: "Tools: GPU upgrade, power supply and VRAM | GPU Universe",
+      tools_title: "Tools: GPU upgrade, power supply and VRAM | SiliconHub",
       tools_desc: "Find out which GPU upgrades yours, which power supply you need, how much it draws and how much VRAM you need for gaming or local AI.",
-      levels_title: "Levels, achievements and challenges | GPU Universe",
-      levels_desc: "Your progress in GPU Universe: level, experience, daily GPU challenges, achievements and unlockable colors.",
-      notfound_title: "Page not found | GPU Universe",
+      levels_title: "Levels, achievements and challenges | SiliconHub",
+      levels_desc: "Your progress in SiliconHub: level, experience, daily GPU challenges, achievements and unlockable colors.",
+      notfound_title: "Page not found | SiliconHub",
       notfound_desc: "This page does not exist. Go back home or search for a GPU."
     },
     notfound: {
@@ -800,7 +800,7 @@ const translations = {
     hero: {
       badge: "The Ultimate Guide 2026",
       title_1: "The Complete",
-      title_2: "GPU Universe",
+      title_2: "World of GPUs",
       subtitle: "From entry-level domestic cards to the most powerful AI accelerators on the planet. Architectures, benchmarks, and comparisons.",
       btn_primary: "Explore GPUs",
       btn_ghost: "Compare Models",
@@ -855,9 +855,9 @@ const translations = {
       tagline: "The Ultimate GPU Guide 2026",
       categories: "Categories",
       brands: "Brands",
-      bottom: "© 2026 GPU Universe — Up-to-date graphics hardware information",
+      bottom: "© 2026 SiliconHub — Up-to-date graphics hardware information",
       explore: "Explore",
-      trademarks: "NVIDIA, AMD, Intel, Apple and their product names are trademarks of their respective owners. GPU Universe is an independent project not affiliated with them.",
+      trademarks: "NVIDIA, AMD, Intel, Apple and their product names are trademarks of their respective owners. SiliconHub is an independent project not affiliated with them.",
       credits: "Credits and licenses"
     },
     ui: {
@@ -1030,7 +1030,7 @@ const translations = {
       reason_achievement: "Achievement",
       reason_dailyChallenge: "Daily challenge completed",
       reason_game: "Challenge",
-      welcome_title: "Welcome to GPU Universe",
+      welcome_title: "Welcome to SiliconHub",
       welcome_text: "Explore, compare and level up: every GPU you discover earns experience.",
       welcome_tip: "Press {key} to find any GPU instantly.",
       welcome_tip_fav: "Save favorites and compare up to 4 GPUs at once.",
@@ -1413,7 +1413,7 @@ const translations = {
     a11y: {
       skip: "Aller au contenu",
       nav: "Navigation principale",
-      home: "GPU Universe, accueil",
+      home: "SiliconHub, accueil",
       theme_to_light: "Passer au thème clair",
       theme_to_dark: "Passer au thème sombre",
       language: "Langue",
@@ -1424,25 +1424,25 @@ const translations = {
       breadcrumb: "Fil d’Ariane"
     },
     meta: {
-      home_title: "GPU Universe — Toutes les GPU, du jeu au serveur",
+      home_title: "SiliconHub — Toutes les GPU, du jeu au serveur",
       home_desc: "Explorez l’univers des GPU : cartes graphiques gaming et workstation et accélérateurs d’IA pour serveur, avec comparateur, histoire et outils.",
-      gaming_title: "GPU gaming pour PC fixe et portable | GPU Universe",
+      gaming_title: "GPU gaming pour PC fixe et portable | SiliconHub",
       gaming_desc: "Catalogue de plus de 150 GPU gaming pour PC fixe et portable, de la GTX 460 à la RTX 5090 : caractéristiques, prix et indice de performance en jeu.",
-      workstation_title: "GPU workstation : NVIDIA RTX PRO, Radeon PRO et Apple | GPU Universe",
+      workstation_title: "GPU workstation : NVIDIA RTX PRO, Radeon PRO et Apple | SiliconHub",
       workstation_desc: "GPU professionnelles pour la 3D, la CAO, la vidéo et l’IA : mémoire, performances, consommation et prix de lancement de NVIDIA, AMD et Apple.",
-      server_title: "GPU serveur et accélérateurs d’IA | GPU Universe",
+      server_title: "GPU serveur et accélérateurs d’IA | SiliconHub",
       server_desc: "Accélérateurs d’IA et de HPC pour centres de données : mémoire HBM, performances BF16 et FP32, bande passante, consommation et interconnexion.",
-      compare_title: "Comparateur de GPU : jusqu’à 4 face à face | GPU Universe",
+      compare_title: "Comparateur de GPU : jusqu’à 4 face à face | SiliconHub",
       compare_desc: "Comparez jusqu’à 4 GPU avec un verdict, un graphique de performances et un tableau des caractéristiques, puis partagez la comparaison par un lien.",
-      history_title: "Histoire des GPU et carte des architectures | GPU Universe",
+      history_title: "Histoire des GPU et carte des architectures | SiliconHub",
       history_desc: "Chronologie des cartes graphiques des années 80 à l’ère de l’IA, carte des architectures NVIDIA et AMD et GPU légendaires.",
-      learn_title: "Anatomie d’une GPU en 3D | GPU Universe",
+      learn_title: "Anatomie d’une GPU en 3D | SiliconHub",
       learn_desc: "Explorez en 3D les pièces d’une carte graphique : puce, mémoire, alimentation, dissipateur et ventilateurs, et le rôle de chacune.",
-      tools_title: "Outils : mise à niveau, alimentation et VRAM | GPU Universe",
+      tools_title: "Outils : mise à niveau, alimentation et VRAM | SiliconHub",
       tools_desc: "Découvrez quelle GPU améliore la vôtre, quelle alimentation choisir, combien elle consomme et combien de VRAM il faut pour jouer ou pour l’IA locale.",
-      levels_title: "Niveaux, succès et défis | GPU Universe",
-      levels_desc: "Votre progression sur GPU Universe : niveau, expérience, défis quotidiens sur les GPU, succès et couleurs à débloquer.",
-      notfound_title: "Page introuvable | GPU Universe",
+      levels_title: "Niveaux, succès et défis | SiliconHub",
+      levels_desc: "Votre progression sur SiliconHub : niveau, expérience, défis quotidiens sur les GPU, succès et couleurs à débloquer.",
+      notfound_title: "Page introuvable | SiliconHub",
       notfound_desc: "Cette page n’existe pas. Revenez à l’accueil ou cherchez une GPU."
     },
     notfound: {
@@ -1560,9 +1560,9 @@ const translations = {
       tagline: "Le Guide Ultime des GPUs 2026",
       categories: "Catégories",
       brands: "Marques",
-      bottom: "© 2026 GPU Universe — Informations à jour sur le matériel graphique",
+      bottom: "© 2026 SiliconHub — Informations à jour sur le matériel graphique",
       explore: "Explorer",
-      trademarks: "NVIDIA, AMD, Intel, Apple et les noms de leurs produits sont des marques de leurs propriétaires respectifs. GPU Universe est un projet indépendant, sans lien avec eux.",
+      trademarks: "NVIDIA, AMD, Intel, Apple et les noms de leurs produits sont des marques de leurs propriétaires respectifs. SiliconHub est un projet indépendant, sans lien avec eux.",
       credits: "Crédits et licences"
     },
     ui: {
@@ -1735,7 +1735,7 @@ const translations = {
       reason_achievement: "Succès",
       reason_dailyChallenge: "Défi du jour terminé",
       reason_game: "Défi",
-      welcome_title: "Bienvenue sur GPU Universe",
+      welcome_title: "Bienvenue sur SiliconHub",
       welcome_text: "Explorez, comparez et montez de niveau : chaque GPU découverte rapporte de l’expérience.",
       welcome_tip: "Appuyez sur {key} pour trouver n’importe quelle GPU en un instant.",
       welcome_tip_fav: "Enregistrez vos favoris et comparez jusqu’à 4 GPU à la fois.",
@@ -2118,7 +2118,7 @@ const translations = {
     a11y: {
       skip: "Zum Inhalt springen",
       nav: "Hauptnavigation",
-      home: "GPU Universe, Startseite",
+      home: "SiliconHub, Startseite",
       theme_to_light: "Zum hellen Design wechseln",
       theme_to_dark: "Zum dunklen Design wechseln",
       language: "Sprache",
@@ -2129,25 +2129,25 @@ const translations = {
       breadcrumb: "Brotkrümelnavigation"
     },
     meta: {
-      home_title: "GPU Universe — Alle GPUs, vom Gaming bis zum Rechenzentrum",
+      home_title: "SiliconHub — Alle GPUs, vom Gaming bis zum Rechenzentrum",
       home_desc: "Entdecke die Welt der GPUs: Gaming- und Workstation-Grafikkarten und KI-Beschleuniger fürs Rechenzentrum, mit Vergleich, Geschichte und Rechnern.",
-      gaming_title: "Gaming-GPUs für Desktop und Laptop | GPU Universe",
+      gaming_title: "Gaming-GPUs für Desktop und Laptop | SiliconHub",
       gaming_desc: "Katalog mit über 150 Gaming-GPUs für Desktop und Laptop, von der GTX 460 bis zur RTX 5090: technische Daten, Preise und Gaming-Leistungsindex.",
-      workstation_title: "Workstation-GPUs: NVIDIA RTX PRO, Radeon PRO und Apple | GPU Universe",
+      workstation_title: "Workstation-GPUs: NVIDIA RTX PRO, Radeon PRO und Apple | SiliconHub",
       workstation_desc: "Profi-GPUs für 3D, CAD, Video und KI: Speicher, Leistung, Verbrauch und Einführungspreis von NVIDIA, AMD und Apple.",
-      server_title: "Server-GPUs und KI-Beschleuniger | GPU Universe",
+      server_title: "Server-GPUs und KI-Beschleuniger | SiliconHub",
       server_desc: "KI- und HPC-Beschleuniger fürs Rechenzentrum: HBM-Speicher, BF16- und FP32-Leistung, Bandbreite, Verbrauch und Interconnect von NVIDIA, AMD und Intel.",
-      compare_title: "GPU-Vergleich: bis zu 4 im direkten Duell | GPU Universe",
+      compare_title: "GPU-Vergleich: bis zu 4 im direkten Duell | SiliconHub",
       compare_desc: "Vergleiche bis zu 4 GPUs mit Fazit, Leistungsdiagramm und Datentabelle und teile den Vergleich per Link.",
-      history_title: "GPU-Geschichte und Architektur-Karte | GPU Universe",
+      history_title: "GPU-Geschichte und Architektur-Karte | SiliconHub",
       history_desc: "Zeitleiste der Grafikkarten von den 80ern bis zur KI-Ära, Karte der NVIDIA- und AMD-Architekturen und die legendären GPUs.",
-      learn_title: "Aufbau einer GPU in 3D | GPU Universe",
+      learn_title: "Aufbau einer GPU in 3D | SiliconHub",
       learn_desc: "Entdecke die Bauteile einer Grafikkarte in 3D: Chip, Speicher, Stromversorgung, Kühler und Lüfter, und wofür jedes davon da ist.",
-      tools_title: "Tools: GPU-Upgrade, Netzteil und VRAM | GPU Universe",
+      tools_title: "Tools: GPU-Upgrade, Netzteil und VRAM | SiliconHub",
       tools_desc: "Finde heraus, welche GPU deine übertrifft, welches Netzteil du brauchst, wie viel sie verbraucht und wie viel VRAM Spiele oder lokale KI benötigen.",
-      levels_title: "Level, Erfolge und Herausforderungen | GPU Universe",
-      levels_desc: "Dein Fortschritt in GPU Universe: Level, Erfahrung, tägliche GPU-Herausforderungen, Erfolge und freischaltbare Farben.",
-      notfound_title: "Seite nicht gefunden | GPU Universe",
+      levels_title: "Level, Erfolge und Herausforderungen | SiliconHub",
+      levels_desc: "Dein Fortschritt in SiliconHub: Level, Erfahrung, tägliche GPU-Herausforderungen, Erfolge und freischaltbare Farben.",
+      notfound_title: "Seite nicht gefunden | SiliconHub",
       notfound_desc: "Diese Seite existiert nicht. Zurück zur Startseite oder nach einer GPU suchen."
     },
     notfound: {
@@ -2265,9 +2265,9 @@ const translations = {
       tagline: "Der ultimative GPU-Leitfaden 2026",
       categories: "Kategorien",
       brands: "Marken",
-      bottom: "© 2026 GPU Universe — Aktuelle Informationen zu Grafikhardware",
+      bottom: "© 2026 SiliconHub — Aktuelle Informationen zu Grafikhardware",
       explore: "Entdecken",
-      trademarks: "NVIDIA, AMD, Intel, Apple und ihre Produktnamen sind Marken ihrer jeweiligen Inhaber. GPU Universe ist ein unabhängiges Projekt ohne Verbindung zu ihnen.",
+      trademarks: "NVIDIA, AMD, Intel, Apple und ihre Produktnamen sind Marken ihrer jeweiligen Inhaber. SiliconHub ist ein unabhängiges Projekt ohne Verbindung zu ihnen.",
       credits: "Credits und Lizenzen"
     },
     ui: {
@@ -2440,7 +2440,7 @@ const translations = {
       reason_achievement: "Erfolg",
       reason_dailyChallenge: "Tägliche Challenge geschafft",
       reason_game: "Challenge",
-      welcome_title: "Willkommen bei GPU Universe",
+      welcome_title: "Willkommen bei SiliconHub",
       welcome_text: "Entdecken, vergleichen, aufsteigen: Jede GPU, die du entdeckst, bringt Erfahrung.",
       welcome_tip: "Drücke {key}, um jede GPU sofort zu finden.",
       welcome_tip_fav: "Speichere Favoriten und vergleiche bis zu 4 GPUs gleichzeitig.",
@@ -2823,7 +2823,7 @@ const translations = {
     a11y: {
       skip: "Vai al contenuto",
       nav: "Navigazione principale",
-      home: "GPU Universe, home",
+      home: "SiliconHub, home",
       theme_to_light: "Passa al tema chiaro",
       theme_to_dark: "Passa al tema scuro",
       language: "Lingua",
@@ -2834,25 +2834,25 @@ const translations = {
       breadcrumb: "Percorso di navigazione"
     },
     meta: {
-      home_title: "GPU Universe — Tutte le GPU, dal gaming al server",
+      home_title: "SiliconHub — Tutte le GPU, dal gaming al server",
       home_desc: "Esplora l’universo delle GPU: schede grafiche gaming e workstation e acceleratori IA per server, con comparatore, storia e strumenti.",
-      gaming_title: "GPU gaming desktop e portatili | GPU Universe",
+      gaming_title: "GPU gaming desktop e portatili | SiliconHub",
       gaming_desc: "Catalogo di oltre 150 GPU gaming desktop e portatili, dalla GTX 460 alla RTX 5090: specifiche, prezzi e indice di prestazioni nei giochi.",
-      workstation_title: "GPU workstation: NVIDIA RTX PRO, Radeon PRO e Apple | GPU Universe",
+      workstation_title: "GPU workstation: NVIDIA RTX PRO, Radeon PRO e Apple | SiliconHub",
       workstation_desc: "GPU professionali per 3D, CAD, video e IA: memoria, prestazioni, consumo e prezzo di lancio di NVIDIA, AMD e Apple.",
-      server_title: "GPU per server e acceleratori IA | GPU Universe",
+      server_title: "GPU per server e acceleratori IA | SiliconHub",
       server_desc: "Acceleratori per IA e HPC nei data center: memoria HBM, prestazioni BF16 e FP32, larghezza di banda, consumo e interconnessione di NVIDIA, AMD e Intel.",
-      compare_title: "Comparatore di GPU: fino a 4 a confronto | GPU Universe",
+      compare_title: "Comparatore di GPU: fino a 4 a confronto | SiliconHub",
       compare_desc: "Confronta fino a 4 GPU con verdetto, grafico delle prestazioni e tabella delle specifiche, e condividi il confronto con un link.",
-      history_title: "Storia delle GPU e mappa delle architetture | GPU Universe",
+      history_title: "Storia delle GPU e mappa delle architetture | SiliconHub",
       history_desc: "Cronologia delle schede grafiche dagli anni ’80 all’era dell’IA, mappa delle architetture NVIDIA e AMD e le GPU leggendarie.",
-      learn_title: "Anatomia di una GPU in 3D | GPU Universe",
+      learn_title: "Anatomia di una GPU in 3D | SiliconHub",
       learn_desc: "Esplora in 3D i componenti di una scheda grafica: chip, memoria, alimentazione, dissipatore e ventole, e a cosa serve ciascuno.",
-      tools_title: "Strumenti: upgrade GPU, alimentatore e VRAM | GPU Universe",
+      tools_title: "Strumenti: upgrade GPU, alimentatore e VRAM | SiliconHub",
       tools_desc: "Scopri quale GPU migliora la tua, quale alimentatore ti serve, quanto consuma e quanta VRAM serve per giocare o eseguire l’IA in locale.",
-      levels_title: "Livelli, obiettivi e sfide | GPU Universe",
-      levels_desc: "I tuoi progressi su GPU Universe: livello, esperienza, sfide quotidiane sulle GPU, obiettivi e colori sbloccabili.",
-      notfound_title: "Pagina non trovata | GPU Universe",
+      levels_title: "Livelli, obiettivi e sfide | SiliconHub",
+      levels_desc: "I tuoi progressi su SiliconHub: livello, esperienza, sfide quotidiane sulle GPU, obiettivi e colori sbloccabili.",
+      notfound_title: "Pagina non trovata | SiliconHub",
       notfound_desc: "Questa pagina non esiste. Torna alla home o cerca una GPU."
     },
     notfound: {
@@ -2970,9 +2970,9 @@ const translations = {
       tagline: "La Guida Definitiva alle GPU 2026",
       categories: "Categorie",
       brands: "Marche",
-      bottom: "© 2026 GPU Universe — Informazioni aggiornate sull'hardware grafico",
+      bottom: "© 2026 SiliconHub — Informazioni aggiornate sull'hardware grafico",
       explore: "Esplora",
-      trademarks: "NVIDIA, AMD, Intel, Apple e i nomi dei loro prodotti sono marchi dei rispettivi proprietari. GPU Universe è un progetto indipendente, non affiliato a loro.",
+      trademarks: "NVIDIA, AMD, Intel, Apple e i nomi dei loro prodotti sono marchi dei rispettivi proprietari. SiliconHub è un progetto indipendente, non affiliato a loro.",
       credits: "Crediti e licenze"
     },
     ui: {
@@ -3145,7 +3145,7 @@ const translations = {
       reason_achievement: "Obiettivo",
       reason_dailyChallenge: "Sfida del giorno completata",
       reason_game: "Sfida",
-      welcome_title: "Benvenuto su GPU Universe",
+      welcome_title: "Benvenuto su SiliconHub",
       welcome_text: "Esplora, confronta e sali di livello: ogni GPU che scopri ti dà esperienza.",
       welcome_tip: "Premi {key} per trovare qualsiasi GPU all’istante.",
       welcome_tip_fav: "Salva i preferiti e confronta fino a 4 GPU insieme.",
@@ -3528,7 +3528,7 @@ const translations = {
     a11y: {
       skip: "Перейти к содержимому",
       nav: "Основная навигация",
-      home: "GPU Universe, главная",
+      home: "SiliconHub, главная",
       theme_to_light: "Включить светлую тему",
       theme_to_dark: "Включить тёмную тему",
       language: "Язык",
@@ -3539,25 +3539,25 @@ const translations = {
       breadcrumb: "Навигационная цепочка"
     },
     meta: {
-      home_title: "GPU Universe — все видеокарты, от игровых до серверных",
+      home_title: "SiliconHub — все видеокарты, от игровых до серверных",
       home_desc: "Мир GPU: игровые и профессиональные видеокарты и серверные ускорители ИИ, а также сравнение, история и калькуляторы.",
-      gaming_title: "Игровые видеокарты для ПК и ноутбуков | GPU Universe",
+      gaming_title: "Игровые видеокарты для ПК и ноутбуков | SiliconHub",
       gaming_desc: "Каталог из более чем 150 игровых видеокарт для ПК и ноутбуков, от GTX 460 до RTX 5090: характеристики, цены и игровой индекс производительности.",
-      workstation_title: "GPU для рабочих станций: RTX PRO, Radeon PRO и Apple | GPU Universe",
+      workstation_title: "GPU для рабочих станций: RTX PRO, Radeon PRO и Apple | SiliconHub",
       workstation_desc: "Профессиональные GPU для 3D, САПР, видео и ИИ: память, производительность, энергопотребление и стартовая цена NVIDIA, AMD и Apple.",
-      server_title: "Серверные GPU и ускорители ИИ | GPU Universe",
+      server_title: "Серверные GPU и ускорители ИИ | SiliconHub",
       server_desc: "Ускорители ИИ и HPC для центров обработки данных: память HBM, производительность BF16 и FP32, пропускная способность, потребление и интерфейсы.",
-      compare_title: "Сравнение видеокарт: до 4 моделей | GPU Universe",
+      compare_title: "Сравнение видеокарт: до 4 моделей | SiliconHub",
       compare_desc: "Сравните до 4 видеокарт: итог, график производительности и таблица характеристик, а также ссылка, чтобы поделиться сравнением.",
-      history_title: "История видеокарт и карта архитектур | GPU Universe",
+      history_title: "История видеокарт и карта архитектур | SiliconHub",
       history_desc: "Хронология видеокарт с 1980-х до эпохи ИИ, карта архитектур NVIDIA и AMD и легендарные GPU.",
-      learn_title: "Устройство видеокарты в 3D | GPU Universe",
+      learn_title: "Устройство видеокарты в 3D | SiliconHub",
       learn_desc: "Изучите в 3D детали видеокарты: чип, память, систему питания, радиатор и вентиляторы — и зачем нужна каждая из них.",
-      tools_title: "Инструменты: апгрейд GPU, блок питания и VRAM | GPU Universe",
+      tools_title: "Инструменты: апгрейд GPU, блок питания и VRAM | SiliconHub",
       tools_desc: "Узнайте, какая видеокарта лучше вашей, какой блок питания нужен, сколько она потребляет и сколько VRAM нужно для игр или локального ИИ.",
-      levels_title: "Уровни, достижения и испытания | GPU Universe",
-      levels_desc: "Ваш прогресс в GPU Universe: уровень, опыт, ежедневные испытания о видеокартах, достижения и открываемые цвета.",
-      notfound_title: "Страница не найдена | GPU Universe",
+      levels_title: "Уровни, достижения и испытания | SiliconHub",
+      levels_desc: "Ваш прогресс в SiliconHub: уровень, опыт, ежедневные испытания о видеокартах, достижения и открываемые цвета.",
+      notfound_title: "Страница не найдена | SiliconHub",
       notfound_desc: "Такой страницы нет. Вернитесь на главную или найдите видеокарту."
     },
     notfound: {
@@ -3675,9 +3675,9 @@ const translations = {
       tagline: "Полное руководство по GPU 2026",
       categories: "Категории",
       brands: "Бренды",
-      bottom: "© 2026 GPU Universe — Актуальная информация о графическом оборудовании",
+      bottom: "© 2026 SiliconHub — Актуальная информация о графическом оборудовании",
       explore: "Разделы",
-      trademarks: "NVIDIA, AMD, Intel, Apple и названия их продуктов — товарные знаки их владельцев. GPU Universe — независимый проект, не связанный с ними.",
+      trademarks: "NVIDIA, AMD, Intel, Apple и названия их продуктов — товарные знаки их владельцев. SiliconHub — независимый проект, не связанный с ними.",
       credits: "Авторы и лицензии"
     },
     ui: {
@@ -3850,7 +3850,7 @@ const translations = {
       reason_achievement: "Достижение",
       reason_dailyChallenge: "Задание дня выполнено",
       reason_game: "Испытание",
-      welcome_title: "Добро пожаловать в GPU Universe",
+      welcome_title: "Добро пожаловать в SiliconHub",
       welcome_text: "Изучайте, сравнивайте и повышайте уровень: каждая новая GPU приносит опыт.",
       welcome_tip: "Нажмите {key}, чтобы мгновенно найти любую GPU.",
       welcome_tip_fav: "Сохраняйте избранное и сравнивайте до 4 GPU сразу.",
@@ -4234,7 +4234,7 @@ const translations = {
 // Idioma guardado: solo se acepta si existe; un valor corrupto o antiguo no debe romper la página
 function readSavedLang() {
   try {
-    const saved = localStorage.getItem('gpu_lang');
+    const saved = localStorage.getItem('siliconhub-lang');
     if (saved && Object.prototype.hasOwnProperty.call(translations, saved)) return saved;
   } catch (e) { /* almacenamiento no disponible */ }
   return 'es';
@@ -4246,7 +4246,7 @@ function setLanguage(lang) {
   if (!Object.prototype.hasOwnProperty.call(translations, lang)) return;
   currentLang = lang;
   window.currentLang = lang;
-  try { localStorage.setItem('gpu_lang', lang); } catch (e) { /* sin persistencia */ }
+  try { localStorage.setItem('siliconhub-lang', lang); } catch (e) { /* sin persistencia */ }
   applyTranslations();
   updateLangUI(lang);
   document.documentElement.lang = lang;

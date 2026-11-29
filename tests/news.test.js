@@ -216,7 +216,7 @@ function newsFetch(data, { offline = false, status = 200, calls = [] } = {}) {
     return Promise.resolve({
       ok: status >= 200 && status < 300,
       status,
-      headers: { get: name => (offline && name.toLowerCase() === 'x-gpu-universe-copy' ? 'offline' : null) },
+      headers: { get: name => (offline && name.toLowerCase() === 'x-siliconhub-copy' ? 'offline' : null) },
       json: () => (typeof data === 'string' ? Promise.reject(new SyntaxError('JSON roto')) : Promise.resolve(JSON.parse(JSON.stringify(data))))
     });
   };

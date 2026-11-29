@@ -17,14 +17,18 @@ function listPages() {
 // Origen ficticio que sirve los archivos del proyecto (como GitHub Pages).
 // Lo externo (fuentes, CDN, banderas) se devuelve vacío y se anota. El CSS tampoco se
 // analiza en las pruebas (jsdom no entiende parte del CSS moderno).
-const ORIGIN = 'http://gpu-universe.test/';
+const ORIGIN = 'http://siliconhub.test/';
+// Ruta publicada del sitio (la de "homepage" en package.json, acabada en /)
+const BASE_PATH = new URL(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).homepage).pathname;
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 function localOnly(external) {
   return requestInterceptor(request => {
     if (request.url.startsWith(ORIGIN)) {
-      // Como en GitHub Pages, el sitio también responde bajo /GPUUniverse/ (la 404 usa <base href="/GPUUniverse/">)
-      const rel = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, '').replace(/^GPUUniverse\//, '');
+      // Como en GitHub Pages, el sitio también responde bajo su ruta publicada (la 404 la usa en su <base href>)
+      const prefix = BASE_PATH.replace(/^\/+/, '');
+      let rel = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, '');
+      if (prefix && rel.startsWith(prefix)) rel = rel.slice(prefix.length);
       if (/\.css$/.test(rel)) return new Response('', { headers: { 'Content-Type': 'text/css' } });
       const file = path.join(ROOT, rel);
       if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -164,9 +168,9 @@ async function loadHtml(html, url, options = {}) {
 
   const storage = {
     // Por defecto se omite la tarjeta de bienvenida (tiene su propia prueba)
-    'gpu-universe-welcome': '1',
-    ...(options.lang ? { gpu_lang: options.lang } : {}),
-    ...(options.theme ? { 'gpu-universe-theme': options.theme } : {}),
+    'siliconhub-welcome': '1',
+    ...(options.lang ? { 'siliconhub-lang': options.lang } : {}),
+    ...(options.theme ? { 'siliconhub-theme': options.theme } : {}),
     ...(options.storage || {})
   };
 
@@ -244,4 +248,4 @@ function flattenKeys(obj, prefix = '') {
     v && typeof v === 'object' && !Array.isArray(v) ? flattenKeys(v, `${prefix}${k}.`) : [[`${prefix}${k}`, v]]);
 }
 
-module.exports = { ROOT, ORIGIN, LANGS, listPages, loadPage, loadScripts, scriptsOf, loadData, loadTranslations, flattenKeys, delay };
+module.exports = { ROOT, ORIGIN, BASE_PATH, LANGS, listPages, loadPage, loadScripts, scriptsOf, loadData, loadTranslations, flattenKeys, delay };

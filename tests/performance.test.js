@@ -186,7 +186,7 @@ test('portada: el título y el subtítulo (LCP) no empiezan invisibles', () => {
 
 test('la bienvenida no aparece al cargar, solo tras la primera interacción', async () => {
   // Primera visita: sin la marca de bienvenida vista que el entorno pone por defecto
-  const { window, document, close } = await loadPage('pages/learn.html', { wait: 50, storage: { 'gpu-universe-welcome': '' } });
+  const { window, document, close } = await loadPage('pages/learn.html', { wait: 50, storage: { 'siliconhub-welcome': '' } });
   await delay(1500);
   const beforeInteraction = !!document.querySelector('.welcome-card');
   window.dispatchEvent(new window.Event('scroll'));

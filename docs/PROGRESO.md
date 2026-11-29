@@ -1,4 +1,7 @@
-# Registro de progreso — GPU Universe
+# Registro de progreso — SiliconHub
+
+> Hasta el 29/11/2026 el sitio se llamaba GPU Universe: las entradas anteriores conservan los
+> nombres de entonces (claves, cachés y cabeceras).
 
 Registro vivo del plan de mejora: estado de cada fase, cómo se ha comprobado y decisiones
 pendientes. Se actualiza al cerrar cada fase.
@@ -1058,3 +1061,82 @@ No cambian la tabla `PARTS`, las claves de traducción, los ids de pieza (cada m
   el bloqueo de 300-400 ms.
 - En Firefox, generar el entorno sigue siendo un bloque de ~0,4 s. Casi todo es un único shader (la
   convolución GGX), que no se puede repartir.
+
+---
+
+# Cambio de nombre: SiliconHub ✅ (29/11/2026; en local, sin commit)
+
+El nombre anterior no aparece en nada que vea el usuario. Se conservan, a propósito, la URL publicada y la
+del repositorio (hasta que se renombre en GitHub), la semilla del reto diario y las entradas antiguas de
+este registro.
+
+**Qué cambia**
+- **Lo visible**, en los 6 idiomas:
+  - logo «Silicon**Hub**» en la barra y el pie (`partials/`), con su nombre accesible;
+  - títulos, descripciones y Open Graph;
+  - pie (© y aviso de marcas), bienvenida y título al compartir una GPU;
+  - nombre de la app instalada (`manifest.webmanifest`) y título de la 404.
+- **Eslogan de la portada en inglés**: «The Complete GPU Universe» pasa a «The Complete World of GPUs».
+  Los demás idiomas usan la palabra «universo» genérica y no cambian.
+- **Visor 3D**: la serigrafía de la PCB dice «SILICONHUB» y los códigos `GU202-PG145` y `GU7X16-28`
+  (iniciales del nombre anterior) pasan a `SH202-PG145` y `SH7X16-28`.
+- **`assets/icons/og-image.png` regenerada** con el mismo diseño (fondo, pistas, chip y textos) y las
+  fuentes del sitio. Los iconos solo tienen el chip y no cambian.
+- **Claves de `localStorage`**: `gpu-universe-*` (9) y `gpu_lang` pasan a `siliconhub-*` y `siliconhub-lang`.
+  - La migración está en el script de pre-pintado de `partials/head.html`, el primero de cada página: si
+    existe la clave antigua y no la nueva, la copia; después borra la antigua.
+  - Si existen las dos, manda la nueva.
+  - Cada clave va por separado, y la antigua solo se borra si su copia ha ido bien; si no, se reintenta
+    en la siguiente carga.
+  - `npm run shell` recalcula el hash de la CSP.
+- **Service worker** (`VERSION` `v5`):
+  - cachés `siliconhub-v5` y `siliconhub-news`;
+  - al activarse borra las `gpu-universe-*`, y antes pasa la última copia de las noticias si la caché
+    nueva no tiene ninguna;
+  - la cabecera de la copia sin conexión pasa a `X-SiliconHub-Copy`. No necesita transición: el service
+    worker nuevo toma el control al instalarse.
+- **Las URL salen solo de `package.json`**:
+  - `robots.txt` lo genera `npm run shell` desde `"homepage"`, y `--check` lo vigila;
+  - el enlace a los créditos del pie usa `{{repo}}`, desde `"repository"`;
+  - las pruebas leen la ruta publicada de `"homepage"`.
+  - Al renombrar el repositorio: `package.json` (`homepage` y `repository.url`), `npm run shell` y 5
+    líneas del README (pasos en el README).
+- **Otros**: `name` de `package.json` y `package-lock.json` (`siliconhub`), User-Agent de las noticias,
+  mensaje de `npm start` (y los patrones de `.vscode/tasks.json` que lo esperan), nombres en
+  `.vscode/launch.json` y `.claude/launch.json`, comentarios, README, `CREDITOS.md` y `docs/SEGURIDAD.md`.
+
+**No cambia**
+- La semilla del reto diario (`js/levels.js`, con comentario): decide las preguntas de cada día; si
+  cambiara, el reto de ese día cambiaría a mitad de día.
+- `LICENSE`, que no lleva el nombre.
+
+**Cómo se ha comprobado**
+- `npm test`: 172/172, con 6 pruebas nuevas en `tests/storage-migration.test.js`.
+  - Datos con las claves antiguas en las 10 páginas: no se pierde nada (tema, color, idioma, progreso y
+    nivel, listas, mi GPU, avisos vistos) y no queda ninguna clave antigua.
+  - Claves antiguas y nuevas a la vez; segunda carga sin cambios.
+  - Valores hostiles con las claves antiguas: se sanean igual.
+  - Escritura que falla por falta de espacio: no se pierde la clave antigua y se migra en la carga
+    siguiente.
+  - La migración es el primer script de cada página y cubre todas las claves que usa el código.
+  - Comprobado que fallan 4 de ellas si la migración se salta una clave.
+- `shell --check` correcto.
+- **Navegador real** (Chrome y Firefox): con las claves y cachés antiguas escritas en el origen, la
+  portada sale en tema claro, ámbar, alemán y «Lvl. 4», con las listas intactas. Solo quedan las cachés
+  `siliconhub-v5` y `siliconhub-news`.
+- **Revisión de las páginas**: 10 páginas × escritorio y móvil × claro y oscuro × 2 navegadores.
+  - Ni rastro del nombre anterior en textos, títulos, metadatos, `alt` ni `aria-label`, salvo las URL.
+  - Sin errores de consola. Solo aparecen el 404 de la propia página de error y el aviso de Firefox en
+    Gaming móvil, el de siempre.
+- **Visor 3D** con zoom en la PCB, en claro y oscuro: serigrafía «SILICONHUB», `SH202-PG145` y
+  `SH7X16-28`, sin errores.
+
+**Pendiente** (necesita tu acción)
+- Renombrar el repositorio en GitHub, cuando lo decidas (ver README, «Si cambia el nombre del
+  repositorio»).
+
+**Riesgos**
+- **Varias pestañas abiertas durante la publicación**: lo que una pestaña antigua guarde con las claves
+  viejas después de que otra ya haya migrado se descarta en la carga siguiente (manda la clave nueva).
+- **Volver atrás tras publicar**: si se publica una versión anterior al cambio, esa versión no ve los datos,
+  ya guardados con las claves nuevas. Siguen ahí al volver a publicar esta.

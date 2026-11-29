@@ -1,15 +1,18 @@
-// Service worker de GPU Universe: la web sigue funcionando sin conexión.
+// Service worker de SiliconHub: la web sigue funcionando sin conexión.
 // - Páginas, CSS, JS y manifest: primero la red (así siempre se ve lo último publicado) y, si no hay
 //   conexión, la copia guardada.
 // - Fuentes, imágenes, banderas e iconos: primero la copia guardada (no cambian) y, si no está, la red.
 // - Noticias (news.json, del propio sitio): primero la red y, sin conexión, la última copia guardada,
-//   marcada con la cabecera X-GPU-Universe-Copy: offline para que la página lo diga. Va en una caché
+//   marcada con la cabecera X-SiliconHub-Copy: offline para que la página lo diga. Va en una caché
 //   aparte que no depende de VERSION, así la última copia sobrevive a las actualizaciones de la web.
 // - Otros dominios no pasan por aquí (la web no pide nada fuera).
 // Al cambiar la lista PRECACHE o los archivos que se sirven desde la caché, sube VERSION.
-const VERSION = 'v4';
-const CACHE = `gpu-universe-${VERSION}`;
-const NEWS_CACHE = 'gpu-universe-news';
+const VERSION = 'v5';
+const CACHE = `siliconhub-${VERSION}`;
+const NEWS_CACHE = 'siliconhub-news';
+// Cachés con el nombre anterior del sitio: se borran al activarse (ver activate)
+const OLD_PREFIX = 'gpu-universe-';
+const OLD_NEWS_CACHE = `${OLD_PREFIX}news`;
 
 const PRECACHE = [
   './',
@@ -71,10 +74,23 @@ self.addEventListener('install', event => {
   ]).then(() => self.skipWaiting()));
 });
 
+// Si la caché nueva de noticias no tiene copia (la instalación no pudo descargarla), se queda con la
+// última de la caché del nombre anterior, para no dejar sin noticias a quien esté sin conexión
+async function keepOldNews(keys) {
+  if (!keys.includes(OLD_NEWS_CACHE)) return;
+  const [oldCache, newCache] = await Promise.all([caches.open(OLD_NEWS_CACHE), caches.open(NEWS_CACHE)]);
+  if ((await newCache.keys()).length) return;
+  const requests = await oldCache.keys();
+  await Promise.all(requests.map(async request => newCache.put(request, await oldCache.match(request))));
+}
+
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('gpu-universe-') && key !== CACHE && key !== NEWS_CACHE).map(key => caches.delete(key))))
+      .then(keys => keepOldNews(keys).catch(() => {}).then(() => keys))
+      .then(keys => Promise.all(keys
+        .filter(key => (key.startsWith('siliconhub-') || key.startsWith(OLD_PREFIX)) && key !== CACHE && key !== NEWS_CACHE)
+        .map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -109,7 +125,7 @@ async function fromNetwork(request, cacheName) {
 // La copia guardada lleva una marca para que la página sepa que no viene de la red
 function markCopy(response) {
   const headers = new Headers(response.headers);
-  headers.set('X-GPU-Universe-Copy', 'offline');
+  headers.set('X-SiliconHub-Copy', 'offline');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 

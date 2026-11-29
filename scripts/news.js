@@ -35,7 +35,7 @@ const TITLE_MAX = 200;
 const EXCERPT_MAX = 160;
 const TIMEOUT_MS = 20000;
 const MAX_BYTES = 12 * 1024 * 1024; // PC Gamer publica el artículo entero en el feed (~5 MB)
-const USER_AGENT = `GPUUniverse-news/1.0 (+${SITE})`;
+const USER_AGENT = `SiliconHub-news/1.0 (+${SITE})`;
 
 class FeedError extends Error {}
 

@@ -96,7 +96,7 @@ test('botón de tema: la etiqueta dice qué hará y se traduce', async () => {
 });
 
 test('un idioma o tema guardado desconocido no rompe la página: se usa español y tema oscuro', async () => {
-  const { document, errors, close } = await loadPage('pages/gaming.html', { storage: { gpu_lang: 'xx', 'gpu-universe-theme': '<b>' } });
+  const { document, errors, close } = await loadPage('pages/gaming.html', { storage: { 'siliconhub-lang': 'xx', 'siliconhub-theme': '<b>' } });
   const state = { errors, lang: document.documentElement.lang, theme: document.documentElement.getAttribute('data-theme'), nav: document.querySelector('[data-i18n="nav.gaming"]').textContent };
   close();
   assert.deepEqual(state, { errors: [], lang: 'es', theme: 'dark', nav: 'Gaming' });

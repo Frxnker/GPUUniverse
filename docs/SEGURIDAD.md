@@ -1,4 +1,4 @@
-# Seguridad — GPU Universe
+# Seguridad — SiliconHub
 
 Auditoría de la fase de seguridad (30/09/2026). La web es estática: no hay servidor propio, cuentas,
 cookies ni formularios que envíen datos. El riesgo principal es que un texto que no controlamos
@@ -25,13 +25,18 @@ navegador) puede escribir en estas claves. Por eso se valida todo al leerlo:
 
 | Clave | Validación |
 |---|---|
-| `gpu-universe-theme` | Solo `light` o `dark` (script de pre-pintado y `app.js`) |
-| `gpu-universe-accent` | Letras minúsculas en el pre-pintado; `progress.js` solo aplica colores existentes y desbloqueados |
-| `gpu_lang` | Solo los 6 idiomas (pre-pintado e `i18n.js`) |
-| `gpu-universe-progress` | Versión, migración y saneado por tipos (`progress.js`: `VERSION`, `MIGRATIONS`, `sanitize`) |
-| `gpu-universe-favorites` / `-compare` / `-recent` | Solo nombres de GPUs que existen, con tope por lista (`features.js`) |
-| `gpu-universe-mygpu` | Solo una GPU que existe (`tools.js`) |
-| `gpu-universe-welcome`, `gpu-universe-drawer-seen` | Solo se comparan con `'1'` |
+| `siliconhub-theme` | Solo `light` o `dark` (script de pre-pintado y `app.js`) |
+| `siliconhub-accent` | Letras minúsculas en el pre-pintado; `progress.js` solo aplica colores existentes y desbloqueados |
+| `siliconhub-lang` | Solo los 6 idiomas (pre-pintado e `i18n.js`) |
+| `siliconhub-progress` | Versión, migración y saneado por tipos (`progress.js`: `VERSION`, `MIGRATIONS`, `sanitize`) |
+| `siliconhub-favorites` / `-compare` / `-recent` | Solo nombres de GPUs que existen, con tope por lista (`features.js`) |
+| `siliconhub-mygpu` | Solo una GPU que existe (`tools.js`) |
+| `siliconhub-welcome`, `siliconhub-drawer-seen` | Solo se comparan con `'1'` |
+
+Hasta el cambio de nombre (29/11/2026) las claves eran `gpu-universe-*` y el idioma `gpu_lang`. El
+script de pre-pintado las pasa a las nuevas antes que ningún otro script. Copia el valor tal cual y
+la validación de la tabla se aplica igual, así que un valor hostil con la clave antigua se trata como
+con la nueva (`tests/storage-migration.test.js`).
 
 **Fallo corregido en esta fase:** la página de Niveles pintaba la experiencia (`xp`) y el número
 de partidas (`games.played`) del estado guardado sin escapar, porque se daba por hecho que eran

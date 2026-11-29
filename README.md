@@ -1,4 +1,4 @@
-# GPU Universe
+# SiliconHub
 
 [![Pruebas](https://github.com/Frxnker/GPUUniverse/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Frxnker/GPUUniverse/actions/workflows/pruebas.yml)
 ![Versión](https://img.shields.io/badge/versión-2.0.0-19e6b4)
@@ -9,7 +9,7 @@ y calculadoras. Está en 6 idiomas, funciona sin conexión y no necesita compila
 
 **Web publicada:** <https://frxnker.github.io/GPUUniverse/>
 
-![GPU Universe](assets/icons/og-image.png)
+![SiliconHub](assets/icons/og-image.png)
 
 ## Qué tiene
 
@@ -158,8 +158,23 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
   - Requisito en GitHub: Settings → Pages → Source: «GitHub Actions».
 - `_config.yml` solo cuenta si se vuelve a publicar desde la rama; una prueba comprueba que coincide
   con lo que publica la acción.
-- La URL pública está en `"homepage"` de `package.json`: de ahí salen el `canonical`, la sitemap y
-  la ruta de la 404.
+- La URL pública está en `"homepage"` de `package.json` y la del repositorio en `"repository"`. De ahí
+  salen el `canonical` y Open Graph de cada página, la sitemap, `robots.txt`, la ruta de la 404, el
+  enlace a los créditos del pie, la ruta del servidor local y la de las pruebas.
+
+### Si cambia el nombre del repositorio
+
+Por ejemplo, de `GPUUniverse` a `SiliconHub` (la web pasaría a `https://frxnker.github.io/SiliconHub/`):
+
+1. En `package.json`, cambia `"homepage"` y `"repository".url`.
+2. Ejecuta `npm run shell`: rehace las 10 páginas, `sitemap.xml` y `robots.txt`.
+3. En este README, cambia a mano la insignia de las pruebas (2 URL), «Web publicada», el `git clone`,
+   el `cd` y la ruta que se cita en `npm start`.
+4. Pasa `npm test`.
+
+El progreso guardado de los usuarios no se pierde: `localStorage` depende del dominio
+(`frxnker.github.io`), no de la ruta. El service worker de la ruta antigua queda registrado pero sin
+uso.
 
 ## Licencia y créditos
 
@@ -167,4 +182,4 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
 - Las ilustraciones de GPUs están **generadas con IA** y la web lo indica junto a cada una.
 - El origen de cada imagen, fuente y biblioteca, y el aviso de marcas registradas, están en
   [CREDITOS.md](CREDITOS.md).
-- GPU Universe es un proyecto independiente, sin relación con NVIDIA, AMD, Intel ni Apple.
+- SiliconHub es un proyecto independiente, sin relación con NVIDIA, AMD, Intel ni Apple.

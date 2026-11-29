@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, LANGS, listPages, loadPage, loadTranslations } = require('./helpers/env');
+const { ROOT, ORIGIN, BASE_PATH, LANGS, listPages, loadPage, loadTranslations } = require('./helpers/env');
 const { SITE, pageId } = require('../scripts/shell');
 
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -99,6 +99,6 @@ test('404: no se indexa, parte de la ruta del sitio y no da XP de «sección nue
   const home = document.querySelector('.notfound-actions a').href;
   close();
   assert.deepEqual(errors, []);
-  assert.equal(home, 'http://gpu-universe.test/GPUUniverse/index.html');
+  assert.equal(home, new URL(`${BASE_PATH}index.html`, ORIGIN).href);
   assert.deepEqual(Array.from(state.pages), []);
 });

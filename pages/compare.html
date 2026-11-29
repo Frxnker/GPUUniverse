@@ -7,7 +7,7 @@
   <!-- Política de seguridad de contenido: todo del propio sitio, sin excepciones de otros dominios (las
        noticias son news.json, del mismo origen); el script de pre-pintado va por su hash, que calcula
        npm run shell -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jaTQil24SQnuPbpvm0rQLpPdimORJnvi8LfqTMvzZCQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XyTnzpXR9PpjxHGfOPwgerRSDm23S8xF0l+EB8yYhxg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="theme-color" content="#050807" />
   <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/fonts/exo-2-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -15,23 +15,28 @@
   <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="../manifest.webmanifest" />
-  <!-- Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos -->
-  <script>(function(d){try{var s=localStorage,t=s.getItem('gpu-universe-theme'),a=s.getItem('gpu-universe-accent'),l=s.getItem('gpu_lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}})(document.documentElement);</script>
+  <!-- Antes que ningún otro script:
+       1. Migración de las claves del nombre anterior del sitio (gpu-universe-* y gpu_lang) a siliconhub-*:
+          si existe la antigua y no la nueva, se copia; después la antigua se borra. Cada clave va por
+          separado y solo se borra si su copia ha ido bien; si falla (p. ej. sin espacio), esa clave se
+          reintenta en la siguiente carga.
+       2. Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos. -->
+  <script>(function(d){var s,k=['theme','accent','progress','favorites','compare','recent','mygpu','welcome','drawer-seen','lang'],i,o,n;try{s=localStorage;}catch(e){}for(i=0;s&&i<k.length;i++){try{o=k[i]==='lang'?'gpu_lang':'gpu-universe-'+k[i];n='siliconhub-'+k[i];if(s.getItem(o)!==null){if(s.getItem(n)===null)s.setItem(n,s.getItem(o));s.removeItem(o);}}catch(e){}}try{var t=s.getItem('siliconhub-theme'),a=s.getItem('siliconhub-accent'),l=s.getItem('siliconhub-lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}})(document.documentElement);</script>
   <!-- /shell:head -->
   <!-- shell:meta -->
-  <title data-i18n="meta.compare_title">Comparador de GPUs: hasta 4 cara a cara | GPU Universe</title>
+  <title data-i18n="meta.compare_title">Comparador de GPUs: hasta 4 cara a cara | SiliconHub</title>
   <meta name="description" content="Compara hasta 4 GPUs con veredicto, gráfica de rendimiento y tabla de especificaciones, y comparte la comparación con un enlace." data-i18n-content="meta.compare_desc" />
   <link rel="canonical" href="https://frxnker.github.io/GPUUniverse/pages/compare.html" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="GPU Universe" />
+  <meta property="og:site_name" content="SiliconHub" />
   <meta property="og:locale" content="es_ES" />
-  <meta property="og:title" content="Comparador de GPUs: hasta 4 cara a cara | GPU Universe" />
+  <meta property="og:title" content="Comparador de GPUs: hasta 4 cara a cara | SiliconHub" />
   <meta property="og:description" content="Compara hasta 4 GPUs con veredicto, gráfica de rendimiento y tabla de especificaciones, y comparte la comparación con un enlace." />
   <meta property="og:url" content="https://frxnker.github.io/GPUUniverse/pages/compare.html" />
   <meta property="og:image" content="https://frxnker.github.io/GPUUniverse/assets/icons/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="GPU Universe" />
+  <meta property="og:image:alt" content="SiliconHub" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- /shell:meta -->
 </head>
@@ -44,9 +49,9 @@
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
   <nav id="navbar" aria-label="Navegación principal" data-i18n-aria="a11y.nav">
     <div class="nav-inner">
-      <a href="../index.html" class="nav-logo" aria-label="GPU Universe, inicio" data-i18n-aria="a11y.home">
+      <a href="../index.html" class="nav-logo" aria-label="SiliconHub, inicio" data-i18n-aria="a11y.home">
         <span class="logo-icon" aria-hidden="true">⬡</span>
-        <span class="logo-text">GPU<strong>Universe</strong></span>
+        <span class="logo-text">Silicon<strong>Hub</strong></span>
       </a>
 
       <div class="nav-menu-wrapper">
@@ -237,7 +242,7 @@
       <div class="footer-inner">
         <div class="footer-brand">
           <span class="logo-icon" aria-hidden="true">⬡</span>
-          <span>GPU<strong>Universe</strong></span>
+          <span>Silicon<strong>Hub</strong></span>
           <p data-i18n="footer.tagline">La guía definitiva de GPUs 2026</p>
         </div>
         <div class="footer-links">
@@ -263,9 +268,9 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p data-i18n="footer.bottom">© 2026 GPU Universe — Información actualizada sobre hardware gráfico</p>
+        <p data-i18n="footer.bottom">© 2026 SiliconHub — Información actualizada sobre hardware gráfico</p>
         <p class="footer-legal">
-          <span data-i18n="footer.trademarks">NVIDIA, AMD, Intel, Apple y los nombres de sus productos son marcas de sus propietarios. GPU Universe es un proyecto independiente, sin relación con ellos.</span>
+          <span data-i18n="footer.trademarks">NVIDIA, AMD, Intel, Apple y los nombres de sus productos son marcas de sus propietarios. SiliconHub es un proyecto independiente, sin relación con ellos.</span>
           <a href="https://github.com/Frxnker/GPUUniverse/blob/main/CREDITOS.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.credits">Créditos y licencias</a>
         </p>
       </div>

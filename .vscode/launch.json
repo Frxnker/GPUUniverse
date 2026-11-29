@@ -3,7 +3,7 @@
     "configurations": [
         {
             "type": "msedge",
-            "name": "GPU Universe (Edge)",
+            "name": "SiliconHub (Edge)",
             "request": "launch",
             "url": "http://localhost:8080/index.html",
             "preLaunchTask": "serve"
