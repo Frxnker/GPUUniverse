@@ -433,19 +433,28 @@ runEffect('fondo de circuitos', function initCircuit() {
 });
 
 // ===== DESPLAZAMIENTO DE LA BARRA DE NAVEGACIÓN =====
+// La barra pasa a opaca («scrolled») a partir de 60 px. No basta con el evento 'scroll': al recargar a
+// media página el navegador restaura la posición mientras carga, antes de que este script escuche
+// (Chrome no vuelve a avisar), y al volver atrás desde la caché (bfcache) la página no se ejecuta de
+// nuevo. Por eso el estado se calcula también al arrancar, en 'load' (tras restaurar el scroll) y en
+// 'pageshow'. Mientras la página carga, antes de este script, lo hace el de pre-pintado del <head>
+// (partials/head.html), para que no haya ni un fotograma con la barra transparente.
 runEffect('barra al desplazar', () => {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
+  const update = () => navbar.classList.toggle('scrolled', window.scrollY > 60);
+  update();
+  window.addEventListener('load', update);
+  window.addEventListener('pageshow', update);
   let isScrolling = false;
   window.addEventListener('scroll', () => {
-    if (!isScrolling) {
-      window.requestAnimationFrame(() => {
-        navbar.classList.toggle('scrolled', window.scrollY > 60);
-        isScrolling = false;
-      });
-      isScrolling = true;
-    }
-  });
+    if (isScrolling) return;
+    isScrolling = true;
+    window.requestAnimationFrame(() => {
+      update();
+      isScrolling = false;
+    });
+  }, { passive: true });
 });
 
 // ===== FONDO BLOQUEADO (MENÚ MÓVIL, DETALLE DE GPU, CAPAS) =====

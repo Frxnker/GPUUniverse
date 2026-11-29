@@ -320,7 +320,10 @@
     const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     setText('cpu-stat-count', pool.length);
     setText('cpu-stat-years', `${Math.min(...years)}–${Math.max(...years)}`);
-    setText('cpu-stat-top', `${top.name} (${top.cores})`);
+    // El nombre del procesador es largo: con is-long la cifra usa una letra más pequeña (ver .page-stat)
+    const topText = `${top.name} (${top.cores})`;
+    setText('cpu-stat-top', topText);
+    document.getElementById('cpu-stat-top')?.classList.toggle('is-long', topText.length > 14);
     setText('cpu-stat-sockets', new Set(pool.map(c => c.socket)).size);
 
     // Controles

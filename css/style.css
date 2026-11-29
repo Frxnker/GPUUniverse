@@ -1267,7 +1267,9 @@ section {
   display: none;
   /* Añade esto para evitar impactos de diseño y scroll */
   transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1000;
+  /* Por debajo de la barra (#navbar, 1000): un tooltip abierto bajo ella nunca la tapa. Por encima de la
+     bandeja de comparación (950) y del botón de volver arriba (900) */
+  z-index: 990;
   pointer-events: none;
   text-transform: none !important;
   letter-spacing: normal !important;
@@ -4241,17 +4243,27 @@ html:has(> body.modal-open) {
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 0.2rem;
+  min-width: 0;
   padding: 1rem 1.1rem;
   background: var(--surface);
   border: 1px solid var(--border);
 }
 
+/* Las cifras largas («Core Ultra 9 285K (24)», «Threadripper PRO 9995WX (96)») bajan de línea y,
+   si una palabra sola no cabe, se parte: nunca se salen de su tarjeta. El tamaño se adapta al ancho */
 .page-stat dd {
-  font-size: 1.3rem;
+  font-size: clamp(1.05rem, 0.85rem + 0.5vw, 1.3rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Nombres de modelo (p. ej. el procesador con más núcleos): letra más pequeña para que las palabras
+   largas («Threadripper») quepan enteras y solo se corte entre palabras */
+.page-stat dd.is-long {
+  font-size: clamp(0.95rem, 0.8rem + 0.4vw, 1.1rem);
 }
 
 .page-stat dt {
@@ -4260,6 +4272,7 @@ html:has(> body.modal-open) {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .page-hero-visual {
