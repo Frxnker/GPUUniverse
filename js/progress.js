@@ -41,6 +41,10 @@
   // de GPU (viewed, compares, layers, tools, quizCount), que siguen contando lo mismo que antes
   const CPU_LAYERS = ['cpu-full', 'cpu-no-ihs', 'cpu-socket'];
   const CPU_TOOLS = ['cpu-upgrade', 'cpu-platform', 'cpu-power'];
+  // Placas base (desde la Fase 2): igual que la CPU, con sus propias claves de «una sola vez» (once), así
+  // que el formato guardado no cambia y no hace falta migración
+  const MB_LAYERS = ['mb-full', 'mb-bare', 'mb-build'];
+  const MB_TOOLS = ['mb-compat', 'mb-upgrade'];
 
   const ACHIEVEMENTS = [
     { id: 'first_view', icon: 'eye', goal: 1, value: s => s.viewed.length },
@@ -233,9 +237,9 @@
         break;
       }
       case 'quiz':
-        // Recomendador de CPU: su propio tope diario
-        if (payload === 'cpu') {
-          award('quiz', XP.quiz, `quiz:cpu:${day}`);
+        // Recomendadores de CPU y de placa base: su propio tope diario cada uno
+        if (payload === 'cpu' || payload === 'mb') {
+          award('quiz', XP.quiz, `quiz:${payload}:${day}`);
           break;
         }
         state.quizCount++;
@@ -243,13 +247,13 @@
         break;
       case 'layer':
         if (LAYERS.includes(payload) && addUnique(state.layers, payload)) award('layer', XP.layer);
-        else if (CPU_LAYERS.includes(payload)) award('layer', XP.layer, `layer:${payload}`);
+        else if (CPU_LAYERS.includes(payload) || MB_LAYERS.includes(payload)) award('layer', XP.layer, `layer:${payload}`);
         break;
       case 'tool':
         if (TOOLS.includes(payload)) {
           addUnique(state.tools, payload);
           award('tool', XP.tool, `tool:${payload}:${day}`);
-        } else if (CPU_TOOLS.includes(payload)) {
+        } else if (CPU_TOOLS.includes(payload) || MB_TOOLS.includes(payload)) {
           award('tool', XP.tool, `tool:${payload}:${day}`);
         }
         break;
@@ -262,6 +266,17 @@
         const names = (payload || []).filter(Boolean);
         if (names.length < 2) break;
         award('compare', XP.compare, `cpucmp:${[...names].sort().join('|')}`);
+        break;
+      }
+      // Ficha de un chipset: una vez por chipset
+      case 'mbView':
+        if (typeof payload === 'string' && payload) award('mbView', XP.view, `mbview:${payload}`);
+        break;
+      // Comparación de chipsets: una vez por combinación
+      case 'mbCompare': {
+        const names = (payload || []).filter(Boolean);
+        if (names.length < 2) break;
+        award('compare', XP.compare, `mbcmp:${[...names].sort().join('|')}`);
         break;
       }
       case 'lang':
@@ -376,7 +391,7 @@
   }
 
   window.GPUProgress = {
-    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, COLORS,
+    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, MB_LAYERS, MB_TOOLS, COLORS,
     award: awardAndSave, track, start, levelFor, levelInfo, isUnlocked, unlockLevel,
     getState, achievementList, getAccent, setAccent, reset, today
   };

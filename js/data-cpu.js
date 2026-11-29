@@ -35,7 +35,11 @@ const CPU_SOURCES = {
   wikiSapphireRapids: { name: 'Wikipedia — Sapphire Rapids', url: 'https://en.wikipedia.org/wiki/Sapphire_Rapids' },
   wikiEmeraldRapids: { name: 'Wikipedia — Emerald Rapids', url: 'https://en.wikipedia.org/wiki/Emerald_Rapids' },
   wikiGraniteRapids: { name: 'Wikipedia — Granite Rapids', url: 'https://en.wikipedia.org/wiki/Granite_Rapids' },
-  wikiSierraForest: { name: 'Wikipedia — Sierra Forest', url: 'https://en.wikipedia.org/wiki/Sierra_Forest' }
+  wikiSierraForest: { name: 'Wikipedia — Sierra Forest', url: 'https://en.wikipedia.org/wiki/Sierra_Forest' },
+  // Fichas de Intel: «Memory Types: Up to DDR5 5600 MT/s, Up to DDR4 3200 MT/s»
+  arkI914900K: { name: 'Intel — Core i9-14900K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html' },
+  arkI714700K: { name: 'Intel — Core i7-14700K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236783/intel-core-i7-processor-14700k-33m-cache-up-to-5-60-ghz/specifications.html' },
+  arkI514600K: { name: 'Intel — Core i5-14600K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236799/intel-core-i5-processor-14600k-24m-cache-up-to-5-30-ghz/specifications.html' }
 };
 
 // Plataformas: el tipo de memoria que admite cada zócalo (para la compatibilidad CPU, placa y RAM).
@@ -95,15 +99,16 @@ const DESKTOP_CPUS = [
   { brand: 'intel', name: 'Core Ultra 9 285K', arch: 'Arrow Lake', year: 2024, launch: '2024-10', cores: 24, threads: 24, p: 8, e: 16, base: 3.7, boost: 5.7, l3: 36, tdp: 125, maxPower: 250, socket: 'LGA 1851', mem: ['DDR5-5600'], memCh: 2, igpu: 'Arc (4 Xe)', msrp: 589, src: ['wikiArrowLake'] },
   { brand: 'intel', name: 'Core Ultra 7 265K', arch: 'Arrow Lake', year: 2024, launch: '2024-10', cores: 20, threads: 20, p: 8, e: 12, base: 3.9, boost: 5.5, l3: 30, tdp: 125, maxPower: 250, socket: 'LGA 1851', mem: ['DDR5-5600'], memCh: 2, igpu: 'Arc (4 Xe)', msrp: 394, src: ['wikiArrowLake'] },
   { brand: 'intel', name: 'Core Ultra 5 245K', arch: 'Arrow Lake', year: 2024, launch: '2024-10', cores: 14, threads: 14, p: 6, e: 8, base: 4.2, boost: 5.2, l3: 24, tdp: 125, maxPower: 159, socket: 'LGA 1851', mem: ['DDR5-5600'], memCh: 2, igpu: 'Arc (4 Xe)', msrp: 309, src: ['wikiArrowLake'] },
-  // Intel 14.ª generación (Raptor Lake Refresh, LGA 1700)
-  { brand: 'intel', name: 'Core i9-14900K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 24, threads: 32, p: 8, e: 16, base: 3.2, boost: 6.0, l3: 36, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiRaptorLake'] },
-  { brand: 'intel', name: 'Core i7-14700K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 20, threads: 28, p: 8, e: 12, base: 3.4, boost: 5.6, l3: 33, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600'], memCh: 2, igpu: 'UHD 770', msrp: 409, src: ['wikiRaptorLake'] },
-  { brand: 'intel', name: 'Core i5-14600K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 14, threads: 20, p: 6, e: 8, base: 3.5, boost: 5.3, l3: 24, tdp: 125, maxPower: 181, socket: 'LGA 1700', mem: ['DDR5-5600'], memCh: 2, igpu: null, msrp: 319, src: ['wikiRaptorLake'] },
+  // Intel 14.ª generación (Raptor Lake Refresh, LGA 1700). Los K admiten también DDR4-3200 (ficha de Intel);
+  // hasta la Fase 2 solo constaba DDR5-5600
+  { brand: 'intel', name: 'Core i9-14900K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 24, threads: 32, p: 8, e: 16, base: 3.2, boost: 6.0, l3: 36, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiRaptorLake', 'arkI914900K'] },
+  { brand: 'intel', name: 'Core i7-14700K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 20, threads: 28, p: 8, e: 12, base: 3.4, boost: 5.6, l3: 33, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 409, src: ['wikiRaptorLake', 'arkI714700K'] },
+  { brand: 'intel', name: 'Core i5-14600K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 14, threads: 20, p: 6, e: 8, base: 3.5, boost: 5.3, l3: 24, tdp: 125, maxPower: 181, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: null, msrp: 319, src: ['wikiRaptorLake', 'arkI514600K'] },
   { brand: 'intel', name: 'Core i5-14400', arch: 'Raptor Lake Refresh', year: 2024, launch: '2024-01', cores: 10, threads: 16, p: 6, e: 4, base: 2.5, boost: 4.7, l3: 20, tdp: 65, maxPower: 148, socket: 'LGA 1700', mem: ['DDR5-4800', 'DDR4-3200'], memCh: 2, igpu: 'UHD 730', msrp: 221, src: ['wikiRaptorLake'] },
   // Intel 13.ª generación (Raptor Lake, LGA 1700)
-  { brand: 'intel', name: 'Core i9-13900K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 24, threads: 32, p: 8, e: 16, base: 3.0, boost: 5.8, l3: 36, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiRaptorLake'] },
-  { brand: 'intel', name: 'Core i7-13700K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 16, threads: 24, p: 8, e: 8, base: 3.4, boost: 5.4, l3: 30, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600'], memCh: 2, igpu: 'UHD 770', msrp: 409, src: ['wikiRaptorLake'] },
-  { brand: 'intel', name: 'Core i5-13600K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 14, threads: 20, p: 6, e: 8, base: 3.5, boost: 5.1, l3: 24, tdp: 125, maxPower: 181, socket: 'LGA 1700', mem: ['DDR5-5600'], memCh: 2, igpu: null, msrp: 319, src: ['wikiRaptorLake'] },
+  { brand: 'intel', name: 'Core i9-13900K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 24, threads: 32, p: 8, e: 16, base: 3.0, boost: 5.8, l3: 36, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiRaptorLake'] },
+  { brand: 'intel', name: 'Core i7-13700K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 16, threads: 24, p: 8, e: 8, base: 3.4, boost: 5.4, l3: 30, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 409, src: ['wikiRaptorLake'] },
+  { brand: 'intel', name: 'Core i5-13600K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 14, threads: 20, p: 6, e: 8, base: 3.5, boost: 5.1, l3: 24, tdp: 125, maxPower: 181, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: null, msrp: 319, src: ['wikiRaptorLake'] },
   { brand: 'intel', name: 'Core i5-13400', arch: 'Raptor Lake', year: 2023, launch: '2023-01', cores: 10, threads: 16, p: 6, e: 4, base: 2.5, boost: 4.6, l3: 20, tdp: 65, maxPower: 148, socket: 'LGA 1700', mem: ['DDR5-4800', 'DDR4-3200'], memCh: 2, igpu: 'UHD 730', msrp: 221, src: ['wikiRaptorLake'] },
   // Intel 12.ª generación (Alder Lake, LGA 1700): estreno de los núcleos híbridos
   { brand: 'intel', name: 'Core i9-12900K', arch: 'Alder Lake', year: 2021, launch: '2021-11', cores: 16, threads: 24, p: 8, e: 8, base: 3.2, boost: 5.2, l3: 30, tdp: 125, maxPower: 241, socket: 'LGA 1700', mem: ['DDR5-4800', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiAlderLake'] },
@@ -326,3 +331,30 @@ const CPU_HALL_OF_FAME = [
       ru: 'На кристалл с ядрами уложили 64 МБ кэша, и L3 выросла до 96 МБ: во многих играх он обходил более дорогие и высокочастотные процессоры.' },
     impact: { es: 'Demostró que la caché importa tanto como la frecuencia en juegos.', en: 'It proved that cache matters as much as clock speed in games.', fr: 'Il a prouvé qu’en jeu le cache compte autant que la fréquence.', de: 'Er bewies, dass Cache in Spielen so wichtig ist wie der Takt.', it: 'Ha dimostrato che nei giochi la cache conta quanto la frequenza.', ru: 'Доказал, что в играх кэш важен не меньше частоты.' } }
 ];
+
+// ===== BÚSQUEDA GLOBAL (Ctrl+K) =====
+// Cada componente apunta su buscador en window.SEARCH_PROVIDERS (ver js/features.js); así el buscador
+// no cambia al añadir componentes. Solo en el navegador (las pruebas leen este archivo sin window).
+if (typeof window !== 'undefined') {
+  (window.SEARCH_PROVIDERS = window.SEARCH_PROVIDERS || []).push({
+    id: 'cpu',
+    order: 2,
+    type: 'comp.cpu_short',
+    group: 'comp.cpu',
+    items: () => [
+      ...DESKTOP_CPUS.map(c => ({ ...c, segment: 'desktop' })),
+      ...WORKSTATION_CPUS.map(c => ({ ...c, segment: 'workstation' })),
+      ...SERVER_CPUS.map(c => ({ ...c, segment: 'server' }))
+    ],
+    keywords: c => `${c.arch} ${c.brand} ${c.socket} ${c.cores} ${c.year || ''}`,
+    meta: c => [window.tr(`cpu.seg_${c.segment}`), `${c.cores}C / ${c.threads}T`, c.socket].join(' · '),
+    open: c => (typeof window.openCpuModal === 'function' ? (window.openCpuModal(c.name), true) : false),
+    href: c => `${window.pageHref(`cpu-${c.segment}`)}?cpu=${encodeURIComponent(c.name)}`,
+    pages: [
+      { id: 'cpu', key: 'comp.cpu', icon: 'chip' },
+      { id: 'cpu-desktop', key: 'cpu.catalog_title', icon: 'chip' },
+      { id: 'cpu-compare', key: 'comp.cmp_cpu', icon: 'compare' },
+      { id: 'cpu-tools', key: 'cpu_tools.tab_upgrade', icon: 'tool' }
+    ]
+  });
+}

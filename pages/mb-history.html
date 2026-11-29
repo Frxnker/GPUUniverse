@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- shell:head -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Política de seguridad de contenido: todo del propio sitio, sin excepciones de otros dominios (las
+       noticias son news.json, del mismo origen); el script de pre-pintado va por su hash, que calcula
+       npm run shell -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bUxpk4rCT0xuG+CdZ+MISLlUWolCEo9YrUb+mJ51Y5E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="theme-color" content="#050807" />
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/exo-2-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <!-- Antes que ningún otro script:
+       1. Migración de las claves del nombre anterior del sitio (gpu-universe-* y gpu_lang) a siliconhub-*:
+          si existe la antigua y no la nueva, se copia; después la antigua se borra. Cada clave va por
+          separado y solo se borra si su copia ha ido bien; si falla (p. ej. sin espacio), esa clave se
+          reintenta en la siguiente carga.
+       2. Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos.
+       3. Barra opaca («scrolled») desde el primer fotograma al recargar a media página: mientras la página
+          carga, el navegador restaura el scroll antes de que exista app.js (y Chrome no vuelve a avisar),
+          así que se comprueba en cada fotograma y en cada scroll hasta 'load'; después sigue app.js. -->
+  <script>(function(d){var s,k=['theme','accent','progress','favorites','compare','recent','mygpu','welcome','drawer-seen','lang'],i,o,n;try{s=localStorage;}catch(e){}for(i=0;s&&i<k.length;i++){try{o=k[i]==='lang'?'gpu_lang':'gpu-universe-'+k[i];n='siliconhub-'+k[i];if(s.getItem(o)!==null){if(s.getItem(n)===null)s.setItem(n,s.getItem(o));s.removeItem(o);}}catch(e){}}try{var t=s.getItem('siliconhub-theme'),a=s.getItem('siliconhub-accent'),l=s.getItem('siliconhub-lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}var w=window,b=function(){var n=document.getElementById('navbar');if(n)n.classList.toggle('scrolled',w.scrollY>60);},f=function(){b();if(document.readyState!=='complete')w.requestAnimationFrame(f);};if(w.requestAnimationFrame){w.requestAnimationFrame(f);w.addEventListener('scroll',b,{passive:true});w.addEventListener('load',function(){w.removeEventListener('scroll',b);});}})(document.documentElement);</script>
+  <!-- /shell:head -->
+  <!-- shell:meta -->
+  <title data-i18n="meta.mb_history_title">Historia de las placas base | SiliconHub</title>
+  <meta name="description" content="De la placa del IBM PC al ATX, el PCI Express, el M.2 y los zócalos actuales: cronología y Salón de la Fama de las placas base." data-i18n-content="meta.mb_history_desc" />
+  <link rel="canonical" href="https://frxnker.github.io/GPUUniverse/pages/mb-history.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SiliconHub" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Historia de las placas base | SiliconHub" />
+  <meta property="og:description" content="De la placa del IBM PC al ATX, el PCI Express, el M.2 y los zócalos actuales: cronología y Salón de la Fama de las placas base." />
+  <meta property="og:url" content="https://frxnker.github.io/GPUUniverse/pages/mb-history.html" />
+  <meta property="og:image" content="https://frxnker.github.io/GPUUniverse/assets/icons/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SiliconHub" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- /shell:meta -->
+</head>
+<body data-mb-page="history">
+
+  <!-- shell:nav -->
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
+  <nav id="navbar" aria-label="Navegación principal" data-i18n-aria="a11y.nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo" aria-label="SiliconHub, inicio" data-i18n-aria="a11y.home">
+        <span class="logo-icon" aria-hidden="true">⬡</span>
+        <span class="logo-text">Silicon<strong>Hub</strong></span>
+      </a>
+
+      <div class="nav-menu-wrapper">
+        <ul class="nav-links" id="nav-links">
+          <li class="mobile-only-header">
+            <div class="menu-tools">
+              <button type="button" class="theme-toggle" aria-label="Cambiar a tema claro">
+                <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+                <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+              </button>
+              <div class="lang-switcher">
+                <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu-mobile">
+                  <img src="../assets/flags/es.svg" class="current-flag" alt="" width="20" height="15">
+                  <span class="visually-hidden" data-i18n="a11y.language">Idioma</span>
+                  <span class="current-lang-text">ES</span>
+                  <span class="chevron" aria-hidden="true">▾</span>
+                </button>
+                <ul class="lang-dropdown" id="lang-menu-mobile" role="menu" aria-label="Idioma" data-i18n-aria="a11y.language">
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="true" tabindex="-1" data-value="es" lang="es"><img src="../assets/flags/es.svg" alt="" width="20" height="15"> Español</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="en" lang="en"><img src="../assets/flags/us.svg" alt="" width="20" height="15"> English</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="fr" lang="fr"><img src="../assets/flags/fr.svg" alt="" width="20" height="15"> Français</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="de" lang="de"><img src="../assets/flags/de.svg" alt="" width="20" height="15"> Deutsch</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="it" lang="it"><img src="../assets/flags/it.svg" alt="" width="20" height="15"> Italiano</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="ru" lang="ru"><img src="../assets/flags/ru.svg" alt="" width="20" height="15"> Русский</button></li>
+                </ul>
+              </div>
+              <button type="button" class="close-menu-btn" id="close-menu-btn" aria-label="Cerrar menú" data-i18n-aria="a11y.menu_close">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          </li>
+          <!-- Selector de componente (GPU, CPU…) y, a continuación, las secciones del componente actual.
+               Lo genera npm run shell a partir del registro COMPONENTS de scripts/shell.js -->
+          <li class="nav-comp">
+            <button type="button" class="comp-btn" id="comp-btn" aria-expanded="false" aria-controls="comp-menu">
+              <span class="comp-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/></svg></span>
+              <span class="visually-hidden" data-i18n="comp.switch">Componente:</span>
+              <span class="comp-btn-label" data-i18n="comp.motherboard_short">Placa base</span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <ul class="comp-menu" id="comp-menu" hidden>
+              <li><a class="comp-link" href="gpu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h4M15 13.5h4M5 17v3M9 17v3"/></svg><span data-i18n="comp.gpu">Tarjetas gráficas</span></a></li>
+              <li><a class="comp-link" href="cpu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-i18n="comp.cpu">Procesadores</span></a></li>
+              <li><a class="comp-link" href="mb.html" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/></svg><span data-i18n="comp.motherboard">Placas base</span></a></li>
+              <li><span class="comp-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/></svg><span data-i18n="comp.ram">Memoria RAM</span> <small data-i18n="comp.soon">Próximamente</small></span></li>
+              <li><span class="comp-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/></svg><span data-i18n="comp.storage">Almacenamiento</span> <small data-i18n="comp.soon">Próximamente</small></span></li>
+              <li><span class="comp-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M6 6h.01M18 6h.01"/></svg><span data-i18n="comp.psu">Fuente, caja y refrigeración</span> <small data-i18n="comp.soon">Próximamente</small></span></li>
+              <li class="comp-menu-all"><a class="comp-link" href="../index.html" data-i18n="comp.all">Todos los componentes</a></li>
+            </ul>
+          </li>
+          <li><a href="mb-desktop.html" data-i18n="cpu.nav_desktop">Escritorio</a></li>
+          <li><a href="mb-workstation.html" data-i18n="nav.workstation">Workstation</a></li>
+          <li><a href="mb-compare.html" data-i18n="nav.compare">Comparar</a></li>
+          <li><a href="mb-history.html" class="active" aria-current="page" data-i18n="nav.history">Historia</a></li>
+          <li><a href="mb-learn.html" data-i18n="nav.learn">Aprender</a></li>
+          <li><a href="mb-tools.html" data-i18n="nav.tools">Herramientas</a></li>
+          <li><a href="levels.html" data-i18n="nav.levels">Niveles</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-actions">
+        <!-- data-search-data: datos de cada componente para la búsqueda global (registro COMPONENTS) -->
+        <button type="button" class="nav-search" id="nav-search" aria-label="Buscar" data-search-data="../js/data.js ../js/data-cpu.js ../js/data-mb.js">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="nav-search-text" data-i18n="nav.search">Buscar</span>
+          <kbd class="nav-search-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+        <button type="button" class="level-chip" id="level-chip">
+          <span class="level-chip-num" aria-hidden="true">1</span>
+          <span class="level-chip-body" aria-hidden="true">
+            <span class="level-chip-label">Nv. 1</span>
+            <span class="level-chip-bar"><span></span></span>
+          </span>
+        </button>
+        <button type="button" class="theme-toggle desktop-only" aria-label="Cambiar a tema claro">
+          <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+          <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+        </button>
+        <div class="lang-switcher desktop-only">
+          <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu-desktop">
+            <img src="../assets/flags/es.svg" class="current-flag" alt="" width="20" height="15">
+            <span class="visually-hidden" data-i18n="a11y.language">Idioma</span>
+            <span class="current-lang-text">ES</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <ul class="lang-dropdown" id="lang-menu-desktop" role="menu" aria-label="Idioma" data-i18n-aria="a11y.language">
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="true" tabindex="-1" data-value="es" lang="es"><img src="../assets/flags/es.svg" alt="" width="20" height="15"> Español</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="en" lang="en"><img src="../assets/flags/us.svg" alt="" width="20" height="15"> English</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="fr" lang="fr"><img src="../assets/flags/fr.svg" alt="" width="20" height="15"> Français</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="de" lang="de"><img src="../assets/flags/de.svg" alt="" width="20" height="15"> Deutsch</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="it" lang="it"><img src="../assets/flags/it.svg" alt="" width="20" height="15"> Italiano</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="ru" lang="ru"><img src="../assets/flags/ru.svg" alt="" width="20" height="15"> Русский</button></li>
+          </ul>
+        </div>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú" data-i18n-aria="a11y.menu_open" aria-expanded="false" aria-controls="nav-links">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- /shell:nav -->
+
+  <main id="main">
+    <!-- CRONOLOGÍA -->
+    <section id="history" class="cpu-history" aria-labelledby="mb-history-title">
+      <div class="section-bg-accent accent-gold"></div>
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
+          <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <a href="mb.html" data-i18n="comp.motherboard">Placas base</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" data-i18n="nav.history">Historia</span>
+        </nav>
+        <div class="section-header">
+          <span class="section-label" data-i18n="cpu_hist.label">Historia</span>
+          <h1 id="mb-history-title"><span data-i18n="mb_hist.title">Evolución de las</span> <span class="gradient-text-gold" data-i18n="mb_hist.title_hl">placas base</span></h1>
+          <p data-i18n="mb_hist.p">De la placa del IBM PC de 1981 al ATX, al PCI Express, al M.2 y a los zócalos AM5 y LGA 1851 de hoy.</p>
+        </div>
+        <div class="timeline" id="mb-timeline"></div>
+      </div>
+    </section>
+
+    <!-- SALÓN DE LA FAMA -->
+    <section id="hall-of-fame" class="reveal" aria-labelledby="mb-hof-title">
+      <div class="section-bg-accent accent-purple"></div>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="hof.label">Salón de la Fama</span>
+          <h2 id="mb-hof-title"><span data-i18n="mb_hist.hof_title">Placas y chipsets</span> <span class="gradient-text-purple" data-i18n="mb_hist.hof_title_hl">legendarios</span></h2>
+          <p data-i18n="mb_hist.hof_subtitle">Las placas, los chipsets y los zócalos que cambiaron cómo se monta un PC.</p>
+        </div>
+        <div class="hof-grid" id="mb-hof-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- shell:footer -->
+  <footer id="footer">
+    <div class="footer-glow"></div>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-icon" aria-hidden="true">⬡</span>
+          <span>Silicon<strong>Hub</strong></span>
+          <p data-i18n="footer.tagline">La guía del hardware de PC 2026</p>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="comp.menu">Componentes</h2>
+          <a href="gpu.html" data-i18n="comp.gpu">Tarjetas gráficas</a>
+          <a href="cpu.html" data-i18n="comp.cpu">Procesadores</a>
+          <a href="mb.html" data-i18n="comp.motherboard">Placas base</a>
+          <a href="../index.html" data-i18n="comp.all">Todos los componentes</a>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="footer.explore">Explora</h2>
+          <a href="compare.html" data-i18n="comp.cmp_gpu">Comparar GPUs</a>
+          <a href="cpu-compare.html" data-i18n="comp.cmp_cpu">Comparar CPUs</a>
+          <a href="mb-compare.html" data-i18n="comp.cmp_mb">Comparar placas base</a>
+          <a href="history.html" data-i18n="comp.history_gpu">Historia de las GPUs</a>
+          <a href="cpu-history.html" data-i18n="comp.history_cpu">Historia de las CPUs</a>
+          <a href="mb-history.html" data-i18n="comp.history_mb">Historia de las placas base</a>
+          <a href="levels.html" data-i18n="nav.levels">Niveles</a>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="footer.brands">Marcas</h2>
+          <a href="https://www.nvidia.com" target="_blank" rel="noopener noreferrer">NVIDIA</a>
+          <a href="https://www.amd.com" target="_blank" rel="noopener noreferrer">AMD</a>
+          <a href="https://www.intel.com/content/www/us/en/products/details/discrete-gpus.html" target="_blank" rel="noopener noreferrer">Intel Arc</a>
+          <a href="https://www.apple.com/mac/" target="_blank" rel="noopener noreferrer">Apple</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="footer.bottom">© 2026 SiliconHub — Información actualizada sobre hardware gráfico</p>
+        <p class="footer-legal">
+          <span data-i18n="footer.trademarks">NVIDIA, AMD, Intel, Apple, ASUS y los nombres de sus productos son marcas de sus propietarios. SiliconHub es un proyecto independiente, sin relación con ellos.</span>
+          <a href="https://github.com/Frxnker/GPUUniverse/blob/main/CREDITOS.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.credits">Créditos y licencias</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+  <!-- /shell:footer -->
+
+  <!-- shell:modal -->
+  <div id="gpu-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Cerrar">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <!-- /shell:modal -->
+
+  <!-- shell:scripts -->
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/progress.js"></script>
+  <script src="../js/features.js"></script>
+  <!-- /shell:scripts -->
+  <script src="../js/data-cpu.js"></script>
+  <script src="../js/data-mb.js"></script>
+  <script src="../js/mb.js"></script>
+</body>
+</html>

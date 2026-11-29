@@ -20,6 +20,7 @@
 //   {{basepath}}    ruta del sitio en el dominio (la de "homepage", acabada en /)
 //   {{repo}}        URL del repositorio en GitHub ("repository" de package.json, sin .git)
 //   {{scripthash}}  hashes sha256 de los <script> en línea de la misma plantilla (para la CSP)
+//   {{searchdata}}  archivos de datos de los componentes, para la búsqueda global (Ctrl+K)
 // Marcadores de bloque, solos en su línea (generan varias líneas con la misma sangría):
 //   {{compbutton}}  botón del selector de componente (con el componente de la página)
 //   {{compmenu}}    lista de componentes del selector (los que no existen aún, «Próximamente»)
@@ -65,27 +66,34 @@ function pageId(page) {
 // ===== COMPONENTES =====
 // Un solo registro para la barra (selector de componente y secciones) y la cuadrícula de la portada.
 // `hub` es la página de resumen del componente y `sections`, sus secciones: [página, clave del texto].
+// `data` es su archivo de datos en js/: la búsqueda global (Ctrl+K) lo carga en las páginas que no lo
+// llevan (cada archivo de datos apunta su buscador en window.SEARCH_PROVIDERS; ver js/features.js).
 // Los componentes sin páginas todavía salen como «Próximamente», sin enlace.
 // Las páginas de GPU conservan sus URL de siempre (gaming.html, compare.html…); las de los demás
 // componentes llevan su prefijo (cpu-desktop.html, cpu-compare.html…). Ver docs/PROGRESO.md.
 const ICON = body => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const COMPONENTS = [
   {
-    id: 'gpu', hub: 'gpu',
+    id: 'gpu', hub: 'gpu', data: 'data.js',
     icon: ICON('<rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h4M15 13.5h4M5 17v3M9 17v3"/>'),
     sections: [['gaming', 'nav.gaming'], ['workstation', 'nav.workstation'], ['server', 'nav.server'], ['compare', 'nav.compare'], ['history', 'nav.history'], ['learn', 'nav.learn'], ['tools', 'nav.tools']]
   },
   {
-    id: 'cpu', hub: 'cpu',
+    id: 'cpu', hub: 'cpu', data: 'data-cpu.js',
     icon: ICON('<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
     sections: [['cpu-desktop', 'cpu.nav_desktop'], ['cpu-workstation', 'nav.workstation'], ['cpu-server', 'nav.server'], ['cpu-compare', 'nav.compare'], ['cpu-history', 'nav.history'], ['cpu-learn', 'nav.learn'], ['cpu-tools', 'nav.tools']]
   },
+  // Placas base (Fase 2): antes que la RAM, cuya compatibilidad depende de la placa
+  {
+    id: 'motherboard', hub: 'mb', data: 'data-mb.js',
+    icon: ICON('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/>'),
+    sections: [['mb-desktop', 'cpu.nav_desktop'], ['mb-workstation', 'nav.workstation'], ['mb-compare', 'nav.compare'], ['mb-history', 'nav.history'], ['mb-learn', 'nav.learn'], ['mb-tools', 'nav.tools']]
+  },
   { id: 'ram', icon: ICON('<rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/>') },
-  { id: 'motherboard', icon: ICON('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/>') },
   { id: 'storage', icon: ICON('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/>') },
   { id: 'psu', icon: ICON('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M6 6h.01M18 6h.01"/>') }
 ];
-// Asistente de montaje (Fase 6): de momento, solo en la portada como «Próximamente»
+// Asistente de montaje (Fase 7): de momento, solo en la portada como «Próximamente»
 const BUILD_ICON = ICON('<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="15" r="3"/><path d="M9 6h6M9 9h6"/>');
 // Secciones de toda la web, fuera de un componente
 const GLOBAL_SECTIONS = [['levels', 'nav.levels']];
@@ -218,6 +226,7 @@ function render(name, page) {
     if (key === 'site') return escAttr(SITE);
     if (key === 'basepath') return escAttr(new URL(SITE).pathname);
     if (key === 'repo') return escAttr(REPO);
+    if (key === 'searchdata') return escAttr(COMPONENTS.filter(c => c.data).map(c => `${ctx.root}js/${c.data}`).join(' '));
     throw new Error(`partials/${name}.html: marcador desconocido ${all}`);
   });
 }

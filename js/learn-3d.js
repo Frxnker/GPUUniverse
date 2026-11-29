@@ -1,14 +1,14 @@
-// ===== VISOR 3D DE UNA GPU O UNA CPU (pages/learn.html y pages/cpu-learn.html) =====
+// ===== VISOR 3D DE UNA GPU, UNA CPU O UNA PLACA BASE (pages/learn.html, cpu-learn.html y mb-learn.html) =====
 // Script clásico: prepara los textos y la lista de piezas, comprueba WebGL y solo entonces carga
 // Three.js (módulo ES local en vendor/three). Sin WebGL, las piezas se pueden leer igualmente.
-// El modelo sale de data-model en #learn-section: "gpu" (por defecto) o "cpu". Los dos comparten la
+// El modelo sale de data-model en #learn-section: "gpu" (por defecto), "cpu" o "mb". Todos comparten la
 // escena, las capas, la selección de piezas, el encuadre de la cámara y los ajustes de rendimiento.
 (function () {
   const section = document.getElementById('learn-section');
   const container = document.getElementById('canvas-container');
   if (!section || !container) return;
 
-  const MODEL = section.dataset.model === 'cpu' ? 'cpu' : 'gpu';
+  const MODEL = ['cpu', 'mb'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
   const T = key => window.tr(key, '');
   const THREE_URL = new URL('../vendor/three/three-viewer.min.js', document.currentScript.src).href;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,6 +49,28 @@
   // Capa de cada pieza de la CPU: la tapa tapa los chips y los contactos solo se ven fuera del zócalo
   const CPU_PART_LAYER = { ihs: 'cpu-full', contacts: 'cpu-socket', socket: 'cpu-socket' };
 
+  // Piezas de la placa base. Las cifras de ejemplo son de la ROG CROSSHAIR X870E HERO, una de las placas
+  // de ejemplo de js/data-mb.js (ficha técnica de ASUS): ATX de 305 × 244 mm, zócalo AM5, chipset X870E,
+  // 4 ranuras DDR5, 5 M.2 (el primero, PCIe 5.0 x4), ranuras PCIe 5.0 x16 y 4 puertos SATA.
+  // `v:` es una clave traducible de mb_learn.val; el resto se muestra tal cual.
+  const MB_PARTS = {
+    pcb: [['format', 'ATX · 305 × 244 mm'], ['function', { v: 'pcb_function' }]],
+    socket: [['socket', 'AM5'], ['function', { v: 'socket_function' }]],
+    vrm: [['input', { v: 'volts_12' }], ['components', { v: 'vrm_components' }]],
+    heatsink: [['material', { v: 'hs_material' }], ['function', { v: 'hs_function' }]],
+    dimm: [['type', 'DDR5'], ['slots', '4'], ['function', { v: 'dimm_function' }]],
+    pcie: [['standard', 'PCIe 5.0 ×16'], ['function', { v: 'pcie_function' }]],
+    m2: [['standard', 'PCIe 5.0 ×4'], ['slots', '5'], ['function', { v: 'm2_function' }]],
+    chipset: [['chip', 'AMD X870E'], ['function', { v: 'chipset_function' }]],
+    atx24: [['connector', { v: 'atx24_connector' }], ['function', { v: 'atx24_function' }]],
+    eps: [['connector', { v: 'eps_connector' }], ['function', { v: 'eps_function' }]],
+    io: [['function', { v: 'io_function' }]],
+    sata: [['standard', 'SATA 6 Gbit/s'], ['ports', '4']]
+  };
+  const MB_EXAMPLES = ['pcb', 'socket', 'dimm', 'pcie', 'm2', 'chipset', 'sata'];
+  // Capa de cada pieza de la placa: el VRM, el M.2 y el chipset quedan debajo de sus disipadores
+  const MB_PART_LAYER = { vrm: 'mb-bare', m2: 'mb-bare', chipset: 'mb-bare' };
+
   // Lo que cambia entre modelos en los paneles: piezas, capas y claves de texto. Las claves se
   // escriben enteras (sin prefijo variable) para que las pruebas de traducciones las encuentren.
   const UI = MODEL === 'cpu'
@@ -60,6 +82,15 @@
       stat: key => T(`cpu_learn.stat.${key}`),
       val: key => T(`cpu_learn.val.${key}`),
       note: () => T('cpu_learn.example_note')
+    }
+    : MODEL === 'mb' ? {
+      parts: MB_PARTS, examples: MB_EXAMPLES, partLayer: MB_PART_LAYER,
+      firstLayer: 'mb-full', partDefault: 'mb-full',
+      title: id => T(`mb_learn.parts.${id}.title`),
+      desc: id => T(`mb_learn.parts.${id}.desc`),
+      stat: key => T(`mb_learn.stat.${key}`),
+      val: key => T(`mb_learn.val.${key}`),
+      note: () => T('mb_learn.example_note')
     }
     : {
       parts: PARTS, examples: RTX_5090_EXAMPLES, partLayer: PART_LAYER,
@@ -231,10 +262,13 @@
 
     // Medidas de cada modelo: posición de la cámara al empezar, radio de la esfera que lo contiene
     // (para la cámara de la sombra), altura del modelo y del suelo, y cuánto se aleja la cámara en
-    // pantallas verticales (la tarjeta mide 16 × 8; la CPU, con su trozo de placa base, 10 × 10)
+    // pantallas verticales (la tarjeta mide 16 × 8; la CPU, con su trozo de placa base, 10 × 10; la placa
+    // base, 12,2 × 15,25)
     const SCENE = MODEL === 'cpu'
       ? { cameraHome: [9.5, 9.5, 11.5], radius: 7.8, groupY: -0.5, floorY: -0.66, portrait: 0.9, portraitMax: 1.8 }
-      : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
+      : MODEL === 'mb'
+        ? { cameraHome: [12, 15.5, 16.5], radius: 10.4, groupY: -0.4, floorY: -0.52, portrait: 1.0, portraitMax: 2.2 }
+        : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
     const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
     const CAMERA_HOME = SCENE.cameraHome;
 
@@ -341,10 +375,12 @@
     // en la CPU, la tapa) son transparentes desde el principio (con opacidad 1): así no hay que
     // recompilar shaders.
     // LAYER_OF: capa (grupo) de cada pieza; las que no salen van en la base (la PCB o la placa base).
+    // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista).
     const LAYER_OF = MODEL === 'cpu'
       ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
-      : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
-    const FADES = MODEL === 'cpu' ? ['ihs'] : ['heatsink', 'shroud', 'fan'];
+      : MODEL === 'mb' ? { heatsink: 'hs' }
+        : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
+    const FADES = MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : ['heatsink', 'shroud', 'fan'];
     const partMats = {};
     const accentMats = [];
     const accent = new THREE.Color();
@@ -363,15 +399,20 @@
     }
 
     // Grupos: en la GPU, PCB, disipador y carcasa; en la CPU, la placa base con el zócalo, el
-    // procesador (que sale del zócalo) y su tapa, que va dentro del procesador
+    // procesador (que sale del zócalo) y su tapa, que va dentro del procesador; en la placa base, la
+    // placa, sus disipadores y los componentes montados
     const modelGroup = new THREE.Group();
     const layers = MODEL === 'cpu'
       ? { base: new THREE.Group(), pkg: new THREE.Group(), ihs: new THREE.Group() }
-      : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
-    const BASE_LAYER = MODEL === 'cpu' ? 'base' : 'pcb';
+      : MODEL === 'mb'
+        ? { base: new THREE.Group(), hs: new THREE.Group(), build: new THREE.Group() }
+        : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
+    const BASE_LAYER = MODEL === 'gpu' ? 'pcb' : 'base';
     if (MODEL === 'cpu') {
       layers.pkg.add(layers.ihs);
       modelGroup.add(layers.base, layers.pkg);
+    } else if (MODEL === 'mb') {
+      modelGroup.add(layers.base, layers.hs, layers.build);
     } else {
       modelGroup.add(layers.pcb, layers.heatsink, layers.shroud);
     }
@@ -392,19 +433,20 @@
       (meshesByPart[part] = meshesByPart[part] || []).push(mesh);
       return mesh;
     }
-    // Decoración que no es una pieza de la lista (la placa base alrededor del zócalo): no se puede
-    // elegir ni se resalta
-    function addStatic(mesh, [x, y, z] = [0, 0, 0]) {
+    // Decoración que no es una pieza de la lista (la placa base alrededor del zócalo, los componentes
+    // montados en la placa base): no se puede elegir ni se resalta. Va en la base o en la capa indicada.
+    function addStatic(mesh, [x, y, z] = [0, 0, 0], layer = BASE_LAYER) {
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      layers[BASE_LAYER].add(mesh);
+      layers[layer].add(mesh);
       return mesh;
     }
     // Lo que se repite va en una InstancedMesh (una sola llamada de dibujo). Cada copia:
-    // [x, y, z, giro en Y, escala X, escala Y, escala Z]. Con part = null es decoración (addStatic).
+    // [x, y, z, giro en Y, escala X, escala Y, escala Z]. Con part = null es decoración (addStatic, en la
+    // capa `layer` si se indica).
     const dummy = new THREE.Object3D();
-    function instances(part, geometry, material, list) {
+    function instances(part, geometry, material, list, layer) {
       const mesh = new THREE.InstancedMesh(geometry, material, list.length);
       list.forEach(([x, y, z, ry = 0, sx = 1, sy = 1, sz = 1], i) => {
         dummy.position.set(x, y, z);
@@ -413,7 +455,7 @@
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       });
-      return part ? add(part, mesh) : addStatic(mesh);
+      return part ? add(part, mesh) : addStatic(mesh, undefined, layer);
     }
 
     // ----- Geometrías auxiliares -----
@@ -1094,7 +1136,258 @@
       };
     }
 
-    const model = MODEL === 'cpu' ? await buildCpu() : await buildGpu();
+    // ===== Modelo de la placa base =====
+    // Una placa ATX vista desde arriba. Medidas en unidades de la escena (1 ≈ 20 mm): 12,2 × 15,25
+    // (244 × 305 mm, las del formato ATX). x a lo ancho, con el panel trasero en el borde x = -6,1; z a lo
+    // largo, con el borde de arriba (EPS y ranuras de memoria) en z = -7,6. La cara de la placa está en
+    // y = 0. Capas: la placa con sus piezas; los disipadores (VRM, M.2 y chipset), que suben y se
+    // desvanecen, y los componentes montados (procesador, memoria y SSD, decoración), que bajan a su sitio.
+    async function buildMb() {
+      const W = 12.2, L = 15.25, X0 = -W / 2, Z0 = -L / 2;
+      const SOCKET = [-1.0, -3.9];                   // centro del zócalo
+      const DIMM_X = [2.15, 2.6, 3.05, 3.5];         // ranuras de memoria, a la derecha del zócalo
+      const DIMM = { z: -3.8, len: 6.9 };
+      const PCIE_Z = [1.15, 5.0];                    // ranuras PCIe x16
+      const PCIE = { x: -2.35, len: 4.45 };
+      const M2_Z = [-1.0, 3.05];                     // M.2_1 (con disipador) y M.2_2 (al aire)
+      const M2 = { x0: -3.95, x1: 0.1 };
+      const CHIPSET = [3.3, 3.6];
+      const HOLES = [[-5.55, -7.05], [1.25, -7.05], [5.55, -7.05], [-5.55, 0.3], [1.25, 0.3], [5.55, 0.3], [-5.55, 6.9], [1.25, 6.9], [5.55, 6.9]];
+      // Zonas ocupadas (x0, z0, x1, z1): ahí no van ni pistas sueltas ni componentes pequeños
+      const BUSY = [
+        [-6.1, -7.6, -4.6, -1.8], [SOCKET[0] - 1.7, SOCKET[1] - 1.7, SOCKET[0] + 1.7, SOCKET[1] + 1.7],
+        [-4.0, -6.8, 1.6, -5.6], [-4.0, -6.6, -2.8, -2.0], [1.9, -7.5, 3.8, -0.1], [5.2, -3.1, 6.1, -0.1],
+        [-4.8, 0.85, 0.2, 1.45], [-4.8, 4.7, 0.2, 5.3], [-4.2, -1.6, 0.4, -0.4], [-4.2, 2.45, 0.4, 3.65],
+        [1.8, 2.2, 4.8, 5.0], [5.2, 3.1, 6.1, 5.8], [-5.0, -7.6, -4.0, -6.8], [-2.15, 5.9, -1.05, 7.0]
+      ];
+      const free = (x, z, m = 0) => !BUSY.some(([a, b, c, d]) => x > a - m && x < c + m && z > b - m && z < d + m) &&
+        !HOLES.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 0.4) && Math.abs(x) < W / 2 - 0.15 && Math.abs(z) < L / 2 - 0.15;
+
+      // ----- Textura de la placa: máscara oscura, pistas, buses de memoria y PCIe y serigrafía -----
+      function boardTexture(S) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(W * S);
+        canvas.height = Math.round(L * S);
+        const g = canvas.getContext('2d');
+        g.setTransform(S, 0, 0, S, -X0 * S, -Z0 * S);
+        g.fillStyle = '#0f1412';
+        g.fillRect(X0, Z0, W, L);
+        g.lineCap = g.lineJoin = 'round';
+        // Buses rectos con un giro de 45°, fuera de las piezas
+        g.strokeStyle = '#1b2721';
+        g.lineWidth = 0.02;
+        for (let b = 0; b < 160; b++) {
+          const sx = X0 + 0.3 + rand() * (W - 0.6), sz = Z0 + 0.3 + rand() * (L - 0.6);
+          const n = 3 + Math.floor(rand() * 6), across = rand() < 0.5, turn = rand() < 0.5 ? -1 : 1;
+          const l1 = 0.4 + rand() * 1.6, l2 = 0.2 + rand() * 0.8;
+          for (let k = 0; k < n; k++) {
+            const o = k * 0.06;
+            const pts = across
+              ? [[sx, sz + o], [sx + l1, sz + o], [sx + l1 + l2, sz + o + turn * l2]]
+              : [[sx + o, sz], [sx + o, sz + l1], [sx + o + turn * l2, sz + l1 + l2]];
+            if (!pts.every(([x, z]) => free(x, z, 0.05))) continue;
+            g.beginPath();
+            pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z)));
+            g.stroke();
+          }
+        }
+        // Bus de memoria: del zócalo a las ranuras; y las líneas PCIe hacia la primera ranura
+        g.strokeStyle = '#22342b';
+        for (let k = 0; k < 22; k++) {
+          const z = SOCKET[1] - 1.2 + k * 0.11;
+          g.beginPath(); g.moveTo(SOCKET[0] + 1.75, z); g.lineTo(1.85, z); g.stroke();
+        }
+        for (let k = 0; k < 14; k++) {
+          const x = SOCKET[0] - 0.7 + k * 0.1;
+          g.beginPath(); g.moveTo(x, SOCKET[1] + 1.75); g.lineTo(x, -1.7); g.moveTo(x, -0.3); g.lineTo(x, 0.8); g.stroke();
+        }
+        // Serigrafía: contornos y textos
+        g.strokeStyle = g.fillStyle = '#c9d1c8';
+        g.lineWidth = 0.02;
+        g.strokeRect(SOCKET[0] - 1.62, SOCKET[1] - 1.62, 3.24, 3.24);
+        M2_Z.forEach(z => g.strokeRect(M2.x0 - 0.1, z - 0.6, M2.x1 - M2.x0 + 0.3, 1.2));
+        g.strokeRect(CHIPSET[0] - 0.7, CHIPSET[1] - 0.7, 1.4, 1.4);
+        HOLES.forEach(([x, z]) => { g.beginPath(); g.arc(x, z, 0.3, 0, Math.PI * 2); g.stroke(); });
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const label = (str, x, z, size, weight = 'normal', family = 'monospace') => {
+          g.font = `${weight} ${Math.max(6, Math.round(size * S))}px ${family}`;
+          g.fillText(str, (x - X0) * S, (z - Z0) * S);
+        };
+        label('CPU', SOCKET[0], SOCKET[1] - 1.85, 0.18);
+        ['A1', 'A2', 'B1', 'B2'].forEach((t, i) => label(t, DIMM_X[i], 0.15, 0.12));
+        label('PCIEX16_1', PCIE.x - 1.1, PCIE_Z[0] - 0.4, 0.14);
+        label('PCIEX16_2', PCIE.x - 1.1, PCIE_Z[1] - 0.4, 0.14);
+        label('M.2_1', M2.x0 + 0.5, M2_Z[0] - 0.75, 0.14);
+        label('M.2_2', M2.x0 + 0.5, M2_Z[1] - 0.75, 0.14);
+        label('ATX_PWR', 5.15, -1.6, 0.12);
+        label('EATX12V', -4.5, -6.6, 0.12);
+        label('SATA6G', 4.95, 4.45, 0.12);
+        label('SILICONHUB', 2.3, 6.6, 0.42, 'bold', '"Exo 2", sans-serif');
+        label('SH-X870E · ATX', 2.3, 7.05, 0.15);
+        return canvas;
+      }
+      const maxAniso = Math.min(Q.anisotropy, renderer.capabilities.getMaxAnisotropy());
+      const texture = canvas => {
+        const t = new THREE.CanvasTexture(canvas);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        return t;
+      };
+      // Las texturas usan las fuentes de la página: se espera a que estén cargadas
+      try { await document.fonts.ready; } catch (e) { /* sin fuentes: se usan las del sistema */ }
+      await yieldToMain();
+      const boardMap = texture(boardTexture(Q.texScale * 0.8));
+      renderer.initTexture(boardMap);
+      await yieldToMain();
+
+      // ----- PCB (pieza «pcb»): toda la placa, con sus agujeros de montaje -----
+      const boardShape = roundRect(new THREE.Shape(), X0, Z0, -X0, -Z0, 0.14);
+      HOLES.forEach(([x, z]) => boardShape.holes.push(circle(x, -z, 0.17)));
+      const boardGeo = slab(boardShape, 0.08, 0.008, 8).translate(0, -0.08, 0);
+      const boardPos = boardGeo.attributes.position, boardUv = boardGeo.attributes.uv;
+      for (let i = 0; i < boardUv.count; i++) boardUv.setXY(i, (boardPos.getX(i) - X0) / W, 1 - (boardPos.getZ(i) - Z0) / L);
+      add('pcb', new THREE.Mesh(boardGeo, [mat('pcb', 0xffffff, 0.8, 0.1, { map: boardMap }), mat('pcb', 0x2b3528, 0.75, 0.05)]));
+      // Componentes SMD, condensadores sólidos, pila del reloj y conectores internos (decoración)
+      const smd = [];
+      for (let tries = 0; tries < 2500 && smd.length < 260; tries++) {
+        const x = X0 + rand() * W, z = Z0 + rand() * L;
+        if (free(x, z, 0.12)) smd.push([x, 0.022, z, rand() < 0.5 ? Math.PI / 2 : 0]);
+      }
+      instances(null, box(0.1, 0.045, 0.05), mat('board', 0x8b6b42, 0.45, 0.2), smd);
+      const caps = [];
+      for (let k = 0; k < 6; k++) caps.push([-2.55, 0.17, -5.2 + k * 0.5], [-3.3 + k * 0.55, 0.17, -5.35]);
+      const capMats = [mat('board', 0x2c2346, 0.4, 0.3), mat('board', 0xb7bcc2, 0.3, 1)];
+      instances(null, cyl(0.13, 0.32, 16), [capMats[0], capMats[1], capMats[1]], caps);
+      addStatic(new THREE.Mesh(cyl(0.5, 0.06, 32), mat('board', 0xc9ccd1, 0.25, 1)), [-1.6, 0.04, 6.45]);
+      const header = mat('board', 0x111214, 0.5, 0.1);
+      [[4.6, 7.2, 0.9], [2.9, 7.2, 0.9], [0.4, -7.3, 0.4], [4.4, -7.35, 0.4], [-0.9, 7.25, 0.9]]
+        .forEach(([x, z, wx]) => addStatic(new THREE.Mesh(box(wx, 0.28, 0.32), header), [x, 0.14, z]));
+
+      await yieldToMain();
+      // ----- Zócalo (AM5): carcasa, lecho de contactos, marco de presión y palanca -----
+      const [sx, sz] = SOCKET;
+      add('socket', new THREE.Mesh(rbox(3.1, 0.12, 3.1, 0.03), mat('socket', 0x1b1c1f, 0.6, 0.05)), [sx, 0.06, sz]);
+      add('socket', new THREE.Mesh(box(2.3, 0.02, 2.3), mat('socket', 0xb38a3e, 0.35, 0.9)), [sx, 0.13, sz]);
+      const plateShape = roundRect(new THREE.Shape(), -1.5, -1.5, 1.5, 1.5, 0.08);
+      plateShape.holes.push(roundRect(new THREE.Path(), -1.07, -1.07, 1.07, 1.07, 0.08));
+      const steel = mat('socket', 0xb9bdc3, 0.3, 1);
+      add('socket', new THREE.Mesh(slab(plateShape, 0.04, 0.008, 6), steel), [sx, 0.14, sz]);
+      add('socket', new THREE.Mesh(cyl(0.045, 3.0, 12).rotateX(Math.PI / 2), steel), [sx + 1.68, 0.1, sz]);
+      add('socket', new THREE.Mesh(cyl(0.045, 0.6, 12).rotateZ(Math.PI / 2), steel), [sx + 1.98, 0.1, sz + 1.5]);
+      instances('socket', cyl(0.1, 0.08, 12), steel, [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]].map(([x, z]) => [sx + x * 1.03, 0.16, sz + z * 1.03]));
+
+      // ----- VRM: bobinas y etapas de potencia en L, a la izquierda y encima del zócalo -----
+      const chokes = [], stages = [];
+      for (let k = 0; k < 7; k++) { chokes.push([-3.55, 0.18, -6.0 + k * 0.58]); stages.push([-3.0, 0.035, -6.0 + k * 0.58]); }
+      for (let k = 0; k < 8; k++) { chokes.push([-2.75 + k * 0.56, 0.18, -6.35]); stages.push([-2.75 + k * 0.56, 0.035, -5.85]); }
+      instances('vrm', rbox(0.42, 0.36, 0.42, 0.04), mat('vrm', 0x2a2b2e, 0.55, 0.35), chokes);
+      instances('vrm', rbox(0.32, 0.07, 0.34, 0.015), mat('vrm', 0x101010, 0.4, 0.2), stages);
+
+      // ----- Ranuras de memoria: cuerpo, ranura y pestillos -----
+      const dimmBody = [mat('dimm', 0x1a1c20, 0.5, 0.1), mat('dimm', 0x3a3f47, 0.5, 0.1)];
+      DIMM_X.forEach((x, i) => {
+        add('dimm', new THREE.Mesh(box(0.27, 0.32, DIMM.len), dimmBody[i % 2]), [x, 0.16, DIMM.z]);
+        add('dimm', new THREE.Mesh(box(0.08, 0.02, DIMM.len - 0.2), mat('dimm', 0x050505, 0.8, 0)), [x, 0.325, DIMM.z]);
+      });
+      instances('dimm', box(0.3, 0.44, 0.16), mat('dimm', 0x2b2f35, 0.45, 0.2), DIMM_X.flatMap(x => [[x, 0.22, DIMM.z - DIMM.len / 2 - 0.05], [x, 0.22, DIMM.z + DIMM.len / 2 + 0.05]]));
+
+      // ----- Ranuras PCIe x16: la primera, reforzada con metal -----
+      PCIE_Z.forEach((z, i) => {
+        add('pcie', new THREE.Mesh(box(PCIE.len, 0.3, 0.32), i === 0 ? mat('pcie', 0xb9bdc3, 0.3, 1) : mat('pcie', 0x1c1e22, 0.5, 0.1)), [PCIE.x, 0.15, z]);
+        add('pcie', new THREE.Mesh(box(PCIE.len - 0.2, 0.02, 0.08), mat('pcie', 0x050505, 0.8, 0)), [PCIE.x, 0.31, z]);
+        add('pcie', new THREE.Mesh(box(0.25, 0.36, 0.36), mat('pcie', 0x2b2f35, 0.45, 0.2)), [PCIE.x + PCIE.len / 2 + 0.12, 0.18, z]);
+      });
+
+      // ----- Ranuras M.2: conector y separador para el tornillo -----
+      M2_Z.forEach(z => {
+        add('m2', new THREE.Mesh(box(0.2, 0.12, 0.5), mat('m2', 0x15171a, 0.5, 0.1)), [M2.x0, 0.06, z]);
+        add('m2', new THREE.Mesh(cyl(0.08, 0.1, 12), mat('m2', 0xc9a24a, 0.3, 1)), [M2.x1, 0.05, z]);
+      });
+
+      // ----- Chipset: encapsulado y chip -----
+      add('chipset', new THREE.Mesh(rbox(1.05, 0.06, 1.05, 0.02), mat('chipset', 0x1d3b2a, 0.55, 0.12)), [CHIPSET[0], 0.03, CHIPSET[1]]);
+      add('chipset', new THREE.Mesh(box(0.6, 0.03, 0.6), mat('chipset', 0x9aa3b0, 0.18, 0.9)), [CHIPSET[0], 0.075, CHIPSET[1]]);
+
+      // ----- Conectores de alimentación: ATX de 24 pines (borde derecho) y EPS de 8 (arriba) -----
+      add('atx24', new THREE.Mesh(box(0.55, 0.55, 2.55), mat('atx24', 0x16171a, 0.5, 0.1)), [5.72, 0.275, -1.62]);
+      const atxPins = [];
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 12; k++) atxPins.push([5.6 + r * 0.24, 0.555, -2.76 + k * 0.207]);
+      instances('atx24', box(0.16, 0.012, 0.16), mat('atx24', 0x040404, 0.8, 0), atxPins);
+      add('eps', new THREE.Mesh(box(0.95, 0.55, 0.55), mat('eps', 0x16171a, 0.5, 0.1)), [-4.5, 0.275, -7.22]);
+      const epsPins = [];
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) epsPins.push([-4.83 + k * 0.22, 0.555, -7.34 + r * 0.24]);
+      instances('eps', box(0.16, 0.012, 0.16), mat('eps', 0x040404, 0.8, 0), epsPins);
+
+      // ----- SATA: cuatro puertos en ángulo en el borde derecho -----
+      const sataPorts = [[3.75, 0.15], [4.3, 0.15], [3.75, 0.48], [4.3, 0.48]];
+      instances('sata', box(0.42, 0.3, 0.42), mat('sata', 0x24272c, 0.5, 0.15), sataPorts.map(([z, y]) => [5.8, y, z]));
+      instances('sata', box(0.02, 0.18, 0.28), mat('sata', 0x050505, 0.8, 0), sataPorts.map(([z, y]) => [6.02, y, z]));
+
+      // ----- Panel trasero: puertos (USB, red y audio) bajo la cubierta, con su línea de acento -----
+      const portMetal = mat('io', 0x9ea3aa, 0.35, 0.9);
+      const usbZ = [-6.85, -6.1, -5.35, -3.1];
+      instances('io', box(0.8, 0.72, 0.62), portMetal, usbZ.map(z => [-5.75, 0.36, z]));
+      instances('io', box(0.02, 0.5, 0.42), mat('io', 0x06070a, 0.8, 0), usbZ.map(z => [-6.16, 0.36, z]));
+      add('io', new THREE.Mesh(box(0.85, 0.66, 0.78), portMetal), [-5.73, 0.33, -4.3]);
+      instances('io', cyl(0.12, 0.6, 16).rotateZ(Math.PI / 2), mat('io', 0x1d1f23, 0.5, 0.2), [0.22, 0.5].map(y => [-5.8, y, -2.45]));
+      add('io', new THREE.Mesh(rbox(1.25, 1.15, 5.4, 0.1), mat('io', 0x1f2226, 0.45, 0.6)), [-5.45, 1.0, -4.75]);
+      add('io', new THREE.Mesh(box(0.04, 0.06, 4.6), accentMat('io')), [-4.81, 1.25, -4.75]);
+
+      await yieldToMain();
+      // ----- Disipadores (pieza «heatsink», capa que se desvanece) -----
+      const alu = mat('heatsink', 0x3a3f46, 0.38, 0.85);
+      const aluLight = mat('heatsink', 0x7c838d, 0.32, 0.9);
+      // VRM izquierdo y superior, con aletas, unidos por un heatpipe
+      add('heatsink', new THREE.Mesh(rbox(1.15, 0.55, 4.3, 0.06), alu), [-3.3, 0.66, -4.25]);
+      add('heatsink', new THREE.Mesh(rbox(4.75, 0.5, 1.15, 0.06), alu), [-0.65, 0.64, -6.1]);
+      const vrmFins = [];
+      for (let k = 0; k < 15; k++) vrmFins.push([-3.3, 1.08, -6.1 + k * 0.29, 0]);
+      for (let k = 0; k < 15; k++) vrmFins.push([-2.6 + k * 0.29, 1.03, -6.1, Math.PI / 2]);
+      instances('heatsink', box(1.05, 0.3, 0.07), aluLight, vrmFins);
+      add('heatsink', new THREE.Mesh(cyl(0.09, 2.2, 12).rotateX(Math.PI / 2), mat('heatsink', 0xc97b4a, 0.28, 1)), [-2.75, 0.98, -5.45]);
+      // M.2_1: una chapa con la línea de acento
+      add('heatsink', new THREE.Mesh(rbox(4.4, 0.18, 1.1, 0.04), alu), [(M2.x0 + M2.x1) / 2, 0.24, M2_Z[0]]);
+      add('heatsink', new THREE.Mesh(box(3.6, 0.02, 0.04), accentMat('heatsink')), [(M2.x0 + M2.x1) / 2, 0.34, M2_Z[0]]);
+      // Chipset: bloque plano con ranuras
+      add('heatsink', new THREE.Mesh(rbox(3.0, 0.34, 2.8, 0.08), alu), [CHIPSET[0], 0.27, CHIPSET[1]]);
+      instances('heatsink', box(2.6, 0.03, 0.06), aluLight, [-0.9, -0.45, 0, 0.45, 0.9].map(dz => [CHIPSET[0], 0.445, CHIPSET[1] + dz]));
+
+      await yieldToMain();
+      // ----- Componentes montados (decoración de la capa «Con componentes») -----
+      const build = (mesh, pos) => addStatic(mesh, pos, 'build');
+      // Procesador en el zócalo: sustrato y tapa
+      build(new THREE.Mesh(rbox(2.0, 0.08, 2.0, 0.02), mat('build', 0x1f5a3a, 0.55, 0.12)), [sx, 0.18, sz]);
+      build(new THREE.Mesh(rbox(1.55, 0.18, 1.55, 0.04), mat('build', 0xc9ccd1, 0.22, 1)), [sx, 0.31, sz]);
+      // Dos módulos DDR5 en las ranuras A2 y B2: placa, disipadores laterales y barra de luz
+      [DIMM_X[1], DIMM_X[3]].forEach(x => {
+        build(new THREE.Mesh(box(0.05, 1.3, DIMM.len - 0.3), mat('build', 0x1d4a30, 0.55, 0.1)), [x, 0.98, DIMM.z]);
+        build(new THREE.Mesh(box(0.14, 1.15, DIMM.len - 0.25), mat('build', 0x24272c, 0.4, 0.7)), [x, 0.95, DIMM.z]);
+        build(new THREE.Mesh(box(0.16, 0.07, DIMM.len - 0.4), accentMat('build')), [x, 1.6, DIMM.z]);
+      });
+      // SSD M.2 2280 en el M.2_2: placa, controlador y memoria NAND
+      build(new THREE.Mesh(box(M2.x1 - M2.x0, 0.04, 1.1), mat('build', 0x111214, 0.5, 0.2)), [(M2.x0 + M2.x1) / 2, 0.12, M2_Z[1]]);
+      build(new THREE.Mesh(box(0.6, 0.06, 0.6), mat('build', 0x2b2f35, 0.4, 0.4)), [M2.x0 + 0.75, 0.17, M2_Z[1]]);
+      [M2.x0 + 1.75, M2.x0 + 2.95].forEach(x => build(new THREE.Mesh(box(1.0, 0.06, 0.82), mat('build', 0x1a1b1e, 0.45, 0.3)), [x, 0.17, M2_Z[1]]));
+
+      return {
+        // Capas: los disipadores suben y se desvanecen; los componentes bajan desde arriba al aparecer
+        anim: {
+          hs: { group: layers.hs, lift: 1.4, fade: true, mats: partMats.heatsink },
+          build: { group: layers.build, lift: 1.8, fade: true, mats: partMats.build }
+        },
+        targets: mode => ({ hs: mode === 'mb-bare' ? 1 : 0, build: mode === 'mb-build' ? 0 : 1 }),
+        shown: (id, mode) => id !== 'heatsink' || mode !== 'mb-bare',
+        focusDir: {
+          socket: [0.2, 1, 0.55], vrm: [-0.45, 1, 0.45], heatsink: [-0.4, 1, 0.65], dimm: [0.55, 1, 0.35],
+          pcie: [0.1, 1, 0.75], m2: [0.15, 1, 0.5], chipset: [0.45, 1, 0.55], atx24: [1, 0.65, 0.3],
+          eps: [-0.25, 0.85, -0.7], io: [-1, 0.6, 0.25], sata: [1, 0.55, 0.45], pcb: [0.3, 1, 0.6]
+        }
+      };
+    }
+
+    const model = MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : await buildGpu();
 
     // Caja de cada pieza en reposo y en coordenadas del modelo: con ella se encuadra la cámara
     modelGroup.updateMatrixWorld(true);

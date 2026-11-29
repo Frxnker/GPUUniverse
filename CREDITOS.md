@@ -59,6 +59,11 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
   - las fichas oficiales de NVIDIA, AMD, Intel y Apple.
 - La lista completa está en `DATA_SOURCES` de `js/data.js`. Son datos orientativos: consulta
   siempre la fuente oficial.
+- Procesadores: tablas de Wikipedia (que citan las fichas de AMD e Intel) y fichas de Intel; lista en
+  `CPU_SOURCES` de `js/data-cpu.js`.
+- Placas base: tablas oficiales de chipsets de AMD (AM5 y AM4), tablas de Wikipedia (chipsets de
+  AMD e Intel, zócalos y formatos) y las fichas técnicas de ASUS de las placas de ejemplo, enlazadas
+  en cada una; lista en `MB_SOURCES` y `boards` de `js/data-mb.js`.
 
 ## Noticias
 
@@ -71,8 +76,10 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 ## Marcas registradas
 
 - NVIDIA, GeForce, RTX, Quadro, CUDA y DLSS son marcas de NVIDIA Corporation.
-- AMD, Radeon, Instinct y FSR son marcas de Advanced Micro Devices, Inc.
-- Intel, Arc, Gaudi y XeSS son marcas de Intel Corporation.
+- AMD, Radeon, Instinct, FSR, Ryzen, Threadripper y EPYC son marcas de Advanced Micro Devices, Inc.
+- Intel, Arc, Gaudi, XeSS, Core y Xeon son marcas de Intel Corporation.
+- ASUS, ROG, ROG Strix, TUF Gaming y PRIME son marcas de ASUSTeK Computer Inc.
+- IBM es marca de International Business Machines Corporation.
 - Apple, Mac y MetalFX son marcas de Apple Inc.
 - 3dfx y Voodoo pertenecen a sus respectivos titulares.
 - Las demás marcas citadas son de sus propietarios.

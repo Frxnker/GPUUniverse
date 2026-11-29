@@ -586,3 +586,31 @@ const HALL_OF_FAME = [
 function gpuKey(name) {
   return String(name).toLowerCase().replace(/^radeon\s+/, '').replace(/\s+/g, ' ').trim();
 }
+
+// ===== BÚSQUEDA GLOBAL (Ctrl+K) =====
+// Cada componente apunta su buscador en window.SEARCH_PROVIDERS (ver js/features.js): el de GPU va aquí
+// y los demás en su archivo de datos (js/data-cpu.js, js/data-mb.js…). Así el buscador no cambia al
+// añadir componentes. Solo en el navegador (las pruebas leen este archivo sin window).
+if (typeof window !== 'undefined') {
+  (window.SEARCH_PROVIDERS = window.SEARCH_PROVIDERS || []).push({
+    id: 'gpu',
+    order: 1,
+    type: 'comp.gpu_short',
+    group: 'comp.gpu',
+    items: () => getAllGpus(),
+    // La de GPU tiene sus atajos («rx7900» encuentra «Radeon RX 7900»): se usa la suya (features.js)
+    search: (q, limit) => window.searchGpus(q, getAllGpus(), limit),
+    meta: g => window.gpuMetaLine(g),
+    open: g => { window.openGpu(g.name); return true; },
+    pages: [
+      { id: 'gpu', key: 'comp.gpu', icon: 'monitor' },
+      { id: 'gaming', key: 'nav.gaming', icon: 'gamepad' },
+      { id: 'workstation', key: 'nav.workstation', icon: 'monitor' },
+      { id: 'server', key: 'nav.server', icon: 'server' },
+      { id: 'compare', key: 'nav.compare', icon: 'compare' },
+      { id: 'history', key: 'nav.history', icon: 'hourglass' },
+      { id: 'learn', key: 'nav.learn', icon: 'cube' },
+      { id: 'tools', key: 'nav.tools', icon: 'tool' }
+    ]
+  });
+}

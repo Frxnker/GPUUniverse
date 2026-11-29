@@ -4,10 +4,10 @@
 ![Versión](https://img.shields.io/badge/versión-2.0.0-19e6b4)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-Guía del hardware de PC: tarjetas gráficas y procesadores, cada uno con catálogo, comparador,
-historia, un visor 3D de sus piezas, calculadoras y recomendador. Está en 6 idiomas, funciona sin
-conexión y no necesita compilar nada. RAM, placas base, almacenamiento, fuentes y cajas llegarán por
-fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
+Guía del hardware de PC: tarjetas gráficas, procesadores y placas base, cada uno con catálogo,
+comparador, historia, un visor 3D de sus piezas, calculadoras y recomendador. Está en 6 idiomas,
+funciona sin conexión y no necesita compilar nada. RAM, almacenamiento, fuentes, refrigeración y cajas
+llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
 **Web publicada:** <https://frxnker.github.io/GPUUniverse/>
 
@@ -47,11 +47,27 @@ fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
   sustrato, contactos y zócalo), en el mismo visor que la GPU.
 - **Herramientas**: qué procesador mejora el tuyo, plataforma y memoria, y consumo y refrigeración.
 
+### Placas base
+
+- **Resumen** (`pages/mb.html`) con los formatos de placa (ATX, Micro-ATX, Mini-ITX y E-ATX) y el
+  recomendador «¿Qué placa elegir?» (procesador, uso y tamaño).
+- **Catálogo de chipsets** con fuentes: 27 de escritorio (AM5, AM4, LGA 1851 y LGA 1700) y 4 de
+  workstation (TRX50, WRX90, W790 y TRX40). Ficha (`?chipset=`) con los procesadores que admite
+  (enlazados al catálogo de CPU), memoria, líneas PCIe, USB, SATA, overclocking y placas de ejemplo
+  comprobadas en la web de su fabricante.
+- **Comparador** de hasta 4 chipsets (`?chipsets=`), con su propia lista guardada.
+- **Historia**: cronología de la placa del IBM PC a AM5 y Salón de la Fama.
+- **Aprender**: modelo 3D de una placa ATX (zócalo, VRM, disipadores, memoria, PCIe, M.2, chipset,
+  conectores de alimentación y panel trasero), sin disipadores o con los componentes montados.
+- **Herramientas**: compatibilidad procesador ↔ placa (zócalo, chipset, BIOS y memoria) y qué
+  procesadores admite tu placa.
+
 ### Para toda la web
 
 - **Niveles**: experiencia, logros, retos diarios y colores de LED desbloqueables. El progreso se
   guarda en el navegador.
-- **Buscador rápido** (Ctrl+K), favoritas, recientes y bandeja de comparación.
+- **Buscador rápido** (Ctrl+K) de GPU, CPU y placas base a la vez, con los resultados agrupados por
+  componente; favoritas, recientes y bandeja de comparación.
 - **Noticias** de TechPowerUp, Tom's Hardware, Wccftech y PC Gamer, con «Actualizado hace…». Las
   recoge cada 3 horas una GitHub Action y se sirven desde el propio sitio (`news.json`): el
   navegador no contacta con ningún servicio externo y, sin conexión, se ve la última copia guardada.
@@ -71,6 +87,9 @@ fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
   `CPU_DATA_META` y `CPU_SOURCES` de `js/data-cpu.js` (CPU).
 - **CPU:** sin índice de rendimiento (se comparan las especificaciones de la ficha) y sin precio
   actual de tienda: solo el de lanzamiento y, si el fabricante lo publica, uno de referencia posterior.
+- **Placas base:** el catálogo es por chipset (`MB_DATA_META` y `MB_SOURCES` de `js/data-mb.js`). Lo
+  que depende de cada placa (formato, ranuras, número de M.2) sale de placas de ejemplo con el
+  enlace a su ficha técnica. Sin precios: el chipset no se vende suelto.
 
 ## Tecnología
 
@@ -95,7 +114,8 @@ fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 ```text
 ├── index.html, 404.html        Portada (menú de componentes) y página de error
 ├── pages/                      gpu.html y las secciones de GPU (gaming.html, compare.html…, con sus
-│                               URL de siempre), cpu*.html (procesadores) y levels.html
+│                               URL de siempre), cpu*.html (procesadores), mb*.html (placas
+│                               base) y levels.html
 ├── partials/                   Bloques comunes (cabecera, barra, pie, modal, noticias, metadatos)
 ├── css/style.css               Estilos (índice de secciones al principio)
 ├── js/                         i18n, datos, lógica común y un script por página
@@ -162,11 +182,16 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
 - **Textos:** en `js/i18n.js`, siempre en los 6 idiomas con las mismas claves.
   - El título y la descripción de cada página están en `meta.*`.
   - `npm run shell` los usa también para el HTML y los metadatos para compartir.
-- **Datos:** GPUs en `js/data.js` y CPUs en `js/data-cpu.js`, cada una con su fuente (`src`). Si no se
-  puede verificar un dato, se deja en `null` (se muestra como pendiente).
+- **Datos:** GPUs en `js/data.js`, CPUs en `js/data-cpu.js` y chipsets de placa base en
+  `js/data-mb.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en `null`
+  (se muestra como pendiente).
 - **Componentes de la barra y de la portada:** en el registro `COMPONENTS` de `scripts/shell.js`
-  (resumen, secciones e icono). Un componente sin páginas sale como «Próximamente»; al darle sus
-  páginas (`pages/<id>.html`, `pages/<id>-….html`) y ejecutar `npm run shell` aparece en todas.
+  (resumen, secciones, archivo de datos e icono). Un componente sin páginas sale como «Próximamente»;
+  al darle sus páginas (`pages/<id>.html`, `pages/<id>-….html`) y ejecutar `npm run shell` aparece en
+  todas.
+- **Búsqueda global (Ctrl+K):** cada archivo de datos apunta su buscador en `window.SEARCH_PROVIDERS`
+  (ver el final de `js/data-mb.js`) y su archivo va en `data` del registro `COMPONENTS`. El buscador
+  (`js/features.js`) no se toca: carga los datos que faltan al abrirse.
 - **Estilos:** `css/style.css` está en capas y el orden importa (ver su índice).
 - **Service worker:** si cambia la lista de archivos que guarda, sube `VERSION` en `sw.js`.
 - **Noticias:** los feeds y el filtro de GPUs están en `scripts/news.js`; la forma de `news.json`

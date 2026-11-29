@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { listPages, syncPage, syncHtml } = require('../scripts/shell');
 
 const REQUIRED = ['head', 'nav', 'modal', 'scripts'];
-// learn.html y cpu-learn.html ocupan toda la pantalla con el visor 3D y no tienen pie
-const WITHOUT_FOOTER = ['pages/learn.html', 'pages/cpu-learn.html'];
+// learn.html, cpu-learn.html y mb-learn.html ocupan toda la pantalla con el visor 3D y no tienen pie
+const WITHOUT_FOOTER = ['pages/learn.html', 'pages/cpu-learn.html', 'pages/mb-learn.html'];
 
 test('cada página coincide con partials/ (si falla: npm run shell)', () => {
   const stale = listPages().map(syncPage).filter(r => r.changed).map(r => r.page);
@@ -51,8 +51,27 @@ test('barra de una sección de CPU: sus secciones con prefijo y la CPU en el sel
   assert.match(cpu, /href="cpu\.html" aria-current="true"/);
   assert.doesNotMatch(cpu, /href="gaming\.html"/);
   // Los componentes que aún no existen salen sin enlace, con «Próximamente»
-  assert.equal((cpu.match(/class="comp-link is-soon"/g) || []).length, 4);
-  assert.doesNotMatch(cpu, /href="(ram|motherboard|storage|psu)\.html"/);
+  assert.equal((cpu.match(/class="comp-link is-soon"/g) || []).length, 3);
+  assert.doesNotMatch(cpu, /href="(ram|storage|psu)\.html"/);
+  assert.match(cpu, /href="mb\.html"/);
+});
+
+test('barra de una sección de placas base: sus secciones con prefijo y la placa en el selector', () => {
+  const html = '<body>\n  <!-- shell:nav -->\n  <!-- /shell:nav -->\n</body>';
+  const mb = syncHtml('pages/mb-tools.html', html).html;
+  ['mb-desktop', 'mb-workstation', 'mb-compare', 'mb-history', 'mb-learn', 'levels']
+    .forEach(page => assert.match(mb, new RegExp(`href="${page}\\.html"`)));
+  assert.match(mb, /href="mb-tools\.html" class="active" aria-current="page"/);
+  assert.match(mb, /href="mb\.html" aria-current="true"/);
+  assert.match(mb, /data-i18n="comp\.motherboard_short"/);
+  assert.doesNotMatch(mb, /href="(gaming|cpu-desktop)\.html"/);
+});
+
+test('el botón Buscar lleva los archivos de datos de cada componente (búsqueda global)', () => {
+  const html = '<body>\n  <!-- shell:nav -->\n  <!-- /shell:nav -->\n</body>';
+  const files = page => (/data-search-data="([^"]*)"/.exec(syncHtml(page, html).html) || [])[1];
+  assert.equal(files('index.html'), 'js/data.js js/data-cpu.js js/data-mb.js');
+  assert.equal(files('pages/gaming.html'), '../js/data.js ../js/data-cpu.js ../js/data-mb.js');
 });
 
 test('una marca sin cierre es un error, no una página rota en silencio', () => {

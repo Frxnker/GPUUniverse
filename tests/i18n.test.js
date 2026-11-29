@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, LANGS, listPages, scriptsOf, loadTranslations, flattenKeys } = require('./helpers/env');
+const { ROOT, LANGS, listPages, scriptsOf, loadTranslations, flattenKeys, loadData } = require('./helpers/env');
 
 const translations = loadTranslations();
 const flat = Object.fromEntries(LANGS.map(lang => [lang, Object.fromEntries(flattenKeys(translations[lang]))]));
@@ -16,7 +16,7 @@ const DYNAMIC = {
   'ui.tier_*': ['entry', 'mid', 'high', 'ultra'],
   'fx.cat_*': ['desktop', 'laptop', 'workstation', 'server'],
   'fx.empty_*': ['favorites', 'recent', 'compare'],
-  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView'],
+  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView'],
   'levels.titles.l*': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
   'levels.g_*': ['daily', 'hl', 'year', 'arch', 'time', 'expert'],
   'levels.g_*_desc': ['daily', 'hl', 'year', 'arch', 'time'],
@@ -34,8 +34,30 @@ const DYNAMIC = {
   'cpu_learn.stat.*': LEARN('CPU_PARTS').stats,
   'cpu_learn.val.*': LEARN('CPU_PARTS').vals,
   'cpu.seg_*': ['desktop', 'workstation', 'server'],
-  'cpu_quiz.why_*': ['gaming', 'create', 'office']
+  'cpu_quiz.why_*': ['gaming', 'create', 'office'],
+  // Placas base (Fase 2): las notas y los matices del overclocking salen de js/data-mb.js
+  'mb_learn.parts.*.title': LEARN('MB_PARTS').parts,
+  'mb_learn.parts.*.desc': LEARN('MB_PARTS').parts,
+  'mb_learn.stat.*': LEARN('MB_PARTS').stats,
+  'mb_learn.val.*': LEARN('MB_PARTS').vals,
+  'mb.seg_*': ['desktop', 'workstation'],
+  'mb.status_*': ['yes', 'bios', 'beta', 'no'],
+  'mb.oc_*': MB_DATA().ocNotes,
+  'mb.note_*': MB_DATA().notes,
+  'mb_quiz.format_*': ['atx', 'matx', 'itx'],
+  'mb_tools.check_*': ['socket', 'chipset', 'memory', 'oc'],
+  'mb_tools.check_chipset_*': ['yes', 'bios', 'beta', 'no'],
+  'mb_tools.verdict_*': ['ok', 'warn', 'fail']
 };
+
+// Notas (mb.note_*) y matices del overclocking (mb.oc_*) que usan los chipsets de js/data-mb.js
+function MB_DATA() {
+  const { MB_CHIPSETS } = loadData('data-mb.js');
+  return {
+    notes: [...new Set(Array.from(MB_CHIPSETS).flatMap(c => Array.from(c.notes || [])))],
+    ocNotes: [...new Set(Array.from(MB_CHIPSETS).map(c => c.ocNote).filter(Boolean))]
+  };
+}
 
 function ACHIEVEMENT_IDS() {
   const src = fs.readFileSync(path.join(ROOT, 'js', 'progress.js'), 'utf8');

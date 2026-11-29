@@ -1,6 +1,6 @@
 // ===== FUNCIONES GLOBALES =====
 // Presentes en todas las páginas: favoritos, lista de comparación, historial, buscador
-// rápido (Ctrl+K), panel "Tu espacio", avisos, compartir, enlaces directos (?gpu=) y la
+// rápido de todos los componentes (Ctrl+K), panel "Tu espacio", avisos, compartir, enlaces directos (?gpu=) y la
 // interfaz de la progresión (chip de nivel y avisos de XP). Necesita app.js y progress.js.
 (function () {
   const esc = s => window.escapeHtml(s);
@@ -53,6 +53,7 @@
     dice: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/>'),
     keyboard: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
     chip: svg('<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
+    board: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/>'),
     user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
     history: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7.5V12l3 2"/>'),
     trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
@@ -778,8 +779,8 @@
   let tray = null;
   function renderTray() {
     const names = Store.get('compare');
-    // Solo lleva GPUs: en las páginas de CPU (body[data-cpu-page]) no se muestra
-    const show = names.length > 0 && PAGE_ID !== 'compare' && !document.body.hasAttribute('data-cpu-page');
+    // Solo lleva GPUs: en las páginas de otros componentes (body[data-cpu-page], [data-mb-page]) no se muestra
+    const show = names.length > 0 && PAGE_ID !== 'compare' && !document.body.matches('[data-cpu-page], [data-mb-page]');
     if (!tray) {
       if (!show) return;
       tray = document.createElement('div');
@@ -823,25 +824,101 @@
   }
 
   // ---------- Buscador rápido (Ctrl+K) ----------
+  // Busca en todos los componentes a la vez. Cada uno apunta su buscador en window.SEARCH_PROVIDERS
+  // desde su archivo de datos (js/data.js, js/data-cpu.js, js/data-mb.js…), así que un componente nuevo
+  // aparece aquí sin tocar este código:
+  //   id, order        identificador y orden por defecto del grupo
+  //   type, group      claves del nombre corto («GPU», «CPU»…) y del nombre del grupo
+  //   items()          lista de elementos (con name, brand y, si lo hay, year)
+  //   meta(item)       línea resumen; keywords(item): texto extra en el que también se busca
+  //   search(q, n)     opcional: búsqueda propia (la de GPU tiene sus atajos)
+  //   open(item)       lo abre en la página actual y devuelve true; si no, se va a href(item)
+  //   pages            páginas del componente: [{ id, key, icon }]
+  // Los datos de los componentes que la página no carga se piden al abrir el buscador (o al pasar por
+  // el botón): la lista de archivos la escribe npm run shell en data-search-data del botón Buscar, a
+  // partir del registro COMPONENTS de scripts/shell.js.
   let palette = null;
   let paletteItems = [];
   let paletteActive = 0;
 
+  // Páginas de toda la web, fuera de un componente (las de cada uno vienen con su buscador)
   const PAGES = [
     { id: 'home', key: 'fx.page_home', icon: 'home' },
-    { id: 'gpu', key: 'comp.gpu', icon: 'monitor' },
-    { id: 'cpu', key: 'comp.cpu', icon: 'chip' },
-    { id: 'cpu-desktop', key: 'cpu.catalog_title', icon: 'chip' },
-    { id: 'cpu-compare', key: 'comp.cmp_cpu', icon: 'compare' },
-    { id: 'gaming', key: 'nav.gaming', icon: 'gamepad' },
-    { id: 'workstation', key: 'nav.workstation', icon: 'monitor' },
-    { id: 'server', key: 'nav.server', icon: 'server' },
-    { id: 'compare', key: 'nav.compare', icon: 'compare' },
-    { id: 'history', key: 'nav.history', icon: 'hourglass' },
-    { id: 'learn', key: 'nav.learn', icon: 'cube' },
-    { id: 'tools', key: 'nav.tools', icon: 'tool' },
     { id: 'levels', key: 'nav.levels', icon: 'trophy' }
   ];
+  const searchProviders = () => [...(window.SEARCH_PROVIDERS || [])].sort((a, b) => (a.order || 99) - (b.order || 99));
+
+  // Carga de los datos que faltan: una sola vez y después de DOMContentLoaded, para no adelantarse a
+  // los <script> de la propia página (cargar dos veces un archivo de datos repetiría sus constantes)
+  let searchData = null;
+  function loadSearchData() {
+    if (searchData) return searchData;
+    searchData = new Promise(resolve => {
+      const start = () => {
+        const btn = document.getElementById('nav-search');
+        const files = ((btn && btn.dataset.searchData) || '').split(/\s+/).filter(Boolean);
+        const loaded = new Set([...document.scripts].map(s => s.src));
+        const pending = files.map(f => new URL(f, document.baseURI).href).filter(url => !loaded.has(url));
+        Promise.all(pending.map(url => new Promise(done => {
+          const script = document.createElement('script');
+          script.src = url;
+          script.onload = script.onerror = done;
+          document.head.appendChild(script);
+        }))).then(resolve);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+      else start();
+    });
+    return searchData;
+  }
+  window.loadSearchData = loadSearchData;
+
+  // Índice de cada componente: nombre y texto normalizados una sola vez (los datos no cambian)
+  const searchIndexes = new Map();
+  function searchIndex(provider) {
+    if (!searchIndexes.has(provider)) {
+      const entries = provider.items().map(item => {
+        const name = normalize(item.name);
+        return { item, name, compact: name.replace(/[\s-]+/g, ''), hay: `${name} ${normalize(provider.keywords ? provider.keywords(item) : '')}` };
+      });
+      searchIndexes.set(provider, { entries, byName: new Map(entries.map(e => [e.item.name, e])) });
+    }
+    return searchIndexes.get(provider);
+  }
+  // Misma puntuación que la búsqueda de GPU y de CPU: nombre exacto, empieza por, contiene, o todas las
+  // palabras en el nombre o en el texto extra; a igualdad, lo más reciente y el nombre más corto
+  function searchScore(entry, compactQ, tokens) {
+    let score;
+    if (entry.compact === compactQ) score = 100;
+    else if (entry.compact.startsWith(compactQ)) score = 80;
+    else if (entry.compact.includes(compactQ)) score = 60;
+    else if (tokens.every(t => entry.hay.includes(t))) score = 40;
+    else return 0;
+    return score + (parseInt(entry.item.year, 10) || 2000) / 100000 - entry.name.length / 1000;
+  }
+  // Resultados agrupados por componente: [{ provider, items, best }], el grupo que mejor encaja primero
+  window.searchAll = function (query, limit = 6) {
+    const q = normalize(query).trim();
+    if (!q) return [];
+    const compactQ = q.replace(/[\s-]+/g, '');
+    const tokens = q.split(/\s+/);
+    return searchProviders().map(provider => {
+      const index = searchIndex(provider);
+      let items;
+      let best;
+      if (provider.search) {
+        items = provider.search(query, limit);
+        const first = items[0] && index.byName.get(items[0].name);
+        // Lo que encuentra por sus atajos (sin coincidencia en el nombre) cuenta como «contiene»
+        best = items.length ? (first && searchScore(first, compactQ, tokens)) || 60 : 0;
+      } else {
+        const scored = index.entries.map(e => [searchScore(e, compactQ, tokens), e.item]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]);
+        items = scored.slice(0, limit).map(([, item]) => item);
+        best = scored.length ? scored[0][0] : 0;
+      }
+      return { provider, items, best };
+    }).filter(g => g.items.length).sort((a, b) => b.best - a.best || (a.provider.order || 99) - (b.provider.order || 99));
+  };
 
   const ACTIONS = [
     { id: 'drawer', key: 'fx.drawer_title', icon: 'user', run: () => openDrawer() },
@@ -868,6 +945,7 @@
           <kbd class="palette-esc">Esc</kbd>
         </div>
         <div class="palette-list" id="palette-list" role="listbox"></div>
+        <p class="visually-hidden" id="palette-status" role="status" aria-live="polite"></p>
         <div class="palette-foot"></div>
       </div>`;
     document.body.appendChild(palette);
@@ -909,21 +987,34 @@
   function renderPalette(query) {
     const q = query.trim();
     const groups = [];
-    const gpuItem = gpu => ({
-      html: `${window.brandBadge(gpu)}<span class="palette-item-main"><span class="palette-item-title">${highlightMatch(gpu.name, q)}</span><span class="palette-item-meta">${esc(window.gpuMetaLine(gpu))}</span></span>`,
-      run: () => openGpu(gpu.name)
+    const providers = searchProviders();
+    // Cada resultado lleva delante su tipo («GPU», «CPU»…), visible y leído por el lector de pantalla
+    const resultItem = (provider, item) => ({
+      html: `<span class="palette-type">${esc(T(provider.type))}</span>${window.brandBadge(item)}<span class="palette-item-main"><span class="palette-item-title">${highlightMatch(item.name, q)}</span><span class="palette-item-meta">${esc(provider.meta(item))}</span></span>`,
+      run: () => {
+        closeAllLayers(false);
+        if (provider.open && provider.open(item)) return;
+        if (provider.href) window.location.href = provider.href(item);
+      }
     });
     if (!q) {
+      const gpuProvider = providers.find(p => p.id === 'gpu');
       const recent = Store.get('recent').slice(0, 5).map(window.findGpu).filter(Boolean);
-      if (recent.length) groups.push({ label: T('fx.search_recent'), items: recent.map(gpuItem) });
+      if (gpuProvider && recent.length) groups.push({ label: T('fx.search_recent'), items: recent.map(g => resultItem(gpuProvider, g)) });
     } else {
-      const gpus = window.searchGpus(q, getAllGpus(), 8);
-      if (gpus.length) groups.push({ label: T('fx.search_gpus'), items: gpus.map(gpuItem) });
+      window.searchAll(q, 6).forEach(({ provider, items }) => {
+        groups.push({ label: T(provider.group), items: items.map(item => resultItem(provider, item)) });
+      });
     }
-    const pageItems = PAGES
+    // Páginas: las de toda la web y las de cada componente (con el nombre del componente debajo)
+    const pageList = [
+      ...PAGES.map(p => ({ ...p, comp: null })),
+      ...providers.flatMap(provider => (provider.pages || []).map(p => ({ ...p, comp: provider })))
+    ];
+    const pageItems = pageList
       .filter(p => p.id !== PAGE_ID && (!q || normalize(T(p.key)).includes(normalize(q))))
       .map(p => ({
-        html: `<span class="palette-item-icon">${ICONS[p.icon]}</span><span class="palette-item-main"><span class="palette-item-title">${highlightMatch(T(p.key), q)}</span></span>`,
+        html: `<span class="palette-item-icon">${ICONS[p.icon] || ICONS.arrow}</span><span class="palette-item-main"><span class="palette-item-title">${highlightMatch(T(p.key), q)}</span>${p.comp ? `<span class="palette-item-meta">${esc(T(p.comp.group))}</span>` : ''}</span>`,
         run: () => { window.location.href = pageHref(p.id); }
       }));
     if (pageItems.length) groups.push({ label: T('fx.search_pages'), items: pageItems });
@@ -938,6 +1029,9 @@
     paletteItems = groups.flatMap(g => g.items);
     paletteActive = 0;
     const list = palette.querySelector('#palette-list');
+    // Con texto buscado, el lector de pantalla oye cuántos resultados de componentes hay
+    const found = groups.filter(g => g.label !== T('fx.search_pages') && g.label !== T('fx.search_actions')).reduce((n, g) => n + g.items.length, 0);
+    palette.querySelector('#palette-status').textContent = q ? window.trPlural('fx.search_results', found) : '';
     if (!paletteItems.length) {
       list.innerHTML = `<p class="palette-empty">${T('fx.search_empty', { q: esc(q) })}</p>`;
       palette.querySelector('input').removeAttribute('aria-activedescendant');
@@ -971,6 +1065,10 @@
     input.value = '';
     renderPalette('');
     openLayer(palette, input);
+    // Se pinta ya con lo que hay y otra vez cuando llegan los datos de los demás componentes
+    loadSearchData().then(() => {
+      if (palette.getAttribute('aria-hidden') === 'false') renderPalette(input.value);
+    });
   }
   window.openPalette = openPalette;
 
@@ -1189,7 +1287,12 @@
   const deepLinkGpu = new URLSearchParams(window.location.search).get('gpu');
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('nav-search')?.addEventListener('click', openPalette);
+    // Los datos de los demás componentes se piden antes de abrir si el puntero o el foco pasan por el botón
+    const navSearch = document.getElementById('nav-search');
+    if (navSearch) {
+      navSearch.addEventListener('click', openPalette);
+      ['pointerenter', 'focus'].forEach(type => navSearch.addEventListener(type, () => loadSearchData(), { once: true }));
+    }
     const chip = document.getElementById('level-chip');
     if (chip) {
       chip.addEventListener('click', () => openDrawer());

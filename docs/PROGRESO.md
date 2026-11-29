@@ -1162,16 +1162,21 @@ aprender, herramientas y recomendador). Al final, un asistente «Monta tu PC» u
 - La GPU estrena su propio resumen, `pages/gpu.html`, con lo que era la portada: cabecera, cifras,
   categorías y recomendador.
 
-| Fase | Contenido | Archivos | Criterio de cierre |
-|---|---|---|---|
-| 0 — Estructura y menú | Portada con selector de componentes (tarjetas con icono propio; los que faltan, «Próximamente» sin enlace). Barra con selector de componente y, debajo, las secciones del componente actual. Resumen de GPU. Datos por componente. Textos de marca de «GPU» a «hardware». | `scripts/shell.js` (registro de componentes y barra generada), `partials/nav.html`, `partials/footer.html`, `partials/components.html`, `index.html`, `pages/gpu.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `manifest.webmanifest`, `sw.js`, pruebas | URL de GPU intactas (prueba), barra usable con teclado y en móvil, `npm test` en verde, revisión en navegador |
-| 1 — CPU | Catálogos de escritorio, workstation y servidor con datos reales y fuentes; comparador; historia (cronología y Salón de la Fama); aprender (modelo 3D de CPU con el mismo visor); herramientas; recomendador «¿Qué CPU elegir?»; XP. | `js/data-cpu.js`, `js/cpu.js`, `js/learn-3d.js`, `js/progress.js`, `js/features.js`, `pages/cpu*.html`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Datos verificados (sin cifras inventadas), pruebas de datos y de páginas, revisión en 3 motores, XP sin romper el progreso guardado |
-| 2 — RAM | Módulos DDR4/DDR5 (capacidad, velocidad, latencias, voltaje, perfiles XMP/EXPO), comparador, historia (SDRAM → DDR5), aprender (módulo en 3D), herramientas (cuánta RAM y qué velocidad para tu CPU/placa) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, … | Ídem |
-| 3 — Placas base | Chipsets y formatos (socket, chipset, formato, ranuras de memoria y su tipo, M.2, PCIe, VRM), comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU-placa-RAM) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, … | Ídem |
-| 4 — Almacenamiento | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
-| 5 — Fuentes, cajas y refrigeración | Fuentes (potencia, certificación, conectores 12V-2x6), cajas (formatos admitidos, largo máximo de GPU, altura máxima de disipador, radiadores) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-case.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
-| 6 — «Monta tu PC» | Asistente: uso (gaming, edición, programación, IA, ofimática, streaming…), resolución u objetivo y presupuesto. Propone una configuración completa con reparto del presupuesto, alternativas más baratas y más caras y comprobaciones de compatibilidad (socket CPU/placa, tipo de RAM, potencia de la fuente con margen, largo de la GPU y altura del disipador en la caja). | `js/build.js`, `pages/build.html`, `js/i18n.js`, pruebas | Cada propuesta pasa todas las comprobaciones (pruebas con muchos presupuestos y usos) |
-| 7 — Repaso final | Búsqueda global (Ctrl+K con todos los componentes), favoritos y bandeja de comparación por componente, niveles/XP y logros de los componentes nuevos, SEO (metadatos y sitemap), rendimiento (Lighthouse) y accesibilidad (axe). | `js/features.js`, `js/progress.js`, pruebas, docs | Lighthouse ≥ 90 en móvil y 0 infracciones de axe en todas las páginas |
+Orden revisado el 29/11/2026 (decisiones al final de esta sección): placas base antes que RAM, la
+búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
+
+| Fase | Estado | Contenido | Archivos | Criterio de cierre |
+|---|---|---|---|---|
+| 0 — Estructura y menú | ✅ commit `1637ebc` | Portada con selector de componentes (tarjetas con icono propio; los que faltan, «Próximamente» sin enlace). Barra con selector de componente y, debajo, las secciones del componente actual. Resumen de GPU. Datos por componente. Textos de marca de «GPU» a «hardware». | `scripts/shell.js` (registro de componentes y barra generada), `partials/nav.html`, `partials/footer.html`, `partials/components.html`, `index.html`, `pages/gpu.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `manifest.webmanifest`, `sw.js`, pruebas | URL de GPU intactas (prueba), barra usable con teclado y en móvil, `npm test` en verde, revisión en navegador |
+| 1 — CPU | ✅ commits `1637ebc` y `709c054` (barra al recargar) | Catálogos de escritorio, workstation y servidor con datos reales y fuentes; comparador; historia (cronología y Salón de la Fama); aprender (modelo 3D de CPU con el mismo visor); herramientas; recomendador «¿Qué CPU elegir?»; XP. | `js/data-cpu.js`, `js/cpu.js`, `js/learn-3d.js`, `js/progress.js`, `js/features.js`, `pages/cpu*.html`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Datos verificados (sin cifras inventadas), pruebas de datos y de páginas, revisión en 3 motores, XP sin romper el progreso guardado |
+| 2a — Búsqueda global | ✅ en local, sin commit | Ctrl+K busca en todos los componentes (GPU, CPU y placas), con los resultados agrupados por componente y su tipo visible. Registro: cada componente apunta su buscador desde su archivo de datos, sin tocar el buscador. | `js/features.js`, `js/data.js`, `js/data-cpu.js`, `scripts/shell.js`, `partials/nav.html`, pruebas | Encuentra todo desde cualquier página, teclado y lector de pantalla, rápida con todos los datos |
+| 2 — Placas base | ✅ en local, sin commit | Chipsets de AM5, AM4, LGA 1851, LGA 1700 y workstation (procesadores compatibles, memoria, PCIe, USB, SATA, overclocking, placas de ejemplo), formatos, comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU ↔ placa) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem que la Fase 1 |
+| 3 — RAM | ⬜ | Módulos DDR4/DDR5 (capacidad, velocidad, latencias, voltaje, perfiles XMP/EXPO), comparador, historia (SDRAM → DDR5), aprender (módulo en 3D), herramientas (cuánta RAM y qué velocidad para tu CPU y tu placa, con los datos de la Fase 2) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, … | Ídem |
+| 4 — Almacenamiento | ⬜ | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
+| 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
+| 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
+| 7 — «Monta tu PC» | ⬜ | Asistente: uso (gaming, edición, programación, IA, ofimática, streaming…), resolución u objetivo y presupuesto. Propone una configuración completa con reparto del presupuesto, alternativas más baratas y más caras y comprobaciones de compatibilidad (socket CPU/placa con `mbCheckCompat` de la Fase 2, tipo de RAM, potencia de la fuente con margen, largo de la GPU y altura del disipador en la caja). | `js/build.js`, `pages/build.html`, `js/i18n.js`, pruebas | Cada propuesta pasa todas las comprobaciones (pruebas con muchos presupuestos y usos) |
+| 8 — Repaso final | ⬜ | Favoritos y bandeja de comparación por componente, niveles/XP y logros de los componentes nuevos, SEO (metadatos y sitemap), rendimiento (Lighthouse) y accesibilidad (axe). | `js/features.js`, `js/progress.js`, pruebas, docs | Lighthouse ≥ 90 en móvil y 0 infracciones de axe en todas las páginas |
 
 **Datos pensados para «Monta tu PC».** Desde la Fase 1, cada componente guarda lo que el asistente
 necesita para comprobar la compatibilidad:
@@ -1183,17 +1188,252 @@ necesita para comprobar la compatibilidad:
 - Caja: formatos admitidos, largo máximo de GPU y altura máxima de disipador.
 - Refrigeración: TDP admitido y altura.
 
-Las GPU ya tienen el consumo; para la Fase 6 hará falta añadirles el largo de la tarjeta, con fuente.
+Las GPU ya tienen el consumo; para la Fase 7 hará falta añadirles el largo de la tarjeta, con fuente.
 
-**Propuestas sobre el orden** (no aplicadas: esperan tu decisión):
-1. **Placas base antes que RAM.** La compatibilidad de la memoria depende de la placa (tipo, ranuras y
-   velocidad admitida), así que las herramientas de RAM serían más útiles con las placas ya hechas.
-2. **Dividir la Fase 5 en dos.** Fuentes y refrigeración por un lado, cajas por otro: son tres catálogos
-   distintos y cada uno necesita sus propios datos verificados.
-3. **Adelantar a la Fase 2 la búsqueda global** (Ctrl+K con GPU y CPU). Hoy solo busca GPU; con dos
-   componentes ya se echa en falta.
-4. **Falta en el plan: precios actuales.** El precio aproximado actual exige una fuente fechada y
-   revisable para cada modelo. Para la CPU no se ha encontrado una que cumpla la regla de no inventar,
-   así que solo hay precio de lanzamiento (y un precio de referencia posterior cuando el fabricante lo
-   publica). Si se quiere precio actual, haría falta decidir la fuente (por ejemplo, una acción
-   programada que lo recoja con fecha).
+**Decisiones sobre el orden (29/11/2026)** — eran propuestas de la Fase 1:
+1. **Placas base antes que RAM: aceptada.** La compatibilidad de la memoria depende de la placa (tipo,
+   ranuras y velocidad admitida). Fase 2 = placas base y Fase 3 = RAM.
+2. **Dividir la antigua Fase 5: aceptada.** Fase 5 = fuentes y refrigeración, Fase 6 = cajas, Fase 7 =
+   «Monta tu PC» y Fase 8 = repaso final.
+3. **Búsqueda global ya: aceptada**, como Fase 2a (hecha en la misma sesión que la Fase 2).
+4. **Precio actual: de momento, no.** Solo precio de lanzamiento (y el de referencia del fabricante
+   cuando lo publique), con fuente y fecha. Se decidirá más adelante.
+
+---
+
+# Fase 2a — Búsqueda global ✅ y Fase 2 — Placas base ✅ (29/11/2026; en local, sin commit)
+
+## Fase 2a — Búsqueda global (Ctrl+K)
+
+**Qué cambia para quien visita la web**
+- Ctrl+K, «/» o el botón Buscar encuentran GPU, CPU y chipsets de placa base desde cualquier página,
+  también la 404.
+- Los resultados van agrupados por componente (Tarjetas gráficas, Procesadores, Placas base). El grupo
+  que mejor encaja con lo escrito va primero: «9800x3d» da primero procesadores y «b650», placas.
+- Cada resultado lleva delante su tipo («GPU», «CPU», «Placa base»), traducido y leído por el lector de
+  pantalla.
+- Al elegir un resultado:
+  - una GPU se abre en la página actual, como antes;
+  - una CPU o un chipset se abren en la página si es de su componente;
+  - si no, se va a la página de su segmento con la ficha abierta (`cpu-desktop.html?cpu=…`,
+    `cpu-server.html?cpu=…`, `mb-desktop.html?chipset=…`, `mb-workstation.html?chipset=…`).
+- Páginas: las de toda la web (Inicio, Niveles) y las de cada componente, con el nombre del
+  componente debajo.
+- Lector de pantalla: el campo sigue siendo un combobox con opción activa y grupos con nombre. Además,
+  un aviso dice cuántos resultados hay («5 resultados», con los plurales del ruso).
+
+**Cómo está hecho: el registro**
+- Cada archivo de datos apunta su buscador en `window.SEARCH_PROVIDERS`, al final del archivo:
+  - `js/data.js` (GPU), `js/data-cpu.js` (CPU) y `js/data-mb.js` (placas);
+  - cada uno declara su tipo, su grupo, la lista de elementos, la línea resumen, cómo abrir uno y sus
+    páginas.
+  - El buscador de `js/features.js` no sabe qué componentes hay.
+- El registro `COMPONENTS` de `scripts/shell.js` tiene un campo nuevo, `data` (su archivo de datos).
+  `npm run shell` lo escribe en el botón Buscar (`data-search-data`).
+- Al abrir el buscador (o al pasar el puntero o el foco por el botón), carga con `<script>` los
+  archivos que la página no lleva:
+  - una sola vez y después de DOMContentLoaded, para no cargar dos veces un archivo de la propia página
+    (repetiría sus constantes);
+  - del mismo origen, así que la CSP no cambia.
+- **Añadir un componente nuevo al buscador:** su `data` en `COMPONENTS` y su buscador al final de su
+  archivo de datos. No hay que tocar `js/features.js`.
+- Rendimiento: el nombre y el texto de búsqueda se normalizan una sola vez por componente. La GPU
+  conserva su búsqueda propia, con sus atajos («rx7900» encuentra «Radeon RX 7900»).
+
+## Fase 2 — Placas base
+
+**Páginas** (prefijo `mb-`, como `cpu-`):
+- `pages/mb.html`: resumen con cifras, categorías, formatos de placa y el recomendador.
+- `pages/mb-desktop.html` y `pages/mb-workstation.html`: catálogos de chipsets.
+- `pages/mb-compare.html`, `pages/mb-history.html`, `pages/mb-learn.html` y `pages/mb-tools.html`.
+- La tarjeta de placas base de la portada y del selector de la barra ya enlaza; va antes que la RAM. En
+  el pie, «Placas base», «Comparar placas base» e «Historia de las placas base».
+
+**Catálogo** (`js/data-mb.js`): 31 chipsets.
+
+| Plataforma | Chipsets |
+|---|---|
+| AM5 | X870E, X870, B850, B840, X670E, X670, B650E, B650, A620 |
+| AM4 | X570, B550, A520, X470, B450, X370, B350, A320 |
+| LGA 1851 | Z890, B860, H810 |
+| LGA 1700 | Z790, H770, B760, Z690, H670, B660, H610 |
+| Workstation | WRX90 y TRX50 (sTR5), W790 (LGA 4677), TRX40 (sTRX4) |
+
+- Por chipset:
+  - zócalo, que tiene que existir en `CPU_PLATFORMS` de `js/data-cpu.js` (de ahí sale la memoria);
+  - procesadores que admite, por serie y con su estado: compatible, puede necesitar actualizar la BIOS,
+    BIOS beta del fabricante de la placa o no compatible. Las series se enlazan con el catálogo de CPU
+    por su arquitectura (`MB_SERIES`);
+  - memoria, canales y ranuras máximas;
+  - velocidad oficial máxima: la fija el procesador, así que se calcula con las CPU del catálogo que
+    admite;
+  - líneas del procesador para la gráfica y el M.2, líneas utilizables (dato de AMD), líneas del
+    chipset y enlace con el procesador;
+  - USB por velocidad y USB4, SATA, overclocking del procesador y de la memoria, consumo del chipset y
+    notas.
+- **54 placas de ejemplo** (de 27 chipsets), comprobadas en la ficha técnica de ASUS (39 de ROG y 15 de
+  PRIME, TUF y Pro WS):
+  - formato y medidas, ranuras y tipo de memoria, y número de M.2 solo cuando la ficha da el total;
+  - de ellas salen los formatos que se muestran de cada chipset;
+  - sin ejemplos: A520, A320, B350 y X370 (sus fichas ya no están en la web o no se pudieron leer).
+- Sin precios: el chipset no se vende suelto y el precio de cada placa depende del modelo.
+
+**Fuentes y cómo se verificaron**
+- **AMD (su web):**
+  - tabla oficial de chipsets AM5: líneas utilizables y de PCIe 5.0, gráfica y M.2, USB, SATA,
+    overclocking del procesador y de la memoria y USB4;
+  - tabla oficial de compatibilidad AM4: series por chipset, «BIOS beta selectiva», gráfica, líneas
+    utilizables y overclocking;
+  - y su nota: «A BIOS update may be required for Ryzen 8000 and 9000 series processors on 600 series
+    boards».
+  - Se leyeron descargando la página (la herramienta de lectura web no llegaba a amd.com).
+- **Wikipedia**, leída en su wikitexto, con las celdas combinadas resueltas a mano:
+  - plantillas de chipsets AM5 y AM4: líneas y USB del propio chipset, consumo y fechas, y los datos
+    de B650 y B650E, que ya no salen en la tabla de AMD;
+  - artículos LGA 1700, LGA 1851 y LGA 4677: todos los chipsets de Intel;
+  - Socket AM5, AM4, sTR5 y sTRX4: memoria, canales y líneas PCIe.
+- **Formatos y cronología:** artículos de Wikipedia de ATX, MicroATX, Mini-ITX, IBM PC, Motherboard,
+  AGP, PCI Express, BTX, M.2, Platform Controller Hub, Intel 440BX, ABIT BP6 e Intel X58.
+- **Placas de ejemplo:** fichas técnicas de ASUS (rog.asus.com y asus.com), localizadas en sus
+  sitemaps.
+- **No se pudieron leer:** ASRock, MSI y Gigabyte, que bloquean las descargas automáticas.
+- **Pendiente** (se muestra «—»):
+  - overclocking de la memoria en AM4, B650 y B650E (las fuentes no lo dan);
+  - ranuras máximas en AM5 (se muestran las de sus placas de ejemplo, con nota);
+  - canales de memoria del TRX50;
+  - consumo de B840, TRX50 y WRX90;
+  - M.2 de algunas placas antiguas.
+- TRX50 y WRX90 llevan la fecha de su plataforma (Threadripper 7000, noviembre de 2023), con nota; el
+  TRX40, la del zócalo sTRX4.
+
+**Compatibilidad procesador ↔ placa** (para las herramientas y, después, «Monta tu PC»)
+- `mbCheckCompat(cpu, chipset, CPU_PLATFORMS, { memory })` en `js/data-mb.js`: funciones puras, sin DOM.
+- Comprueba:
+  - el zócalo;
+  - si el chipset admite la serie del procesador, y si hace falta BIOS nueva o beta;
+  - la memoria: en LGA 1700 la placa es DDR4 o DDR5, y se puede indicar cuál;
+  - y avisa si el chipset no permite overclocking del procesador. Es un aviso: no impide montarlo.
+- Resultado: `ok`, `warn` o `fail`, con cada comprobación. En las páginas, `window.MBCompat`.
+
+**Herramientas** (`pages/mb-tools.html`)
+- **Compatibilidad CPU ↔ placa:** veredicto y cada comprobación explicada. La memoria de la placa
+  solo se pregunta cuando la plataforma admite dos tipos (LGA 1700).
+- **¿Qué CPU admite mi placa?:** series que admite el chipset y CPU del catálogo sin actualizar la
+  BIOS, con BIOS nueva y con BIOS beta. La ficha de cada chipset enlaza aquí
+  (`mb-tools.html?chipset=…#upgrade`).
+
+**Recomendador «¿Qué placa elegir?»** (en el resumen)
+- Pregunta el procesador (con el selector con autocompletado), el uso (jugar, overclocking, crear u
+  ofimática) y el formato (ATX, Micro-ATX o Mini-ITX).
+- Propone hasta 3 chipsets compatibles:
+  - primero los que no piden actualizar la BIOS y los que tienen una placa de ejemplo en ese formato;
+  - con overclocking, solo los que lo permiten;
+  - los motivos salen de los datos (PCIe 5.0, líneas, USB4, SATA…);
+  - la gama (A y H, entrada; B, media; X, Z, W, TRX y WRX, alta) sale del nombre que dan AMD e Intel.
+- Muestra las medidas y ranuras que fija el formato elegido.
+
+**Comparador** (`pages/mb-compare.html`)
+- Hasta 4 chipsets. `?chipsets=` comparte la comparación y `?add=` añade uno a la lista guardada, que
+  va aparte de las de GPU y CPU (`siliconhub-mb-compare`).
+- Veredicto, gráfica por métrica y tabla con el mejor valor de cada fila.
+
+**Historia**: 13 hitos (1981-2024) y 6 placas, chipsets y zócalos en el Salón de la Fama, con placas
+dibujadas con CSS. Cada uno cita su fuente.
+
+**Aprender** (`pages/mb-learn.html`, `data-model="mb"` en `js/learn-3d.js`)
+- Placa ATX en 3D con 12 piezas: PCB, zócalo, VRM, disipadores, ranuras de memoria, PCIe, M.2,
+  chipset, conectores ATX de 24 pines y EPS, panel trasero y SATA.
+- Tres capas:
+  - placa completa;
+  - sin disipadores: suben y se desvanecen, y dejan ver el VRM, el M.2 y el chipset;
+  - con componentes: procesador, dos módulos DDR5 y un SSD, que bajan a su sitio.
+- Mismo visor que GPU y CPU: selección, encuadre, ajustes de rendimiento y lectura sin WebGL.
+- Las cifras de ejemplo son de la ROG Crosshair X870E Hero, según su ficha de ASUS.
+
+**XP**
+- Sección nueva, como siempre.
+- Ficha: 5, una vez por chipset.
+- Comparación: 10, una vez por combinación.
+- Cada capa 3D: 20, una vez.
+- Cada herramienta: 20 al día.
+- Recomendador: 30 al día, aparte del de GPU y del de CPU.
+- Todo con claves «de una sola vez» propias: no cambia el formato guardado ni hace falta migración, y
+  las listas de los logros de GPU siguen contando lo mismo.
+
+**Otros cambios**
+- **`js/data-cpu.js`:** los Core i9, i7 e i5 de 13.ª y 14.ª generación K admiten también DDR4-3200.
+  - Fuentes: las fichas de Intel del 14900K, 14700K y 14600K («Up to DDR4 3200 MT/s») y Wikipedia
+    («All models support up to DDR4-3200 or DDR5-4800»).
+  - Hasta ahora solo constaba DDR5-5600: la herramienta de compatibilidad habría dicho que no valían en
+    una placa DDR4.
+- **Ficha y comparador de CPU:** el texto secundario de un dato (`.modal-item-sub`, `.cell-sub`) no
+  tenía estilo y salía pegado al valor («16 / 328 P + 8 E»). Ahora va en su propia línea. Lo comparten
+  las placas.
+- **Aviso de XP del recomendador** en inglés, alemán y ruso: ya no dice «GPU», porque también lo usan
+  los de CPU y placas.
+- **Textos:**
+  - pie: ASUS en el aviso de marcas;
+  - `CREDITOS.md`: fuentes de CPU y de placas y las marcas nuevas;
+  - `README.md`.
+- **Service worker:** `VERSION` `v7`, con las 7 páginas y los 2 scripts nuevos. **Sitemap:** 25 URL.
+- **Fichas de placa:** las etiquetas largas (en alemán, «Speichersteckplätze») se parten con guion en
+  las dos columnas del móvil en vez de salirse de su caja.
+
+**Cómo se ha comprobado**
+- **`npm test`: 276 de 277 en unos 51 s** (el criterio es menos de 60 s).
+  - La que falla es `site.test.js`, porque los 9 archivos nuevos (`js/data-mb.js`, `js/mb.js` y las 7
+    páginas `pages/mb*.html`) no están añadidos a git. Pasa al hacer `git add`.
+- **Pruebas nuevas:**
+  - `tests/mb-data.test.js` (13): datos de placas (campos, sin duplicados de chipsets ni de placas,
+    fuentes conocidas, zócalos de `CPU_PLATFORMS` de la misma marca y segmento, series enlazadas con
+    arquitecturas del catálogo de CPU, cada CPU de escritorio y workstation con algún chipset que la
+    admita, valores válidos, placas de ejemplo con su ficha https y la memoria de su plataforma,
+    formatos, cronología y Salón de la Fama en 6 idiomas).
+  - Compatibilidad: 25 combinaciones de las tablas de AMD e Intel. Por ejemplo, Ryzen 5 1600 en B550
+    (no), Ryzen 5 5600X en B350 (BIOS beta), i9-14900K en Z690 (BIOS), Threadripper 7980X en WRX90 (no),
+    Xeon Platinum en W790 (no). También la memoria DDR4/DDR5 en LGA 1700, el aviso de overclocking del
+    A620 y la corrección de memoria de los Raptor Lake K, con su fuente.
+  - `tests/mb-pages.test.js` (11): portada y barra, catálogo con filtros desde la URL y búsqueda, ficha
+    (`?chipset=`) con series, placas, enlaces a CPU y fuentes, comparador (lista aparte y datos
+    guardados hostiles), historia, las dos herramientas, recomendador (todas las CPU de escritorio y
+    workstation × 4 usos × 3 formatos: siempre compatible, como mucho 3 y overclocking cuando se pide;
+    y el recorrido con el foco), Aprender sin WebGL y XP sin tocar lo de GPU y CPU.
+  - `tests/search.test.js` (5): registro en 5 tipos de página sin cargar dos veces ningún archivo, grupos
+    y tipo desde una página de GPU, ir a la ficha correcta (en la página, con Enter, y las URL de
+    segmento), teclado y lector de pantalla en ruso, y 300 búsquedas variadas en menos de 1,5 s.
+  - Barra: la de una sección de placas, los archivos de datos del botón Buscar y la barra al recargar
+    a media página en dos páginas de placas.
+- **Navegador real** (Chrome, Firefox y WebKit; 1440×900 y 390×844; tema claro y oscuro; español y
+  alemán):
+  - Portada y las 25 páginas: 732 comprobaciones.
+  - En las de placas, también la ficha abierta, el comparador con 4 chipsets, las dos herramientas, el
+    recomendador completo y el buscador con «b650».
+  - Por cada una: errores de consola, scroll horizontal, que haya un solo h1 y textos que se salgan de
+    su caja (tarjetas, botones, fichas, chips, paneles).
+  - Resultado: sin errores de consola, sin scroll horizontal y un h1 en todas.
+  - Hubo 2 avisos, ya corregidos y vueltos a revisar (336 comprobaciones de placas sin avisos en los 3
+    motores, y 56 más en ruso):
+    - la etiqueta alemana de la ficha en WebKit móvil;
+    - el recomendador en WebKit, que solo fallaba porque Playwright saltaba de golpe hasta él (calcula
+      la posición con el alto provisional de las secciones, `content-visibility`). Bajando con la rueda,
+      como una persona, funciona en las tres páginas con recomendador. WebKit conserva el alto real de
+      las secciones al salir de la pantalla, así que no hay saltos al leer.
+  - Ruso: las 8 páginas de placas en los 3 motores, sin avisos.
+  - Firefox móvil sigue dando en Gaming el aviso de la precarga AVIF, el de siempre.
+- **Revisión a ojo de las capturas:**
+  - el modelo 3D en Chrome y Firefox, en las tres capas;
+  - la ficha (el texto secundario ya en su línea);
+  - el veredicto y las comprobaciones de las herramientas;
+  - el recomendador en móvil y el buscador agrupado.
+
+**Riesgos**
+- Las tablas de Wikipedia tienen celdas combinadas y se leyeron a mano. Lo que coincide con la tabla
+  oficial de AMD se tomó de AMD.
+- La configuración de la ranura x16 del B650E («1×16 / 2×8») es ambigua en la fuente (sus columnas no
+  suman bien).
+- La compatibilidad final la decide la BIOS de cada placa; la herramienta lo dice en cada resultado.
+- Los formatos que se muestran de cada chipset son los de sus placas de ejemplo de ASUS, no de todos
+  los fabricantes.
+
+**Pendiente**
+- Las notas detalladas de las Fases 0 y 1 no llegaron a este registro (solo la tabla del plan).
