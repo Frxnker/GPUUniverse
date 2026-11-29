@@ -7,7 +7,7 @@
 //   aparte que no depende de VERSION, así la última copia sobrevive a las actualizaciones de la web.
 // - Otros dominios no pasan por aquí (la web no pide nada fuera).
 // Al cambiar la lista PRECACHE o los archivos que se sirven desde la caché, sube VERSION.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `siliconhub-${VERSION}`;
 const NEWS_CACHE = 'siliconhub-news';
 // Cachés con el nombre anterior del sitio: se borran al activarse (ver activate)
@@ -42,6 +42,13 @@ const PRECACHE = [
   'pages/mb-history.html',
   'pages/mb-learn.html',
   'pages/mb-tools.html',
+  'pages/ram.html',
+  'pages/ram-ddr5.html',
+  'pages/ram-ddr4.html',
+  'pages/ram-compare.html',
+  'pages/ram-history.html',
+  'pages/ram-learn.html',
+  'pages/ram-tools.html',
   'manifest.webmanifest',
   'css/style.css',
   'js/i18n.js',
@@ -59,6 +66,8 @@ const PRECACHE = [
   'js/cpu.js',
   'js/data-mb.js',
   'js/mb.js',
+  'js/data-ram.js',
+  'js/ram.js',
   'vendor/three/three-viewer.min.js',
   'assets/fonts/exo-2-latin.woff2',
   'assets/fonts/exo-2-latin-ext.woff2',

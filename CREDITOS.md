@@ -64,6 +64,12 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - Placas base: tablas oficiales de chipsets de AMD (AM5 y AM4), tablas de Wikipedia (chipsets de
   AMD e Intel, zócalos y formatos) y las fichas técnicas de ASUS de las placas de ejemplo, enlazadas
   en cada una; lista en `MB_SOURCES` y `boards` de `js/data-mb.js`.
+- Memoria RAM: las fichas técnicas de Corsair, G.Skill y Crucial de cada kit (enlazadas en cada uno),
+  las fichas de AMD de cada Ryzen (velocidad de la memoria con 2 y 4 módulos), Wikipedia (estándares de
+  JEDEC, formatos, XMP y EXPO, Arrow Lake, Raptor Lake y Alder Lake) y los requisitos oficiales de
+  Microsoft (Windows 11 y Visual Studio 2022), Epic Games (Unreal Engine), LM Studio y las páginas de
+  Steam de Cyberpunk 2077, Baldur’s Gate 3 y Microsoft Flight Simulator 2024; lista en `RAM_SOURCES` de
+  `js/data-ram.js`.
 
 ## Noticias
 
@@ -79,6 +85,14 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - AMD, Radeon, Instinct, FSR, Ryzen, Threadripper y EPYC son marcas de Advanced Micro Devices, Inc.
 - Intel, Arc, Gaudi, XeSS, Core y Xeon son marcas de Intel Corporation.
 - ASUS, ROG, ROG Strix, TUF Gaming y PRIME son marcas de ASUSTeK Computer Inc.
+- Corsair, Vengeance y Dominator son marcas de Corsair Memory, Inc.
+- G.Skill, Trident Z, Ripjaws, Flare X y Aegis son marcas de G.Skill International Enterprise Co., Ltd.
+- Crucial es marca de Micron Technology, Inc.
+- JEDEC es marca de JEDEC Solid State Technology Association; XMP es marca de Intel Corporation y
+  EXPO, de Advanced Micro Devices, Inc.
+- Windows, Visual Studio y Microsoft Flight Simulator son marcas de Microsoft Corporation; Unreal Engine,
+  de Epic Games, Inc.; Steam, de Valve Corporation; Cyberpunk 2077, de CD PROJEKT S.A.; Baldur’s Gate,
+  de Wizards of the Coast LLC.
 - IBM es marca de International Business Machines Corporation.
 - Apple, Mac y MetalFX son marcas de Apple Inc.
 - 3dfx y Voodoo pertenecen a sus respectivos titulares.

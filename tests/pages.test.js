@@ -24,19 +24,37 @@ function visibleTextIssues(document) {
 // learn.html depende de Three.js desde un CDN: si no carga, la página falla (se arregla en la Fase 3)
 const KNOWN = {};
 
+// Cada página se carga una sola vez por idioma y se guarda lo que miran las pruebas de este archivo
+// (errores, claves sin traducir, <html lang> y los textos visibles y accesibles). Las comprobaciones son
+// las mismas que si cada prueba la cargara de nuevo, con muchas menos cargas (una por página e idioma).
+const loaded = new Map();
+function pageResult(page, lang) {
+  const key = `${page}|${lang}`;
+  if (!loaded.has(key)) {
+    loaded.set(key, loadPage(page, { lang }).then(({ document, errors, close }) => {
+      const result = {
+        errors: [...errors],
+        leaked: visibleTextIssues(document),
+        htmlLang: document.documentElement.lang,
+        visible: visibleTexts(document),
+        accessible: accessibleTexts(document)
+      };
+      close();
+      return result;
+    }));
+  }
+  return loaded.get(key);
+}
+
 for (const page of PAGES) {
   test(`${page}: carga sin errores de consola`, { todo: KNOWN[page] }, async () => {
-    const { errors, close } = await loadPage(page, { lang: 'es' });
-    close();
+    const { errors } = await pageResult(page, 'es');
     assert.deepEqual(errors, []);
   });
 
   test(`${page}: sin claves sin traducir en los 6 idiomas y con <html lang> correcto`, { todo: KNOWN[page] }, async () => {
     for (const lang of LANGS) {
-      const { document, errors, close } = await loadPage(page, { lang });
-      const leaked = visibleTextIssues(document);
-      const htmlLang = document.documentElement.lang;
-      close();
+      const { errors, leaked, htmlLang } = await pageResult(page, lang);
       assert.deepEqual({ lang, errors, leaked, htmlLang }, { lang, errors: [], leaked: [], htmlLang: lang });
     }
   });
@@ -58,6 +76,8 @@ function visibleTexts(document) {
   const walker = document.createTreeWalker(document.body, 4);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement.closest('script, style')) continue;
+    // Lo marcado en otro idioma (los títulos originales de las fuentes, con lang="en") no es un resto sin traducir
+    if (node.parentElement.closest('body [lang]')) continue;
     const text = node.textContent.replace(/\s+/g, ' ').trim();
     if (text) texts.add(text);
   }
@@ -75,27 +95,24 @@ function accessibleTexts(document) {
   return texts;
 }
 
-async function untranslated(extract) {
+// field: 'visible' (visibleTexts) o 'accessible' (accessibleTexts), de las cargas guardadas en pageResult
+async function untranslated(field) {
   const leaks = [];
   for (const page of PAGES) {
-    const es = await loadPage(page, { lang: 'es' });
-    const ru = await loadPage(page, { lang: 'ru' });
-    const spanish = extract(es.document);
-    for (const text of extract(ru.document)) {
+    const spanish = (await pageResult(page, 'es'))[field];
+    for (const text of (await pageResult(page, 'ru'))[field]) {
       if (spanish.has(text) && LATIN_WORD.test(text) && !SAME_EVERYWHERE.test(text) && !GPU_NAMES.has(text)) leaks.push(`${page}: ${text.slice(0, 80)}`);
     }
-    es.close();
-    ru.close();
   }
   return leaks;
 }
 
 test('en ruso no queda texto visible en español', async () => {
-  assert.deepEqual(await untranslated(visibleTexts), []);
+  assert.deepEqual(await untranslated('visible'), []);
 });
 
 test('en ruso no quedan etiquetas accesibles en español', async () => {
-  assert.deepEqual(await untranslated(accessibleTexts), []);
+  assert.deepEqual(await untranslated('accessible'), []);
 });
 
 test('las noticias sin red muestran error y botón de reintento, nunca noticias inventadas', async () => {

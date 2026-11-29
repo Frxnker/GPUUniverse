@@ -1,4 +1,4 @@
-// Fase 2a: búsqueda global (Ctrl+K). Encuentra GPU, CPU y placas base desde cualquier página, agrupa
+// Fase 2a: búsqueda global (Ctrl+K). Encuentra GPU, CPU, placas base y RAM desde cualquier página, agrupa
 // los resultados por componente con su tipo visible, lleva a la ficha correcta, se usa con teclado y
 // lector de pantalla y es rápida con todos los datos cargados. Cada componente apunta su buscador en
 // window.SEARCH_PROVIDERS desde su archivo de datos (registro: COMPONENTS de scripts/shell.js).
@@ -30,8 +30,8 @@ const groups = document => [...document.querySelectorAll('#palette-list .palette
 
 test('registro: cada componente con páginas tiene archivo de datos y su buscador se registra solo', async () => {
   const withData = COMPONENTS.filter(c => c.hub).map(c => [c.id, c.data]);
-  assert.deepEqual(withData, [['gpu', 'data.js'], ['cpu', 'data-cpu.js'], ['motherboard', 'data-mb.js']]);
-  for (const page of ['index.html', 'pages/gaming.html', 'pages/cpu-desktop.html', 'pages/mb-tools.html', '404.html']) {
+  assert.deepEqual(withData, [['gpu', 'data.js'], ['cpu', 'data-cpu.js'], ['motherboard', 'data-mb.js'], ['ram', 'data-ram.js']]);
+  for (const page of ['index.html', 'pages/gaming.html', 'pages/cpu-desktop.html', 'pages/mb-tools.html', 'pages/ram-compare.html', '404.html']) {
     const { window, errors, close } = await loadPage(page, { lang: 'es' });
     await window.loadSearchData();
     await delay(20);
@@ -39,12 +39,12 @@ test('registro: cada componente con páginas tiene archivo de datos y su buscado
     const ids = providers.map(p => p.id).sort();
     const fields = providers.filter(p => !(p.type && p.group && typeof p.items === 'function' && typeof p.meta === 'function' && (p.open || p.href)));
     // Ningún archivo de datos se carga dos veces (repetiría sus constantes)
-    const scripts = ['data.js', 'data-cpu.js', 'data-mb.js'].map(f => [...window.document.scripts].filter(s => s.src.endsWith(`/js/${f}`)).length);
+    const scripts = ['data.js', 'data-cpu.js', 'data-mb.js', 'data-ram.js'].map(f => [...window.document.scripts].filter(s => s.src.endsWith(`/js/${f}`)).length);
     close();
     assert.deepEqual(errors, [], page);
-    assert.deepEqual(ids, ['cpu', 'gpu', 'motherboard'], page);
+    assert.deepEqual(ids, ['cpu', 'gpu', 'motherboard', 'ram'], page);
     assert.deepEqual(fields, [], page);
-    assert.deepEqual(scripts, [1, 1, 1], page);
+    assert.deepEqual(scripts, [1, 1, 1, 1], page);
   }
 });
 
@@ -60,6 +60,13 @@ test('desde una página de GPU encuentra CPU y placas base, agrupadas y con su t
   input.value = 'am5';
   input.dispatchEvent(new window.Event('input', { bubbles: true }));
   const am5 = groups(document).map(g => g.label);
+  // Memoria RAM: por velocidad y latencia, y por referencia del fabricante
+  input.value = '6000 cl28';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const ram = groups(document);
+  input.value = 'cmk32gx5m2b6000c30';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const part = groups(document);
   close();
   assert.deepEqual(errors, []);
   assert.equal(cpu[0].label, 'Procesadores');
@@ -71,6 +78,9 @@ test('desde una página de GPU encuentra CPU y placas base, agrupadas y con su t
   assert.deepEqual(gpu[0].items[0], { type: 'GPU', title: 'RTX 4070 Ti' });
   // «am5» está en procesadores y en chipsets: los dos grupos
   assert.ok(am5.includes('Procesadores') && am5.includes('Placas base'));
+  assert.equal(ram[0].label, 'Memoria RAM');
+  assert.deepEqual(ram[0].items[0], { type: 'RAM', title: 'Trident Z5 Neo RGB DDR5-6000 CL28 32 GB' });
+  assert.equal(part[0].items[0].title, 'Vengeance DDR5-6000 CL30 32 GB');
 });
 
 test('al elegir un resultado lleva a su ficha: en la página si se puede y si no, a la página del componente', async () => {
@@ -103,14 +113,25 @@ test('al elegir un resultado lleva a su ficha: en la página si se puede y si no
   await delay(20);
   const providers = Array.from(home.window.SEARCH_PROVIDERS);
   const href = (id, name) => { const p = providers.find(x => x.id === id); return p.href(p.items().find(i => i.name === name)); };
-  const links = [href('cpu', 'Ryzen 7 9800X3D'), href('cpu', 'EPYC 9965'), href('motherboard', 'B650'), href('motherboard', 'WRX90')];
+  const links = [href('cpu', 'Ryzen 7 9800X3D'), href('cpu', 'EPYC 9965'), href('motherboard', 'B650'), href('motherboard', 'WRX90'),
+    href('ram', 'Vengeance DDR5-6000 CL30 32 GB'), href('ram', 'Ripjaws V DDR4-3200 CL16 32 GB'), href('ram', 'Aegis DDR3-1600 CL11 16 GB')];
   home.close();
   assert.deepEqual(links, [
     'pages/cpu-desktop.html?cpu=Ryzen%207%209800X3D',
     'pages/cpu-server.html?cpu=EPYC%209965',
     'pages/mb-desktop.html?chipset=B650',
-    'pages/mb-workstation.html?chipset=WRX90'
+    'pages/mb-workstation.html?chipset=WRX90',
+    'pages/ram-ddr5.html?kit=CMK32GX5M2B6000C30',
+    'pages/ram-ddr4.html?kit=F4-3200C16D-32GVK',
+    'pages/ram-ddr4.html?kit=F3-1600C11D-16GIS'
   ]);
+  // En una página de RAM, el kit se abre allí mismo
+  const ramPage = await loadPage('pages/ram-tools.html', { lang: 'es' });
+  const ramInput = await openAndType(ramPage.window, 'flare x5 16gb');
+  press(ramPage.window, ramInput, 'Enter');
+  const ramTitle = ramPage.document.getElementById('modal-title')?.textContent;
+  ramPage.close();
+  assert.equal(ramTitle, 'G.Skill Flare X5 DDR5-6000 CL30 16 GB');
 });
 
 test('teclado y lector de pantalla: combobox, opciones en grupos con nombre, opción activa y número de resultados', async () => {
@@ -140,7 +161,7 @@ test('rápida con todos los datos cargados: 300 búsquedas variadas en GPU, CPU 
   const { window, close } = await loadPage('pages/levels.html', { lang: 'es' });
   await window.loadSearchData();
   await delay(20);
-  const queries = ['4070', 'rx 7900', 'blackwell', '9800x3d', 'i9 14900k', 'epyc', 'threadripper', 'am5', 'b650', 'z790 d4', 'x', 'r', 'strix', 'lga 1700', 'arc', 'apple m4', 'ryzen 5', 'core ultra', 'w790', 'h610'];
+  const queries = ['4070', 'rx 7900', 'blackwell', '9800x3d', 'i9 14900k', 'epyc', 'threadripper', 'am5', 'b650', 'z790 d4', 'x', 'r', 'strix', 'lga 1700', 'arc', 'apple m4', 'ryzen 5', 'core ultra', 'w790', 'h610', 'ddr5 6000', 'cl30', 'trident', 'cudimm'];
   window.searchAll('calentar índices'); // la primera búsqueda prepara los índices
   const t0 = Date.now();
   let found = 0;

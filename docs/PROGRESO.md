@@ -1169,9 +1169,9 @@ búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
 |---|---|---|---|---|
 | 0 — Estructura y menú | ✅ commit `1637ebc` | Portada con selector de componentes (tarjetas con icono propio; los que faltan, «Próximamente» sin enlace). Barra con selector de componente y, debajo, las secciones del componente actual. Resumen de GPU. Datos por componente. Textos de marca de «GPU» a «hardware». | `scripts/shell.js` (registro de componentes y barra generada), `partials/nav.html`, `partials/footer.html`, `partials/components.html`, `index.html`, `pages/gpu.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `manifest.webmanifest`, `sw.js`, pruebas | URL de GPU intactas (prueba), barra usable con teclado y en móvil, `npm test` en verde, revisión en navegador |
 | 1 — CPU | ✅ commits `1637ebc` y `709c054` (barra al recargar) | Catálogos de escritorio, workstation y servidor con datos reales y fuentes; comparador; historia (cronología y Salón de la Fama); aprender (modelo 3D de CPU con el mismo visor); herramientas; recomendador «¿Qué CPU elegir?»; XP. | `js/data-cpu.js`, `js/cpu.js`, `js/learn-3d.js`, `js/progress.js`, `js/features.js`, `pages/cpu*.html`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Datos verificados (sin cifras inventadas), pruebas de datos y de páginas, revisión en 3 motores, XP sin romper el progreso guardado |
-| 2a — Búsqueda global | ✅ en local, sin commit | Ctrl+K busca en todos los componentes (GPU, CPU y placas), con los resultados agrupados por componente y su tipo visible. Registro: cada componente apunta su buscador desde su archivo de datos, sin tocar el buscador. | `js/features.js`, `js/data.js`, `js/data-cpu.js`, `scripts/shell.js`, `partials/nav.html`, pruebas | Encuentra todo desde cualquier página, teclado y lector de pantalla, rápida con todos los datos |
-| 2 — Placas base | ✅ en local, sin commit | Chipsets de AM5, AM4, LGA 1851, LGA 1700 y workstation (procesadores compatibles, memoria, PCIe, USB, SATA, overclocking, placas de ejemplo), formatos, comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU ↔ placa) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem que la Fase 1 |
-| 3 — RAM | ⬜ | Módulos DDR4/DDR5 (capacidad, velocidad, latencias, voltaje, perfiles XMP/EXPO), comparador, historia (SDRAM → DDR5), aprender (módulo en 3D), herramientas (cuánta RAM y qué velocidad para tu CPU y tu placa, con los datos de la Fase 2) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, … | Ídem |
+| 2a — Búsqueda global | ✅ commit `2759850` | Ctrl+K busca en todos los componentes (GPU, CPU, placas y, desde la Fase 3, RAM), con los resultados agrupados por componente y su tipo visible. Registro: cada componente apunta su buscador desde su archivo de datos, sin tocar el buscador. | `js/features.js`, `js/data.js`, `js/data-cpu.js`, `scripts/shell.js`, `partials/nav.html`, pruebas | Encuentra todo desde cualquier página, teclado y lector de pantalla, rápida con todos los datos |
+| 2 — Placas base | ✅ commit `2759850` | Chipsets de AM5, AM4, LGA 1851, LGA 1700 y workstation (procesadores compatibles, memoria, PCIe, USB, SATA, overclocking, placas de ejemplo), formatos, comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU ↔ placa) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem que la Fase 1 |
+| 3 — RAM | ✅ en local, sin commit | 37 kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial (DIMM, SO-DIMM y CUDIMM; velocidad, tiempos, latencia real, tensión, perfiles XMP/EXPO y arranque JEDEC), generaciones de SDRAM a DDR5, formatos (también CAMM2), comparador, historia, aprender (módulo en 3D), herramientas (cuánta RAM, velocidad oficial para tu CPU y tu placa con 2 o 4 módulos, latencia real) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
 | 4 — Almacenamiento | ⬜ | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
 | 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
 | 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
@@ -1199,9 +1199,92 @@ Las GPU ya tienen el consumo; para la Fase 7 hará falta añadirles el largo de 
 4. **Precio actual: de momento, no.** Solo precio de lanzamiento (y el de referencia del fabricante
    cuando lo publique), con fuente y fecha. Se decidirá más adelante.
 
+**Pendientes del plan** (lo que falta por datos que no se han podido leer o por decidir):
+- **Placas de ejemplo de las placas base: solo de ASUS.** Faltan MSI, Gigabyte y ASRock: sus webs bloquean
+  la descarga automática de las fichas (Fase 2). Sin ellas, los formatos que se muestran de cada chipset
+  son los de las placas de ASUS, y A520, A320, B350 y X370 no tienen ninguna.
+- **Kits de memoria de Kingston:** su web también bloquea la descarga automática (Fase 3). El catálogo de
+  RAM lleva Corsair, G.Skill y Crucial.
+- **Velocidad oficial con 4 módulos en Intel:** solo consta la de Arrow Lake (tabla de Wikipedia); Intel no
+  la da en la ficha de Alder Lake ni de Raptor Lake, y AMD no la da en la de algunos Ryzen 5000.
+- **Largo de las GPU** para «Monta tu PC» (Fase 7), con fuente.
+- **Precio actual** de los componentes (ver la decisión 4).
+
 ---
 
-# Fase 2a — Búsqueda global ✅ y Fase 2 — Placas base ✅ (29/11/2026; en local, sin commit)
+# Fase 0 — Estructura y menú ✅ y Fase 1 — CPU ✅ (29/11/2026; commits `1637ebc` y `709c054`)
+
+Este registro se escribió en la Fase 3, a partir del código y de los dos commits: en su momento solo quedó
+la tabla del plan.
+
+## Fase 0 — Estructura y menú (commit `1637ebc`)
+
+**Qué cambió para quien visita la web**
+- La portada (`index.html`) pasó a ser un menú de componentes: una tarjeta por componente con su icono;
+  los que aún no existen salen como «Próximamente», sin enlace.
+- La barra lleva un selector de componente (botón con menú, usable con teclado y en el menú móvil) y,
+  a continuación, las secciones del componente de la página y las globales (Niveles).
+- La GPU estrenó su resumen, `pages/gpu.html`, con lo que antes era la portada: cabecera, cifras,
+  categorías y recomendador.
+- Los textos de marca pasaron de «GPU» a «hardware» (pie, manifiesto de la app, metadatos).
+
+**Cómo está hecho**
+- Registro `COMPONENTS` en `scripts/shell.js`: id, resumen (`hub`), icono y secciones. `npm run shell`
+  genera con él la barra (`{{compbutton}}`, `{{compmenu}}`, `{{sections}}`) y la cuadrícula de la
+  portada (`{{compgrid}}`, en `partials/components.html`).
+- Las URL de GPU no cambiaron (ver «Decisión de URL»): los identificadores de página del progreso y el
+  logro Explorador siguen igual. Los componentes nuevos usan su prefijo (`cpu-…`).
+- Pruebas ajustadas: `shell.test.js` (barra de GPU y de CPU), `a11y.test.js`, `pages.test.js`,
+  `resilience.test.js`, `storage-migration.test.js` y `helpers/env.js`.
+
+## Fase 1 — CPU (commit `1637ebc`)
+
+**Catálogo** (`js/data-cpu.js`): 76 procesadores de AMD e Intel.
+
+| Segmento | Procesadores | Página |
+|---|---|---|
+| Escritorio | 47 (Ryzen 1000 a 9000, Core de 2.ª a 14.ª generación y Core Ultra 200S) | `pages/cpu-desktop.html` |
+| Workstation | 16 (Threadripper y Threadripper PRO, Xeon W) | `pages/cpu-workstation.html` |
+| Servidor | 13 (EPYC y Xeon) | `pages/cpu-server.html` |
+
+- Por procesador: núcleos e hilos (P y E en los híbridos), frecuencias, cachés, TDP o potencia base y
+  turbo, zócalo, memoria (tipo y velocidad oficial) y canales, gráficos integrados, líneas PCIe en
+  workstation y servidor, y precio de lanzamiento con su mes (72 de 76; uno con precio de referencia
+  posterior del fabricante).
+- `CPU_PLATFORMS`: los 14 zócalos con su tipo de memoria. Es la base de la compatibilidad de las
+  Fases 2 y 3 y de «Monta tu PC».
+- Fuentes: 14 páginas de Wikipedia leídas en su wikitexto (listas de Ryzen, Threadripper, EPYC y de cada
+  arquitectura de Intel). Lo que no se pudo verificar queda a null.
+
+**Páginas**: resumen (`pages/cpu.html`, con el recomendador «¿Qué CPU elegir?»), los tres catálogos,
+comparador (`cpu-compare.html`, lista guardada en `siliconhub-cpu-compare`), historia (15 hitos y 6 CPU en
+el Salón de la Fama), aprender (`cpu-learn.html`) y herramientas (`cpu-tools.html`: «Mejorar mi CPU»,
+«Plataforma y memoria» y «Consumo y refrigeración»).
+
+**Aprender**: modelo 3D de un Ryzen 9 9950X en el mismo visor que la GPU (`data-model="cpu"` en
+`js/learn-3d.js`): tapa (IHS), dos chiplets de núcleos, chip de E/S, sustrato, contactos, condensadores y
+zócalo AM5, con tres capas: «CPU en su zócalo», «Sin tapa (IHS)» y «Fuera del zócalo».
+
+**XP**: ficha de CPU (una vez por modelo), comparación (una vez por combinación), capas 3D, herramientas
+y recomendador con claves «de una sola vez» propias, sin tocar los contadores de los logros de GPU.
+
+**Pruebas nuevas**: `tests/cpu-data.test.js` (9: campos, duplicados, fuentes, zócalos, memoria…) y
+`tests/cpu-pages.test.js` (13: portada y barra, catálogos y filtros, ficha, comparador, historia,
+herramientas, recomendador, aprender sin WebGL y XP).
+
+## Arreglo: barra al recargar a media página (commit `709c054`)
+
+- Problema: al recargar a media página (o al volver atrás desde la caché del navegador), la barra salía
+  transparente sobre el contenido hasta el primer scroll. Chrome restaura la posición antes de que
+  `js/app.js` escuche y no vuelve a avisar.
+- Arreglo: el script de pre-pintado del `<head>` (`partials/head.html`) comprueba la posición en cada
+  fotograma hasta `load`, y `js/app.js` la recalcula al arrancar, en `load` y en `pageshow`.
+- Prueba: `tests/navbar.test.js` (4), con la ventana ya desplazada y sin eventos de scroll. Desde entonces
+  cubre también las páginas nuevas de cada componente.
+
+---
+
+# Fase 2a — Búsqueda global ✅ y Fase 2 — Placas base ✅ (29/11/2026; commit `2759850`)
 
 ## Fase 2a — Búsqueda global (Ctrl+K)
 
@@ -1436,4 +1519,252 @@ dibujadas con CSS. Cada uno cita su fuente.
   los fabricantes.
 
 **Pendiente**
-- Las notas detalladas de las Fases 0 y 1 no llegaron a este registro (solo la tabla del plan).
+- Las notas detalladas de las Fases 0 y 1 se añadieron en la Fase 3 (sección «Fase 0 — Estructura y menú y Fase 1 — CPU», antes de esta).
+- Las placas de ejemplo solo son de ASUS: ver «Pendientes del plan».
+
+---
+
+# Fase 3 — Memoria RAM ✅ (29/11/2026; en local, sin commit)
+
+**Páginas** (prefijo `ram-`, como `cpu-` y `mb-`):
+- `pages/ram.html`: resumen con cifras, categorías, generaciones de SDRAM a DDR5, formatos de módulo,
+  qué son JEDEC, XMP y EXPO, y el recomendador «¿Qué RAM elegir?».
+- `pages/ram-ddr5.html` y `pages/ram-ddr4.html` (DDR4 y la DDR3): catálogos de kits.
+- `pages/ram-compare.html`, `pages/ram-history.html`, `pages/ram-learn.html` y `pages/ram-tools.html`.
+- La tarjeta de RAM de la portada y del selector de la barra ya enlaza. En el pie, «Memoria RAM»,
+  «Comparar memoria RAM» e «Historia de la memoria RAM».
+- La RAM aparece en la búsqueda global (Ctrl+K) solo con su buscador al final de `js/data-ram.js` y su
+  `data` en `COMPONENTS`: no se tocó `js/features.js` para buscar.
+
+**Catálogo** (`js/data-ram.js`): 37 kits, cada uno con la ficha técnica de su fabricante enlazada.
+
+| Tipo | Formato | Kits |
+|---|---|---|
+| DDR5 | DIMM | 20 |
+| DDR5 | CUDIMM | 3 |
+| DDR5 | SO-DIMM | 3 |
+| DDR4 | DIMM | 9 |
+| DDR3 | DIMM | 2 |
+
+- Marcas: Corsair (14), G.Skill (17) y Crucial (6).
+- Por kit:
+  - referencia del fabricante y nombre;
+  - tipo, formato y módulos;
+  - velocidad, latencia CAS y tiempos completos (23 kits: Corsair solo publica el CL);
+  - tensión;
+  - perfiles (XMP con su versión y EXPO);
+  - arranque por defecto sin perfiles (SPD de JEDEC), iluminación y, en Crucial, la densidad del chip.
+- **Calculado, no copiado:**
+  - latencia real (CL × 2000 / MT/s, de 8,89 a 17,14 ns);
+  - ancho de banda con dos canales;
+  - capacidad del kit.
+- **Generaciones** (`RAM_TYPES`), de SDR SDRAM a DDR5: año, velocidades estándar, tensión, contactos
+  del DIMM y del SO-DIMM, prebúsqueda, ancho de banda por módulo y latencias estándar.
+  - DDR3 y DDR4: la tabla de JEDEC que recoge Wikipedia.
+  - DDR5: Wikipedia no tiene esa tabla. Se usa el arranque por defecto (JEDEC) que publica el fabricante
+    de tres kits del catálogo: 4800 CL40, 5600 CL46 y 6400 CL52.
+- **Formatos** (`RAM_FORMATS`): DIMM, SO-DIMM, CUDIMM y CAMM2, con sus medidas y contactos (Wikipedia).
+  - CAMM2 no tiene kits: no se encontró ninguno con ficha legible.
+- **Velocidad oficial de cada procesador según los módulos** (`RAM_CPU_SPEEDS` y `RAM_ARCH_SPEEDS`), para
+  las herramientas, el recomendador y «Monta tu PC»:
+  - **AMD:** la ficha de amd.com de 21 Ryzen, leída modelo a modelo. Da la velocidad con 2x1R, 2x2R,
+    4x1R y 4x2R y la memoria máxima (los 5000 salvo el 5800X3D solo dicen «Up to 3200 MT/s»).
+  - **Intel:**
+    - Arrow Lake: tabla de Wikipedia, también con CUDIMM (6400 MT/s con 2 módulos).
+    - Raptor Lake y Alder Lake: solo la memoria máxima (256 GB tras actualizar la BIOS, 128 GB de serie).
+      La velocidad con 4 módulos no consta y se muestra «—».
+  - Una prueba comprueba que la velocidad con 2 módulos de AMD coincide con la de `js/data-cpu.js`.
+- **Requisitos de memoria de cada uso** (`RAM_USES`), mínimo y recomendado, de las páginas oficiales:
+  - ofimática: Windows 11;
+  - juegos: Cyberpunk 2077, Baldur’s Gate 3 y Microsoft Flight Simulator 2024, en Steam;
+  - programar: Visual Studio 2022;
+  - 3D y juegos: Unreal Engine 5;
+  - IA en local: LM Studio.
+- Sin precios: los fabricantes no publican el de lanzamiento de sus kits.
+
+**Fuentes y cómo se verificaron** (descargando la página, sin ejecutar su JavaScript):
+- **Corsair:**
+  - URL de cada kit en su sitemap de productos;
+  - datos de la tabla «Tech Specs» de su ficha: velocidad, CL, tensión, perfil, arranque SPD, formato,
+    contactos, PMIC e iluminación.
+- **G.Skill:**
+  - listado de cada serie con la llamada que usa su propia web (`ajax.php`);
+  - datos de la página «Specification» de cada kit: velocidad, tiempos y tensión probados, perfil y
+    arranque SPD;
+  - la iluminación, de la descripción del producto.
+- **Crucial:**
+  - datos de la ficha que lleva su página en un JSON: tiempos, arranque JEDEC, perfiles XMP y EXPO y
+    densidad del chip;
+  - la ficha del CP2K16G64C32U5B da como «Default (JEDEC)» los mismos tiempos que su perfil XMP, lo que
+    no es coherente: su arranque se deja a null.
+- **Kingston:** su web devuelve 403 a las descargas automáticas. Se apuntó y se siguió con las otras tres
+  marcas, sin intentar saltarse el bloqueo.
+- **AMD:** fichas de cada Ryzen en amd.com.
+- **Wikipedia** (wikitexto): SDRAM, DDR a DDR5, DIMM, CAMM, Serial presence detect (XMP y EXPO), CAS
+  latency, RDRAM, Multi-channel memory, Arrow Lake, Raptor Lake y Alder Lake.
+- **Requisitos de programas:** Microsoft, Epic Games, LM Studio y las tiendas de Steam (las filas de
+  Windows). Adobe y blender.org bloquean la descarga y DaVinci Resolve no los da en el HTML: se dejaron
+  fuera.
+
+**Compatibilidad de la memoria** (`ramCheckCompat` en `js/data-ram.js`; funciones puras, sin DOM)
+- Comprueba con el procesador (y, si se da, con la placa):
+  - **tipo:** el del procesador y el de la placa; en LGA 1700 se puede indicar si es DDR4 o DDR5;
+  - **formato:** SO-DIMM no cabe en sobremesa; CUDIMM es oficial en Arrow Lake y es aviso en AMD (modo
+    bypass) y en el resto de Intel;
+  - **velocidad:** frente a la oficial con esos módulos. Por encima es overclocking (información); si el
+    chipset no permite overclocking de memoria, aviso;
+  - **perfil:** EXPO o XMP según la plataforma;
+  - **ranuras:** las de la placa;
+  - **capacidad:** el máximo del procesador.
+- También `ramOfficialSpeed`, `ramMaxMemory`, `ramNeed`, `ramLatencyNs` y `ramBandwidth`.
+- En las páginas, `window.RAMCompat.check(kit, cpu, { chipset, modules, boardMemory })`, `official()` y
+  `need()`, pensadas para «Monta tu PC».
+
+**Herramientas** (`pages/ram-tools.html`)
+- **¿Cuánta RAM necesito?:** usos marcables. Da el mínimo y el recomendado de sus programas, con fuente,
+  y el kit más pequeño del catálogo (DDR5 o DDR4) que llega, con ejemplos.
+- **Velocidad para mi CPU y placa:**
+  - procesador, chipset y kit opcionales, 2 o 4 módulos (y la memoria de la placa en LGA 1700);
+  - muestra la velocidad oficial con 2 y 4 módulos, la memoria máxima, si el chipset permite
+    overclocking de memoria y el perfil que conviene;
+  - comprueba el kit punto por punto;
+  - lista los kits del catálogo que encajan, diciendo si van a la velocidad oficial o con su perfil.
+  - La ficha de cada kit enlaza aquí (`?kit=…#speed`).
+- **Latencia real:** tres memorias (velocidad y CL) en nanosegundos y GB/s, con las latencias estándar
+  de JEDEC como atajos.
+
+**Recomendador «¿Qué RAM elegir?»**
+- Pregunta el procesador (de sobremesa), el uso y si se quiere iluminación RGB.
+- Propone hasta 3 kits que pasan la comprobación sin avisos, con al menos la capacidad que recomiendan
+  los programas de ese uso. Orden:
+  1. la capacidad justa;
+  2. en ofimática, los que van a su velocidad sin perfiles;
+  3. el perfil de la plataforma (EXPO en AMD, XMP en Intel);
+  4. la menor latencia real.
+- Los motivos salen de los datos.
+- Con un procesador LGA 1700 recuerda que la memoria depende de la placa.
+
+**Comparador** (`pages/ram-compare.html`): hasta 4 kits.
+- `?kits=` comparte la comparación y `?add=` añade uno a la lista guardada, aparte
+  (`siliconhub-ram-compare`).
+- Veredicto (menor latencia, más ancho de banda, más capacidad y menos tensión), gráfica por métrica y
+  tabla con el mejor valor de cada fila.
+
+**Historia**: 12 hitos (de la SDRAM de 1993 a EXPO Ultra Low Latency de 2026) y 6 memorias en el Salón de
+la Fama, con un módulo dibujado con CSS. Cada uno cita su fuente.
+
+**Aprender** (`pages/ram-learn.html`, `data-model="ram"` en `js/learn-3d.js`)
+- Un DIMM DDR5 de 16 GB de pie en su ranura, sobre un trozo de placa base, con 8 piezas:
+  - placa del módulo con su muesca;
+  - 8 chips;
+  - PMIC con sus bobinas;
+  - SPD;
+  - disipador con barra de luz;
+  - muesca;
+  - 288 contactos;
+  - ranura con pestillos.
+- Tres capas:
+  - módulo completo;
+  - sin disipador: sube y se desvanece;
+  - fuera de la ranura: el módulo sube y los pestillos se abren.
+- Mismo visor que GPU, CPU y placa: selección, encuadre, ajustes de rendimiento y lectura sin WebGL.
+- Las cifras de ejemplo son del kit Crucial Pro DDR5-6000 y del estándar DDR5 de JEDEC.
+
+**XP**
+- Sección nueva, como siempre.
+- Ficha: 5, una vez por kit.
+- Comparación: 10, una vez por combinación.
+- Cada capa 3D: 20, una vez.
+- Cada herramienta: 20 al día.
+- Recomendador: 30 al día, aparte de los demás.
+- Todo con claves «de una sola vez» propias: no cambia el formato guardado ni hace falta migración.
+
+**Otros cambios**
+- **Unidades traducidas:**
+  - Go en francés; ГБ, ГБ/с y нс en ruso;
+  - números con el separador decimal del idioma (133,35 / 133.35 mm).
+- **Fuentes en su idioma original:** los títulos de las fuentes van en inglés, como la página citada, y se
+  marcan con `lang="en"`. La prueba de «nada en español en ruso» ya no cuenta ese texto, que no es un
+  resto sin traducir.
+- **Marcas:** Corsair, G.Skill y Crucial en las etiquetas (con contraste AA en los dos temas) y en el
+  aviso del pie, en 6 idiomas.
+- **Textos:** `CREDITOS.md` (fuentes y marcas) y `README.md`.
+- **Service worker:** `VERSION` `v8`, con las 7 páginas y los 2 scripts nuevos. **Sitemap:** 32 URL.
+
+**Cómo se ha comprobado**
+- **`npm test`: 320 de 321 en unos 50 s** (el criterio es menos de 60 s).
+  - La que falla es `site.test.js`, porque los 9 archivos nuevos de la web (`js/data-ram.js`,
+    `js/ram.js` y las 7 páginas `pages/ram*.html`) no están añadidos a git. Pasa al hacer `git add`.
+  - Con las 7 páginas nuevas, la batería pasó a 80 s. La causa era `tests/pages.test.js`, que cargaba
+    cada página hasta tres veces en el mismo idioma para pruebas distintas.
+  - Ahora la carga una vez por idioma y sus pruebas comparten lo que miran: las mismas 72 pruebas y
+    comprobaciones, con 198 cargas en vez de 363.
+- **Pruebas nuevas:**
+  - `tests/ram-data.test.js` (10):
+    - datos de los kits: campos, sin duplicados de referencia, nombre ni ficha, y ficha en la web de su
+      marca;
+    - fuentes conocidas, también en generaciones, formatos, cronología, Salón de la Fama, requisitos de
+      uso y velocidades por procesador;
+    - valores posibles por generación (velocidad mínima, tensión, tiempos que empiezan por el CL, EXPO y
+      CUDIMM solo en DDR5, arranque JEDEC);
+    - latencias estándar de DDR5 coherentes con los kits citados;
+    - velocidades oficiales que coinciden con `js/data-cpu.js`;
+    - 13 casos de compatibilidad: DDR4 en AM5, LGA 1700 con placa DDR4 o DDR5, SO-DIMM, CUDIMM en
+      Arrow Lake y en AMD, overclocking con y sin permiso del chipset, solo XMP en AMD, ranuras, memoria
+      máxima y DDR3;
+    - capacidad por uso.
+  - `tests/ram-pages.test.js` (12):
+    - portada y barra, resumen, catálogo (orden por latencia, filtros desde la URL, búsqueda, CUDIMM y
+      DDR3) y ficha (`?kit=`);
+    - comparador (lista aparte y datos guardados hostiles) e historia;
+    - las tres herramientas;
+    - recomendador: todas las CPU de sobremesa × 5 usos × 3 opciones de iluminación (siempre encaja,
+      nunca SO-DIMM, con la capacidad del uso, como mucho 3 y con su iluminación) y el recorrido con el
+      foco;
+    - Aprender sin WebGL;
+    - XP sin tocar lo de GPU, CPU y placas.
+  - **Búsqueda global:** RAM en el registro de 6 páginas, grupo y tipo con «6000 cl28», búsqueda por
+    referencia, enlaces a `ram-ddr5`/`ram-ddr4` con `?kit=`, abrir el kit en una página de RAM y
+    búsquedas de RAM en la prueba de rapidez.
+  - **Barra:** la de una sección de RAM y los archivos de datos del botón Buscar, y la barra al recargar
+    a media página en dos páginas de RAM.
+- **Navegador real** (Chrome, Firefox y WebKit; 1440×900 y 390×844; tema claro y oscuro; español y
+  alemán):
+  - la portada y las 32 páginas (RAM, placas, CPU y GPU): 940 comprobaciones;
+  - en las de RAM, también la ficha abierta, el comparador con 4 kits, las tres herramientas, el
+    recomendador completo y el buscador con «ddr5 6000» (grupo «Memoria RAM» primero en todas);
+  - por cada una: errores de consola, scroll horizontal, que haya un solo h1 y textos que se salgan de
+    su caja.
+  - Resultado: sin errores de consola ni scroll horizontal, y un h1 en todas. Solo queda el aviso de
+    siempre de Firefox móvil en Gaming (la precarga AVIF).
+- **Corregido durante la revisión y vuelto a revisar** (portada y páginas de RAM en los 3 motores, también
+  en ruso con WebKit: 420 comprobaciones sin avisos):
+  - la lista de programas de «¿Cuánta RAM?» se salía de su fila en móvil;
+  - «b650» elegía el B650E;
+  - la tabla de generaciones partía las cifras en móvil y no cabía en escritorio;
+  - el módulo 3D levantado se cortaba por arriba.
+- **Revisión a ojo de las capturas:**
+  - el modelo 3D en las tres capas en Chrome, Firefox y WebKit;
+  - la ficha en alemán y móvil;
+  - el recomendador en móvil y tema claro;
+  - la herramienta de velocidad;
+  - la tabla de generaciones.
+
+**Riesgos**
+- **Corsair** solo publica el CL: sus kits no tienen los demás tiempos («—»), aunque la latencia real sí
+  se calcula.
+- **Velocidad con 4 módulos:** no consta en Intel (salvo Arrow Lake) ni en los Ryzen 5000 menos el
+  5800X3D. La tabla de Arrow Lake tiene huecos (1 módulo por canal de dos caras): con 2 módulos se usa la
+  velocidad oficial del procesador.
+- **Latencias estándar de DDR5:** salen del arranque por defecto que publica el fabricante de tres kits, no
+  del documento de JEDEC (de pago).
+- **Capacidad recomendada:** es la del programa más exigente de cada uso (en juegos, 32 GB por Microsoft
+  Flight Simulator 2024). La web dice qué programa la marca.
+- **Fichas raras:**
+  - el SO-DIMM de G.Skill dice tener XMP 3.0, pero su velocidad es la de su arranque;
+  - el arranque del CP2K16G64C32U5B de Crucial no es coherente y queda a null.
+
+**Pendiente**
+- Kits de Kingston (web bloqueada) y de CAMM2 (sin ficha legible).
+- Velocidad oficial con 4 módulos en Intel.
+- Las placas de ejemplo de MSI, Gigabyte y ASRock: ver «Pendientes del plan».

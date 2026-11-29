@@ -78,8 +78,8 @@ test('portada: una tarjeta con enlace por componente disponible y «Próximament
   const h1 = document.querySelectorAll('h1').length;
   close();
   assert.deepEqual(errors, []);
-  assert.deepEqual(links, ['pages/gpu.html', 'pages/cpu.html', 'pages/mb.html']);
-  assert.equal(soon.length, 4, 'RAM, almacenamiento, fuente/caja/refrigeración y Monta tu PC');
+  assert.deepEqual(links, ['pages/gpu.html', 'pages/cpu.html', 'pages/mb.html', 'pages/ram.html']);
+  assert.equal(soon.length, 3, 'almacenamiento, fuente/caja/refrigeración y Monta tu PC');
   assert.equal(soonLinks, 0);
   assert.equal(icons, cards, 'cada tarjeta lleva su icono');
   assert.equal(badge, 'Demnächst');

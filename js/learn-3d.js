@@ -1,14 +1,15 @@
-// ===== VISOR 3D DE UNA GPU, UNA CPU O UNA PLACA BASE (pages/learn.html, cpu-learn.html y mb-learn.html) =====
+// ===== VISOR 3D DE UNA GPU, UNA CPU, UNA PLACA BASE O UN MÓDULO DE MEMORIA (pages/learn.html, cpu-learn.html,
+// mb-learn.html y ram-learn.html) =====
 // Script clásico: prepara los textos y la lista de piezas, comprueba WebGL y solo entonces carga
 // Three.js (módulo ES local en vendor/three). Sin WebGL, las piezas se pueden leer igualmente.
-// El modelo sale de data-model en #learn-section: "gpu" (por defecto), "cpu" o "mb". Todos comparten la
+// El modelo sale de data-model en #learn-section: "gpu" (por defecto), "cpu", "mb" o "ram". Todos comparten la
 // escena, las capas, la selección de piezas, el encuadre de la cámara y los ajustes de rendimiento.
 (function () {
   const section = document.getElementById('learn-section');
   const container = document.getElementById('canvas-container');
   if (!section || !container) return;
 
-  const MODEL = ['cpu', 'mb'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
+  const MODEL = ['cpu', 'mb', 'ram'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
   const T = key => window.tr(key, '');
   const THREE_URL = new URL('../vendor/three/three-viewer.min.js', document.currentScript.src).href;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -71,6 +72,25 @@
   // Capa de cada pieza de la placa: el VRM, el M.2 y el chipset quedan debajo de sus disipadores
   const MB_PART_LAYER = { vrm: 'mb-bare', m2: 'mb-bare', chipset: 'mb-bare' };
 
+  // Piezas del módulo de memoria. Las cifras de ejemplo son del kit Crucial Pro DDR5-6000 de
+  // js/data-ram.js (CP2K16G60C36U5B, según su ficha: módulos de 16 GB con chips de 16 Gbit, 1,35 V con el
+  // perfil y entrada de 5 V) y del estándar DDR5 de JEDEC (DIMM de 288 contactos y 133,35 mm; SPD de
+  // 1024 bytes en un bus I3C). `v:` es una clave traducible de ram_learn.val; el resto se muestra tal cual.
+  const RAM_PARTS = {
+    pcb: [['format', { v: 'pcb_format' }], ['function', { v: 'pcb_function' }]],
+    chips: [['type', 'DDR5'], ['density', '16 Gbit'], ['count', { v: 'chips_count' }], ['function', { v: 'chips_function' }]],
+    pmic: [['input', '5 V'], ['output', { v: 'pmic_output' }], ['function', { v: 'pmic_function' }]],
+    spd: [['bus', 'I3C'], ['size', '1024 B'], ['function', { v: 'spd_function' }]],
+    heatsink: [['function', { v: 'hs_function' }]],
+    notch: [['function', { v: 'notch_function' }]],
+    contacts: [['pins', '288'], ['function', { v: 'contacts_function' }]],
+    slot: [['type', 'DIMM DDR5'], ['function', { v: 'slot_function' }]]
+  };
+  const RAM_EXAMPLES = ['chips', 'pmic', 'spd', 'contacts'];
+  // Capa de cada pieza del módulo: el disipador tapa los chips, el PMIC y el SPD; los contactos y la muesca
+  // solo se ven con el módulo fuera de la ranura
+  const RAM_PART_LAYER = { heatsink: 'ram-full', slot: 'ram-full', notch: 'ram-out', contacts: 'ram-out' };
+
   // Lo que cambia entre modelos en los paneles: piezas, capas y claves de texto. Las claves se
   // escriben enteras (sin prefijo variable) para que las pruebas de traducciones las encuentren.
   const UI = MODEL === 'cpu'
@@ -91,6 +111,15 @@
       stat: key => T(`mb_learn.stat.${key}`),
       val: key => T(`mb_learn.val.${key}`),
       note: () => T('mb_learn.example_note')
+    }
+    : MODEL === 'ram' ? {
+      parts: RAM_PARTS, examples: RAM_EXAMPLES, partLayer: RAM_PART_LAYER,
+      firstLayer: 'ram-full', partDefault: 'ram-bare',
+      title: id => T(`ram_learn.parts.${id}.title`),
+      desc: id => T(`ram_learn.parts.${id}.desc`),
+      stat: key => T(`ram_learn.stat.${key}`),
+      val: key => T(`ram_learn.val.${key}`),
+      note: () => T('ram_learn.example_note')
     }
     : {
       parts: PARTS, examples: RTX_5090_EXAMPLES, partLayer: PART_LAYER,
@@ -263,12 +292,14 @@
     // Medidas de cada modelo: posición de la cámara al empezar, radio de la esfera que lo contiene
     // (para la cámara de la sombra), altura del modelo y del suelo, y cuánto se aleja la cámara en
     // pantallas verticales (la tarjeta mide 16 × 8; la CPU, con su trozo de placa base, 10 × 10; la placa
-    // base, 12,2 × 15,25)
+    // base, 12,2 × 15,25; el módulo de memoria, 13,3 × 3,1, de pie en su ranura sobre un trozo de placa de 16 × 6)
     const SCENE = MODEL === 'cpu'
       ? { cameraHome: [9.5, 9.5, 11.5], radius: 7.8, groupY: -0.5, floorY: -0.66, portrait: 0.9, portraitMax: 1.8 }
       : MODEL === 'mb'
         ? { cameraHome: [12, 15.5, 16.5], radius: 10.4, groupY: -0.4, floorY: -0.52, portrait: 1.0, portraitMax: 2.2 }
-        : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
+        : MODEL === 'ram'
+          ? { cameraHome: [7, 8.5, 17], radius: 11, groupY: -2.2, floorY: -2.36, portrait: 1.2, portraitMax: 2.6 }
+          : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
     const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
     const CAMERA_HOME = SCENE.cameraHome;
 
@@ -375,12 +406,14 @@
     // en la CPU, la tapa) son transparentes desde el principio (con opacidad 1): así no hay que
     // recompilar shaders.
     // LAYER_OF: capa (grupo) de cada pieza; las que no salen van en la base (la PCB o la placa base).
-    // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista).
+    // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista). En el
+    // módulo de memoria, «mod» es el módulo (sale de la ranura) y «hs», su disipador, que va dentro.
     const LAYER_OF = MODEL === 'cpu'
       ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
       : MODEL === 'mb' ? { heatsink: 'hs' }
-        : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
-    const FADES = MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : ['heatsink', 'shroud', 'fan'];
+        : MODEL === 'ram' ? { heatsink: 'hs', pcb: 'mod', chips: 'mod', pmic: 'mod', spd: 'mod', notch: 'mod', contacts: 'mod' }
+          : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
+    const FADES = MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : ['heatsink', 'shroud', 'fan'];
     const partMats = {};
     const accentMats = [];
     const accent = new THREE.Color();
@@ -406,13 +439,18 @@
       ? { base: new THREE.Group(), pkg: new THREE.Group(), ihs: new THREE.Group() }
       : MODEL === 'mb'
         ? { base: new THREE.Group(), hs: new THREE.Group(), build: new THREE.Group() }
-        : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
+        : MODEL === 'ram'
+          ? { base: new THREE.Group(), mod: new THREE.Group(), hs: new THREE.Group() }
+          : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
     const BASE_LAYER = MODEL === 'gpu' ? 'pcb' : 'base';
     if (MODEL === 'cpu') {
       layers.pkg.add(layers.ihs);
       modelGroup.add(layers.base, layers.pkg);
     } else if (MODEL === 'mb') {
       modelGroup.add(layers.base, layers.hs, layers.build);
+    } else if (MODEL === 'ram') {
+      layers.mod.add(layers.hs);
+      modelGroup.add(layers.base, layers.mod);
     } else {
       modelGroup.add(layers.pcb, layers.heatsink, layers.shroud);
     }
@@ -1387,7 +1425,224 @@
       };
     }
 
-    const model = MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : await buildGpu();
+    // ===== Modelo del módulo de memoria =====
+    // Un DIMM DDR5 de pie en su ranura, sobre un trozo de placa base. Medidas en unidades de la escena
+    // (1 ≈ 10 mm): el módulo mide 13,3 × 3,1 (133,35 × 31,25 mm, el DIMM de JEDEC). x a lo largo del
+    // módulo, y hacia arriba (la cara de la placa base está en y = 0) y z de una cara a otra, con los chips
+    // en la cara z > 0. Capas: la placa base con la ranura y sus pestillos, que se abren al sacar el
+    // módulo; el módulo, que sale de la ranura, y su disipador, que sube y se desvanece.
+    async function buildRam() {
+      const LEN = 13.335, HGT = 3.125, THK = 0.12;
+      const SEAT = 0.32;                  // lo que entra en la ranura
+      const NOTCH = { x: -0.45, w: 0.22, h: 0.42 };
+      const FACE = THK / 2;
+      const CHIPS_X = [-5.85, -4.4, -2.95, -1.5, 1.5, 2.95, 4.4, 5.85];
+      layers.latchL = new THREE.Group();
+      layers.latchR = new THREE.Group();
+      layers.latchL.position.set(-7.25, 0.05, 0);
+      layers.latchR.position.set(7.25, 0.05, 0);
+      layers.base.add(layers.latchL, layers.latchR);
+
+      // ----- Texturas: la placa base (pistas y serigrafía) y la cara del módulo -----
+      function boardTexture(S) {
+        const X0 = -8, Z0 = -3, W = 16, D = 6;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(W * S);
+        canvas.height = Math.round(D * S);
+        const g = canvas.getContext('2d');
+        g.setTransform(S, 0, 0, S, -X0 * S, -Z0 * S);
+        g.fillStyle = '#101512';
+        g.fillRect(X0, Z0, W, D);
+        g.lineCap = g.lineJoin = 'round';
+        g.strokeStyle = '#1d2a23';
+        g.lineWidth = 0.018;
+        // Bus de memoria: muchas pistas paralelas que llegan a la ranura desde un lado
+        for (let k = 0; k < 40; k++) {
+          const x = -7 + k * 0.33;
+          g.beginPath(); g.moveTo(x, -2.8); g.lineTo(x, -0.9); g.lineTo(x + 0.3, -0.6); g.stroke();
+          g.beginPath(); g.moveTo(x + 0.1, 2.8); g.lineTo(x + 0.1, 0.9); g.lineTo(x + 0.35, 0.65); g.stroke();
+        }
+        g.strokeStyle = g.fillStyle = '#c9d1c8';
+        g.lineWidth = 0.02;
+        g.strokeRect(-7.25, -0.45, 14.5, 0.9);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const label = (str, x, z, size, weight = 'normal', family = 'monospace') => {
+          g.font = `${weight} ${Math.max(6, Math.round(size * S))}px ${family}`;
+          g.fillText(str, (x - X0) * S, (z - Z0) * S);
+        };
+        label('DDR5_A2', -5.6, 1.1, 0.2);
+        label('SILICONHUB', 4.6, 2.2, 0.36, 'bold', '"Exo 2", sans-serif');
+        return canvas;
+      }
+      function moduleTexture(S) {
+        const X0 = -LEN / 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(LEN * S);
+        canvas.height = Math.round(HGT * S);
+        const g = canvas.getContext('2d');
+        // y del lienzo hacia abajo: se dibuja con la y del módulo (0 abajo, HGT arriba)
+        g.setTransform(S, 0, 0, -S, -X0 * S, HGT * S);
+        g.fillStyle = '#123a28';
+        g.fillRect(X0, 0, LEN, HGT);
+        g.strokeStyle = '#1d5a3e';
+        g.lineWidth = 0.02;
+        // Pistas de la misma longitud: de los contactos a cada chip, con meandros
+        for (let k = 0; k < 120; k++) {
+          const x = X0 + 0.4 + k * ((LEN - 0.8) / 120);
+          if (Math.abs(x - NOTCH.x) < 0.25) continue;
+          g.beginPath();
+          g.moveTo(x, 0.35);
+          g.lineTo(x, 0.7 + (k % 5) * 0.05);
+          g.stroke();
+        }
+        g.strokeStyle = '#c9d1c8';
+        g.fillStyle = '#c9d1c8';
+        g.lineWidth = 0.015;
+        CHIPS_X.forEach(x => g.strokeRect(x - 0.62, 1.35, 1.24, 1.15));
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const label = (str, x, y, size, weight = 'normal', family = 'monospace') => {
+          g.font = `${weight} ${Math.max(6, Math.round(size * S))}px ${family}`;
+          g.fillText(str, (x - X0) * S, (HGT - y) * S);
+        };
+        label('SILICONHUB · DDR5 · 16GB 1Rx8', 3.2, 2.85, 0.13);
+        label('PMIC', 0, 2.95, 0.12);
+        return canvas;
+      }
+      const maxAniso = Math.min(Q.anisotropy, renderer.capabilities.getMaxAnisotropy());
+      const texture = canvas => {
+        const t = new THREE.CanvasTexture(canvas);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        return t;
+      };
+      try { await document.fonts.ready; } catch (e) { /* sin fuentes: se usan las del sistema */ }
+      await yieldToMain();
+      const boardMap = texture(boardTexture(Q.texScale * 0.6));
+      const moduleMap = texture(moduleTexture(Q.texScale));
+      [boardMap, moduleMap].forEach(t => renderer.initTexture(t));
+      await yieldToMain();
+
+      // ----- Placa base (decoración) con componentes SMD -----
+      const boardShape = roundRect(new THREE.Shape(), -8, -3, 8, 3, 0.2);
+      const boardGeo = slab(boardShape, 0.14, 0.01, 8).translate(0, -0.14, 0);
+      const bPos = boardGeo.attributes.position, bUv = boardGeo.attributes.uv;
+      for (let i = 0; i < bUv.count; i++) bUv.setXY(i, (bPos.getX(i) + 8) / 16, 1 - (bPos.getZ(i) + 3) / 6);
+      addStatic(new THREE.Mesh(boardGeo, [mat('board', 0xffffff, 0.8, 0.1, { map: boardMap }), mat('board', 0x2b3528, 0.75, 0.05)]));
+      const smd = [];
+      for (let tries = 0; tries < 600 && smd.length < 90; tries++) {
+        const x = -7.7 + rand() * 15.4, z = -2.7 + rand() * 5.4;
+        if (Math.abs(z) < 0.75 || Math.abs(x) > 7.75) continue;
+        smd.push([x, 0.022, z, rand() < 0.5 ? Math.PI / 2 : 0]);
+      }
+      instances(null, box(0.1, 0.045, 0.05), mat('board', 0x8b6b42, 0.45, 0.2), smd);
+
+      // ----- Ranura DIMM: cuerpo, canal, llave y pestillos (que se abren girando hacia fuera) -----
+      const slotMat = mat('slot', 0x1b1d21, 0.55, 0.08);
+      add('slot', new THREE.Mesh(box(14.2, 0.85, 0.62), slotMat), [0, 0.425, 0]);
+      add('slot', new THREE.Mesh(box(13.6, 0.02, 0.16), mat('slot', 0x050505, 0.8, 0)), [0, 0.855, 0]);
+      add('slot', new THREE.Mesh(box(0.18, 0.4, 0.16), slotMat), [NOTCH.x, 0.68, 0]);
+      const latchMat = mat('slot', 0x2b2f35, 0.45, 0.15);
+      const latchL = add('slot', new THREE.Mesh(rbox(0.36, 1.35, 0.7, 0.04), latchMat), [-0.05, 0.62, 0]);
+      const latchR = add('slot', new THREE.Mesh(rbox(0.36, 1.35, 0.7, 0.04), latchMat), [0.05, 0.62, 0]);
+      layers.latchL.add(latchL);
+      layers.latchR.add(latchR);
+
+      await yieldToMain();
+      // ----- Módulo: PCB con la muesca, contactos, chips, PMIC, SPD y componentes pequeños -----
+      // La placa se dibuja en el plano x-y (y hacia arriba) y se extruye en z; abajo, su muesca
+      const pcbShape = new THREE.Shape();
+      const x0 = -LEN / 2, x1 = LEN / 2;
+      pcbShape.moveTo(x0, 0.18);
+      pcbShape.lineTo(x0 + 0.12, 0);
+      pcbShape.lineTo(NOTCH.x - NOTCH.w / 2, 0);
+      pcbShape.lineTo(NOTCH.x - NOTCH.w / 2, NOTCH.h);
+      pcbShape.absarc(NOTCH.x, NOTCH.h, NOTCH.w / 2, Math.PI, 0, true);
+      pcbShape.lineTo(NOTCH.x + NOTCH.w / 2, 0);
+      pcbShape.lineTo(x1 - 0.12, 0);
+      pcbShape.lineTo(x1, 0.18);
+      // Las dos entallas de los lados, donde enganchan los pestillos
+      pcbShape.lineTo(x1, 0.55);
+      pcbShape.lineTo(x1 - 0.14, 0.62);
+      pcbShape.lineTo(x1 - 0.14, 0.9);
+      pcbShape.lineTo(x1, 0.97);
+      pcbShape.lineTo(x1, HGT);
+      pcbShape.lineTo(x0, HGT);
+      pcbShape.lineTo(x0, 0.97);
+      pcbShape.lineTo(x0 + 0.14, 0.9);
+      pcbShape.lineTo(x0 + 0.14, 0.62);
+      pcbShape.lineTo(x0, 0.55);
+      pcbShape.closePath();
+      const pcbGeo = new THREE.ExtrudeGeometry(pcbShape, { depth: THK, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -FACE);
+      const pPos = pcbGeo.attributes.position, pUv = pcbGeo.attributes.uv;
+      for (let i = 0; i < pUv.count; i++) pUv.setXY(i, (pPos.getX(i) - x0) / LEN, pPos.getY(i) / HGT);
+      const Y0 = 0.86 - SEAT; // borde de abajo del módulo dentro de la ranura
+      add('pcb', new THREE.Mesh(pcbGeo, [mat('pcb', 0xffffff, 0.7, 0.1, { map: moduleMap }), mat('pcb', 0x16402b, 0.7, 0.05)]), [0, Y0, 0]);
+      // Marco de la muesca (pieza «notch»): los dos lados y el arco, en las dos caras
+      const notchMat = mat('notch', 0x0e2a1e, 0.7, 0.05);
+      [FACE + 0.004, -FACE - 0.004].forEach(z => {
+        add('notch', new THREE.Mesh(box(0.035, NOTCH.h, 0.008), notchMat), [NOTCH.x - NOTCH.w / 2 - 0.018, Y0 + NOTCH.h / 2, z]);
+        add('notch', new THREE.Mesh(box(0.035, NOTCH.h, 0.008), notchMat), [NOTCH.x + NOTCH.w / 2 + 0.018, Y0 + NOTCH.h / 2, z]);
+        add('notch', new THREE.Mesh(box(NOTCH.w + 0.07, 0.035, 0.008), notchMat), [NOTCH.x, Y0 + NOTCH.h + NOTCH.w / 2 + 0.018, z]);
+      });
+      // Contactos: 144 por cara (288 en total), a los dos lados de la muesca
+      const pins = [];
+      const PITCH = (LEN - 0.5) / 146;
+      for (let k = 0; k < 146; k++) {
+        const x = x0 + 0.25 + (k + 0.5) * PITCH;
+        if (Math.abs(x - NOTCH.x) < NOTCH.w / 2 + PITCH * 0.6) continue;
+        pins.push([x, Y0 + 0.17, FACE + 0.003], [x, Y0 + 0.17, -FACE - 0.003]);
+      }
+      instances('contacts', box(PITCH * 0.62, 0.3, 0.006), mat('contacts', 0xd9ad4f, 0.22, 1), pins.slice(0, 288));
+      // Ocho chips DRAM en la cara delantera (16 GB = 8 × 16 Gbit), cuatro a cada lado del PMIC
+      instances('chips', rbox(1.1, 1.0, 0.11, 0.015), mat('chips', 0x15161a, 0.4, 0.25), CHIPS_X.map(x => [x, Y0 + 1.92, FACE + 0.055]));
+      // PMIC y sus bobinas y condensadores, en el centro y arriba; el SPD, debajo
+      add('pmic', new THREE.Mesh(rbox(0.55, 0.5, 0.09, 0.015), mat('pmic', 0x101114, 0.4, 0.3)), [0, Y0 + 2.45, FACE + 0.045]);
+      instances('pmic', rbox(0.3, 0.3, 0.1, 0.02), mat('pmic', 0x3a3d44, 0.5, 0.5), [[-0.5, Y0 + 2.45, FACE + 0.05], [0.5, Y0 + 2.45, FACE + 0.05]]);
+      add('spd', new THREE.Mesh(rbox(0.32, 0.26, 0.06, 0.01), mat('spd', 0x15161a, 0.45, 0.2)), [0, Y0 + 1.55, FACE + 0.03]);
+      const passives = [];
+      for (let k = 0; k < 44; k++) {
+        const x = x0 + 0.5 + k * ((LEN - 1) / 44);
+        if (Math.abs(x - NOTCH.x) < 0.3) continue;
+        passives.push([x, Y0 + 0.62, FACE + 0.02]);
+      }
+      instances(null, box(0.1, 0.05, 0.04), mat('mod', 0x8b6b42, 0.45, 0.2), passives, 'mod');
+
+      await yieldToMain();
+      // ----- Disipador (pieza «heatsink», capa que se desvanece): dos chapas y la barra de luz -----
+      const alu = mat('heatsink', 0x3a3f46, 0.38, 0.85);
+      const aluLight = mat('heatsink', 0x7c838d, 0.32, 0.9);
+      [FACE + 0.16, -FACE - 0.16].forEach(z => {
+        add('heatsink', new THREE.Mesh(rbox(13.0, 2.6, 0.08, 0.03), alu), [0, Y0 + 1.98, z]);
+        add('heatsink', new THREE.Mesh(box(11.8, 0.05, 0.02), aluLight), [0, Y0 + 1.15, z + Math.sign(z) * 0.045]);
+      });
+      add('heatsink', new THREE.Mesh(rbox(13.0, 0.3, 0.46, 0.06), alu), [0, Y0 + 3.35, 0]);
+      add('heatsink', new THREE.Mesh(box(12.4, 0.06, 0.26), accentMat('heatsink')), [0, Y0 + 3.52, 0]);
+
+      return {
+        // Capas: el disipador sube y se desvanece; el módulo sale de la ranura (y los pestillos se abren)
+        anim: {
+          hs: { group: layers.hs, lift: 1.6, fade: true, mats: partMats.heatsink },
+          mod: { group: layers.mod, lift: 3.3 },
+          latchL: { group: layers.latchL, hinge: 0.45 },
+          latchR: { group: layers.latchR, hinge: -0.45 }
+        },
+        targets: mode => {
+          const out = mode === 'ram-out' ? 1 : 0;
+          return { hs: mode === 'ram-full' ? 0 : 1, mod: out, latchL: out, latchR: out };
+        },
+        shown: (id, mode) => id !== 'heatsink' || mode === 'ram-full',
+        focusDir: {
+          pcb: [0.25, 0.55, 1], chips: [0.2, 0.35, 1], pmic: [0.1, 0.45, 1], spd: [0.1, 0.3, 1], heatsink: [0.3, 0.6, 1],
+          notch: [0.1, 0.2, 1], contacts: [0.15, 0.15, 1], slot: [0.35, 0.9, 0.8]
+        }
+      };
+    }
+
+    const model = MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : MODEL === 'ram' ? await buildRam() : await buildGpu();
 
     // Caja de cada pieza en reposo y en coordenadas del modelo: con ella se encuadra la cámara
     modelGroup.updateMatrixWorld(true);

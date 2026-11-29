@@ -4,10 +4,10 @@
 ![Versión](https://img.shields.io/badge/versión-2.0.0-19e6b4)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-Guía del hardware de PC: tarjetas gráficas, procesadores y placas base, cada uno con catálogo,
-comparador, historia, un visor 3D de sus piezas, calculadoras y recomendador. Está en 6 idiomas,
-funciona sin conexión y no necesita compilar nada. RAM, almacenamiento, fuentes, refrigeración y cajas
-llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
+Guía del hardware de PC: tarjetas gráficas, procesadores, placas base y memoria RAM, cada uno con
+catálogo, comparador, historia, un visor 3D de sus piezas, calculadoras y recomendador. Está en 6
+idiomas, funciona sin conexión y no necesita compilar nada. Almacenamiento, fuentes, refrigeración y
+cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
 **Web publicada:** <https://frxnker.github.io/GPUUniverse/>
 
@@ -62,11 +62,27 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 - **Herramientas**: compatibilidad procesador ↔ placa (zócalo, chipset, BIOS y memoria) y qué
   procesadores admite tu placa.
 
+### Memoria RAM
+
+- **Resumen** (`pages/ram.html`) con las generaciones de SDRAM a DDR5 (velocidades, tensión,
+  contactos y latencias estándar de JEDEC), los formatos (DIMM, SO-DIMM, CUDIMM y CAMM2), qué son
+  JEDEC, XMP y EXPO y el recomendador «¿Qué RAM elegir?» (procesador, uso e iluminación).
+- **Catálogo de kits** con la ficha de su fabricante: DDR5 (`ram-ddr5.html`) y DDR4 con DDR3
+  (`ram-ddr4.html`), de Corsair, G.Skill y Crucial. Ficha (`?kit=`) con capacidad, tiempos, latencia
+  real en nanosegundos, ancho de banda, tensión, perfiles, arranque por defecto (JEDEC) y plataformas.
+- **Comparador** de hasta 4 kits (`?kits=`), con su propia lista guardada.
+- **Historia**: cronología de la SDRAM de 1993 a EXPO Ultra Low Latency y Salón de la Fama.
+- **Aprender**: modelo 3D de un módulo DDR5 en su ranura (chips, PMIC, SPD, disipador, muesca y
+  contactos), sin disipador o fuera de la ranura.
+- **Herramientas**: cuánta RAM piden los programas de cada uso (según sus requisitos oficiales), la
+  velocidad oficial de tu procesador con 2 o 4 módulos y si un kit encaja con tu procesador y tu placa,
+  y la latencia real de cualquier memoria.
+
 ### Para toda la web
 
 - **Niveles**: experiencia, logros, retos diarios y colores de LED desbloqueables. El progreso se
   guarda en el navegador.
-- **Buscador rápido** (Ctrl+K) de GPU, CPU y placas base a la vez, con los resultados agrupados por
+- **Buscador rápido** (Ctrl+K) de GPU, CPU, placas base y RAM a la vez, con los resultados agrupados por
   componente; favoritas, recientes y bandeja de comparación.
 - **Noticias** de TechPowerUp, Tom's Hardware, Wccftech y PC Gamer, con «Actualizado hace…». Las
   recoge cada 3 horas una GitHub Action y se sirven desde el propio sitio (`news.json`): el
@@ -90,6 +106,11 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 - **Placas base:** el catálogo es por chipset (`MB_DATA_META` y `MB_SOURCES` de `js/data-mb.js`). Lo
   que depende de cada placa (formato, ranuras, número de M.2) sale de placas de ejemplo con el
   enlace a su ficha técnica. Sin precios: el chipset no se vende suelto.
+- **Memoria RAM:** cada kit enlaza a la ficha técnica de su fabricante (`RAM_DATA_META` y
+  `RAM_SOURCES` de `js/data-ram.js`). La latencia real se calcula (CL × 2000 / MT/s). La velocidad
+  oficial con 2 y 4 módulos sale de la ficha de AMD de cada Ryzen y, en Intel, de Wikipedia (solo
+  Arrow Lake la da). Sin precios: los fabricantes no publican el de lanzamiento. Kingston no está
+  porque su web bloquea la descarga automática de las fichas.
 
 ## Tecnología
 
@@ -115,7 +136,7 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 ├── index.html, 404.html        Portada (menú de componentes) y página de error
 ├── pages/                      gpu.html y las secciones de GPU (gaming.html, compare.html…, con sus
 │                               URL de siempre), cpu*.html (procesadores), mb*.html (placas
-│                               base) y levels.html
+│                               base), ram*.html (memoria) y levels.html
 ├── partials/                   Bloques comunes (cabecera, barra, pie, modal, noticias, metadatos)
 ├── css/style.css               Estilos (índice de secciones al principio)
 ├── js/                         i18n, datos, lógica común y un script por página
@@ -182,8 +203,8 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
 - **Textos:** en `js/i18n.js`, siempre en los 6 idiomas con las mismas claves.
   - El título y la descripción de cada página están en `meta.*`.
   - `npm run shell` los usa también para el HTML y los metadatos para compartir.
-- **Datos:** GPUs en `js/data.js`, CPUs en `js/data-cpu.js` y chipsets de placa base en
-  `js/data-mb.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en `null`
+- **Datos:** GPUs en `js/data.js`, CPUs en `js/data-cpu.js`, chipsets de placa base en
+  `js/data-mb.js` y kits de memoria en `js/data-ram.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en `null`
   (se muestra como pendiente).
 - **Componentes de la barra y de la portada:** en el registro `COMPONENTS` de `scripts/shell.js`
   (resumen, secciones, archivo de datos e icono). Un componente sin páginas sale como «Próximamente»;

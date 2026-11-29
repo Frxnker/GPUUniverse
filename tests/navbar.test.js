@@ -21,7 +21,7 @@ async function loadScrolled(page, initialY) {
 
 test('cargada con scrollY > 60, la barra sale con «scrolled» sin ningún evento de scroll', async () => {
   const bad = [];
-  for (const page of ['index.html', 'pages/gaming.html', 'pages/gpu.html', 'pages/cpu-desktop.html', 'pages/cpu-compare.html', 'pages/mb-desktop.html', 'pages/mb-tools.html']) {
+  for (const page of ['index.html', 'pages/gaming.html', 'pages/gpu.html', 'pages/cpu-desktop.html', 'pages/cpu-compare.html', 'pages/mb-desktop.html', 'pages/mb-tools.html', 'pages/ram-ddr5.html', 'pages/ram-tools.html']) {
     const { navbar, scroll, errors, close } = await loadScrolled(page, 600);
     const result = { scrolled: navbar.classList.contains('scrolled'), events: scroll.events, errors };
     close();

@@ -89,7 +89,12 @@ const COMPONENTS = [
     icon: ICON('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/>'),
     sections: [['mb-desktop', 'cpu.nav_desktop'], ['mb-workstation', 'nav.workstation'], ['mb-compare', 'nav.compare'], ['mb-history', 'nav.history'], ['mb-learn', 'nav.learn'], ['mb-tools', 'nav.tools']]
   },
-  { id: 'ram', icon: ICON('<rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/>') },
+  // Memoria RAM (Fase 3): las secciones de catálogo van por generación (DDR4 incluye la DDR3)
+  {
+    id: 'ram', hub: 'ram', data: 'data-ram.js',
+    icon: ICON('<rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/>'),
+    sections: [['ram-ddr5', 'ram.nav_ddr5'], ['ram-ddr4', 'ram.nav_ddr4'], ['ram-compare', 'nav.compare'], ['ram-history', 'nav.history'], ['ram-learn', 'nav.learn'], ['ram-tools', 'nav.tools']]
+  },
   { id: 'storage', icon: ICON('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/>') },
   { id: 'psu', icon: ICON('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M6 6h.01M18 6h.01"/>') }
 ];

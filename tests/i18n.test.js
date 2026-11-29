@@ -16,7 +16,7 @@ const DYNAMIC = {
   'ui.tier_*': ['entry', 'mid', 'high', 'ultra'],
   'fx.cat_*': ['desktop', 'laptop', 'workstation', 'server'],
   'fx.empty_*': ['favorites', 'recent', 'compare'],
-  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView'],
+  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView', 'ramView'],
   'levels.titles.l*': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
   'levels.g_*': ['daily', 'hl', 'year', 'arch', 'time', 'expert'],
   'levels.g_*_desc': ['daily', 'hl', 'year', 'arch', 'time'],
@@ -47,8 +47,27 @@ const DYNAMIC = {
   'mb_quiz.format_*': ['atx', 'matx', 'itx'],
   'mb_tools.check_*': ['socket', 'chipset', 'memory', 'oc'],
   'mb_tools.check_chipset_*': ['yes', 'bios', 'beta', 'no'],
-  'mb_tools.verdict_*': ['ok', 'warn', 'fail']
+  'mb_tools.verdict_*': ['ok', 'warn', 'fail'],
+  // Memoria RAM (Fase 3): formatos, comprobaciones de las herramientas y piezas del visor 3D
+  'ram_learn.parts.*.title': LEARN('RAM_PARTS').parts,
+  'ram_learn.parts.*.desc': LEARN('RAM_PARTS').parts,
+  'ram_learn.stat.*': LEARN('RAM_PARTS').stats,
+  'ram_learn.val.*': LEARN('RAM_PARTS').vals,
+  'ram.format_*_desc': RAM_DATA().formats,
+  'ram.fact_*': RAM_DATA().facts,
+  'ram_tools.check_*': ['type', 'form', 'speed', 'profile', 'slots', 'capacity'],
+  'ram_tools.check_profile_*': ['expo', 'xmp', 'xmp_amd', 'expo_intel', 'none'],
+  'ram_tools.verdict_*': ['ok', 'warn', 'fail']
 };
+
+// Formatos de módulo (ram.format_*_desc) y sus datos (ram.fact_*) de js/data-ram.js
+function RAM_DATA() {
+  const { RAM_FORMATS } = loadData('data-ram.js');
+  return {
+    formats: Array.from(RAM_FORMATS).map(f => f.id),
+    facts: [...new Set(Array.from(RAM_FORMATS).flatMap(f => Array.from(f.facts).map(x => x[0])))]
+  };
+}
 
 // Notas (mb.note_*) y matices del overclocking (mb.oc_*) que usan los chipsets de js/data-mb.js
 function MB_DATA() {

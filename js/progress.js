@@ -45,6 +45,11 @@
   // que el formato guardado no cambia y no hace falta migración
   const MB_LAYERS = ['mb-full', 'mb-bare', 'mb-build'];
   const MB_TOOLS = ['mb-compat', 'mb-upgrade'];
+  // Memoria RAM (desde la Fase 3): igual, con sus propias claves de «una sola vez»
+  const RAM_LAYERS = ['ram-full', 'ram-bare', 'ram-out'];
+  const RAM_TOOLS = ['ram-need', 'ram-speed', 'ram-latency'];
+  const OWN_LAYERS = [...CPU_LAYERS, ...MB_LAYERS, ...RAM_LAYERS];
+  const OWN_TOOLS = [...CPU_TOOLS, ...MB_TOOLS, ...RAM_TOOLS];
 
   const ACHIEVEMENTS = [
     { id: 'first_view', icon: 'eye', goal: 1, value: s => s.viewed.length },
@@ -237,8 +242,8 @@
         break;
       }
       case 'quiz':
-        // Recomendadores de CPU y de placa base: su propio tope diario cada uno
-        if (payload === 'cpu' || payload === 'mb') {
+        // Recomendadores de CPU, de placa base y de RAM: su propio tope diario cada uno
+        if (payload === 'cpu' || payload === 'mb' || payload === 'ram') {
           award('quiz', XP.quiz, `quiz:${payload}:${day}`);
           break;
         }
@@ -247,13 +252,13 @@
         break;
       case 'layer':
         if (LAYERS.includes(payload) && addUnique(state.layers, payload)) award('layer', XP.layer);
-        else if (CPU_LAYERS.includes(payload) || MB_LAYERS.includes(payload)) award('layer', XP.layer, `layer:${payload}`);
+        else if (OWN_LAYERS.includes(payload)) award('layer', XP.layer, `layer:${payload}`);
         break;
       case 'tool':
         if (TOOLS.includes(payload)) {
           addUnique(state.tools, payload);
           award('tool', XP.tool, `tool:${payload}:${day}`);
-        } else if (CPU_TOOLS.includes(payload) || MB_TOOLS.includes(payload)) {
+        } else if (OWN_TOOLS.includes(payload)) {
           award('tool', XP.tool, `tool:${payload}:${day}`);
         }
         break;
@@ -277,6 +282,17 @@
         const names = (payload || []).filter(Boolean);
         if (names.length < 2) break;
         award('compare', XP.compare, `mbcmp:${[...names].sort().join('|')}`);
+        break;
+      }
+      // Ficha de un kit de memoria: una vez por kit
+      case 'ramView':
+        if (typeof payload === 'string' && payload) award('ramView', XP.view, `ramview:${payload}`);
+        break;
+      // Comparación de kits de memoria: una vez por combinación
+      case 'ramCompare': {
+        const names = (payload || []).filter(Boolean);
+        if (names.length < 2) break;
+        award('compare', XP.compare, `ramcmp:${[...names].sort().join('|')}`);
         break;
       }
       case 'lang':
@@ -391,7 +407,7 @@
   }
 
   window.GPUProgress = {
-    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, MB_LAYERS, MB_TOOLS, COLORS,
+    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, MB_LAYERS, MB_TOOLS, RAM_LAYERS, RAM_TOOLS, COLORS,
     award: awardAndSave, track, start, levelFor, levelInfo, isUnlocked, unlockLevel,
     getState, achievementList, getAccent, setAccent, reset, today
   };

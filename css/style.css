@@ -1144,6 +1144,25 @@ section {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* Marcas de memoria (Fase 3) */
+.brand-corsair {
+  background: rgba(232, 190, 0, 0.12);
+  color: #f2c94c;
+  border: 1px solid rgba(232, 190, 0, 0.25);
+}
+
+.brand-gskill {
+  background: rgba(238, 90, 50, 0.12);
+  color: #ff7f5c;
+  border: 1px solid rgba(238, 90, 50, 0.25);
+}
+
+.brand-crucial {
+  background: rgba(40, 170, 220, 0.12);
+  color: #4cc3f0;
+  border: 1px solid rgba(40, 170, 220, 0.25);
+}
+
 .gpu-tier {
   padding: 0.2rem 0.5rem;
 }
@@ -1784,7 +1803,8 @@ section {
 
 #gpu-search,
 #cpu-search,
-#mb-search {
+#mb-search,
+#ram-search {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
@@ -1798,7 +1818,8 @@ section {
 
 #gpu-search:focus,
 #cpu-search:focus,
-#mb-search:focus {
+#mb-search:focus,
+#ram-search:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.3);
@@ -2024,7 +2045,8 @@ html[lang="ru"] .nav-links a {
 
   #gpu-search,
   #cpu-search,
-  #mb-search {
+  #mb-search,
+  #ram-search {
     width: 130px;
     padding: 0.4rem 0.6rem;
     font-size: 0.8rem;
@@ -2032,7 +2054,8 @@ html[lang="ru"] .nav-links a {
 
   #gpu-search:focus,
   #cpu-search:focus,
-  #mb-search:focus {
+  #mb-search:focus,
+  #ram-search:focus {
     width: 150px;
   }
 }
@@ -2048,7 +2071,8 @@ html[lang="ru"] .nav-links a {
 
   #gpu-search,
   #cpu-search,
-  #mb-search {
+  #mb-search,
+  #ram-search {
     width: 130px;
     font-size: 0.8rem;
     padding: 0.4rem 0.8rem;
@@ -2056,7 +2080,8 @@ html[lang="ru"] .nav-links a {
 
   #gpu-search:focus,
   #cpu-search:focus,
-  #mb-search:focus {
+  #mb-search:focus,
+  #ram-search:focus {
     width: 140px;
   }
 
@@ -2691,7 +2716,8 @@ body,
 /* ===== RECOMENDADOR (CUESTIONARIO) ===== */
 #gpu-quiz,
 #cpu-quiz,
-#mb-quiz {
+#mb-quiz,
+#ram-quiz {
   background: var(--bg2);
   padding: 10rem 0;
   position: relative;
@@ -4396,9 +4422,11 @@ html:has(> body.modal-open) {
 .search-field #gpu-search,
 .search-field #cpu-search,
 .search-field #mb-search,
+.search-field #ram-search,
 .search-field #gpu-search:focus,
 .search-field #cpu-search:focus,
-.search-field #mb-search:focus {
+.search-field #mb-search:focus,
+.search-field #ram-search:focus {
   width: 100%;
   padding: 0.75rem 2.75rem;
   font-size: 0.95rem;
@@ -4406,7 +4434,8 @@ html:has(> body.modal-open) {
 
 .search-field #gpu-search::-webkit-search-cancel-button,
 .search-field #cpu-search::-webkit-search-cancel-button,
-.search-field #mb-search::-webkit-search-cancel-button {
+.search-field #mb-search::-webkit-search-cancel-button,
+.search-field #ram-search::-webkit-search-cancel-button {
   display: none;
 }
 
@@ -4698,9 +4727,11 @@ html:has(> body.modal-open) {
   .search-field #gpu-search,
   .search-field #cpu-search,
   .search-field #mb-search,
+  .search-field #ram-search,
   .search-field #gpu-search:focus,
   .search-field #cpu-search:focus,
-  .search-field #mb-search:focus {
+  .search-field #mb-search:focus,
+  .search-field #ram-search:focus {
     padding-right: 2.4rem;
   }
 
@@ -4813,9 +4844,11 @@ html:has(> body.modal-open) {
 .filter-bar:not(.catalog-filters) #gpu-search,
 .filter-bar:not(.catalog-filters) #cpu-search,
 .filter-bar:not(.catalog-filters) #mb-search,
+.filter-bar:not(.catalog-filters) #ram-search,
 .filter-bar:not(.catalog-filters) #gpu-search:focus,
 .filter-bar:not(.catalog-filters) #cpu-search:focus,
-.filter-bar:not(.catalog-filters) #mb-search:focus {
+.filter-bar:not(.catalog-filters) #mb-search:focus,
+.filter-bar:not(.catalog-filters) #ram-search:focus {
   width: 240px;
 }
 
@@ -4899,9 +4932,11 @@ html:has(> body.modal-open) {
   .filter-bar:not(.catalog-filters) #gpu-search,
   .filter-bar:not(.catalog-filters) #cpu-search,
   .filter-bar:not(.catalog-filters) #mb-search,
+  .filter-bar:not(.catalog-filters) #ram-search,
   .filter-bar:not(.catalog-filters) #gpu-search:focus,
   .filter-bar:not(.catalog-filters) #cpu-search:focus,
-  .filter-bar:not(.catalog-filters) #mb-search:focus {
+  .filter-bar:not(.catalog-filters) #mb-search:focus,
+  .filter-bar:not(.catalog-filters) #ram-search:focus {
     width: 100%;
   }
 
@@ -4916,7 +4951,8 @@ html:has(> body.modal-open) {
 
   #gpu-quiz,
   #cpu-quiz,
-  #mb-quiz {
+  #mb-quiz,
+  #ram-quiz {
     padding: 5rem 0;
   }
 
@@ -5140,7 +5176,8 @@ html:has(> body.modal-open) {
 
   #gpu-quiz,
   #cpu-quiz,
-  #mb-quiz {
+  #mb-quiz,
+  #ram-quiz {
     padding: 4rem 0;
   }
 
@@ -5252,12 +5289,15 @@ html:has(> body.modal-open) {
   #gpu-search,
   #cpu-search,
   #mb-search,
+  #ram-search,
   .search-field #gpu-search,
   .search-field #cpu-search,
   .search-field #mb-search,
+  .search-field #ram-search,
   .filter-bar #gpu-search,
   .filter-bar #cpu-search,
-  .filter-bar #mb-search {
+  .filter-bar #mb-search,
+  .filter-bar #ram-search {
     font-size: 16px;
   }
 }
@@ -5675,9 +5715,11 @@ h4,
 #gpu-search,
 #cpu-search,
 #mb-search,
+#ram-search,
 .search-field #gpu-search,
 .search-field #cpu-search,
-.search-field #mb-search {
+.search-field #mb-search,
+.search-field #ram-search {
   background: var(--bg2) !important;
   border-color: var(--border-strong);
 }
@@ -5685,21 +5727,26 @@ h4,
 .search-field #gpu-search,
 .search-field #cpu-search,
 .search-field #mb-search,
+.search-field #ram-search,
 .search-field #gpu-search:focus,
 .search-field #cpu-search:focus,
 .search-field #mb-search:focus,
+.search-field #ram-search:focus,
 .filter-bar:not(.catalog-filters) #gpu-search,
 .filter-bar:not(.catalog-filters) #cpu-search,
 .filter-bar:not(.catalog-filters) #mb-search,
+.filter-bar:not(.catalog-filters) #ram-search,
 .filter-bar:not(.catalog-filters) #gpu-search:focus,
 .filter-bar:not(.catalog-filters) #cpu-search:focus,
-.filter-bar:not(.catalog-filters) #mb-search:focus {
+.filter-bar:not(.catalog-filters) #mb-search:focus,
+.filter-bar:not(.catalog-filters) #ram-search:focus {
   border-radius: 8px;
 }
 
 #gpu-search:focus,
 #cpu-search:focus,
-#mb-search:focus {
+#mb-search:focus,
+#ram-search:focus {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18) !important;
 }
@@ -6473,6 +6520,24 @@ h4,
   color: #3d4a46;
 }
 
+[data-theme="light"] .gpu-brand.brand-corsair {
+  background: rgba(122, 94, 0, 0.08);
+  border-color: rgba(122, 94, 0, 0.3);
+  color: #6e5500;
+}
+
+[data-theme="light"] .gpu-brand.brand-gskill {
+  background: rgba(178, 59, 18, 0.08);
+  border-color: rgba(178, 59, 18, 0.28);
+  color: #a3360f;
+}
+
+[data-theme="light"] .gpu-brand.brand-crucial {
+  background: rgba(0, 101, 143, 0.08);
+  border-color: rgba(0, 101, 143, 0.28);
+  color: #005f86;
+}
+
 [data-theme="light"] .gpu-card-inner {
   box-shadow: 0 30px 70px rgba(11, 26, 21, 0.25), 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 0 80px rgba(var(--accent-rgb), 0.22);
 }
@@ -6660,6 +6725,21 @@ h4,
 .brand-line-apple,
 .brand-top-apple {
   --brand: #a0a0aa;
+}
+
+.brand-line-corsair,
+.brand-top-corsair {
+  --brand: #e8be00;
+}
+
+.brand-line-gskill,
+.brand-top-gskill {
+  --brand: #ee5a32;
+}
+
+.brand-line-crucial,
+.brand-top-crucial {
+  --brand: #28aadc;
 }
 
 [data-theme="light"] .brand-line-nvidia,
@@ -11562,4 +11642,218 @@ a.similar-item {
 .modal-item label {
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+
+/* =====================================================================
+   MEMORIA RAM (Fase 3)
+   ===================================================================== */
+
+/* ---------- Módulo dibujado con CSS (cabeceras y Salón de la Fama) ---------- */
+.ram-art {
+  --len: 11rem;
+  position: relative;
+  width: var(--len);
+  aspect-ratio: 133.35 / 31.25;
+  border-radius: 3px 3px 2px 2px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(120, 220, 170, 0.08) 9px 10px),
+    linear-gradient(160deg, #1a4a33, #0f2d1f);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.ram-art > span {
+  position: absolute;
+}
+
+/* Fila de chips de memoria */
+.ram-art-chips {
+  left: 5%;
+  right: 5%;
+  top: 22%;
+  height: 40%;
+  background: repeating-linear-gradient(90deg, #15161a 0 11.5%, transparent 11.5% 12.5%);
+  border-radius: 2px;
+}
+
+/* Etiqueta con el nombre, sobre los chips */
+.ram-art-label {
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #3a3f46, #22262b);
+  color: #e6f1ec;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Contactos dorados del borde, con la muesca */
+.ram-art-pins {
+  left: 3%;
+  right: 3%;
+  bottom: 0;
+  height: 14%;
+  background:
+    linear-gradient(90deg, transparent 0 46%, #0f2d1f 46% 49%, transparent 49%),
+    repeating-linear-gradient(90deg, #d9ad4f 0 3px, transparent 3px 5px);
+}
+
+.ram-art-lg {
+  --len: clamp(13rem, 24vw, 19rem);
+}
+
+.ram-art-lg .ram-art-label {
+  font-size: 0.85rem;
+}
+
+/* ---------- Resumen: tabla de generaciones y formatos ---------- */
+.ram-gen-table th[scope="col"] {
+  font-family: var(--font-mono);
+}
+
+.ram-gen-table td {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.ram-gen-table th[scope="row"] {
+  min-width: 8rem;
+}
+
+.ram-gen-line {
+  display: block;
+}
+
+/* Los formatos se dibujan a la misma escala (133,35 mm = 9rem): largo y alto del módulo */
+.ram-format-art {
+  display: flex;
+  align-items: flex-end;
+  height: 3rem;
+}
+
+.ram-format-art span {
+  display: block;
+  border: 2px solid rgba(var(--accent-rgb), 0.6);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(var(--accent-rgb), 0.1) 7px 8px),
+    rgba(var(--accent-rgb), 0.08);
+}
+
+.ram-format-dimm span,
+.ram-format-cudimm span { width: 9rem; height: 2.1rem; }
+.ram-format-sodimm span { width: 4.56rem; height: 2.02rem; }
+.ram-format-camm2 span { width: 5.3rem; height: 1.6rem; border-style: dashed; }
+
+/* ---------- Herramientas ---------- */
+.ram-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ram-uses .preset-btn[aria-pressed="true"] {
+  border-color: rgba(var(--accent-rgb), 0.7);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--text);
+}
+
+.ram-apps {
+  margin-top: 1rem;
+}
+
+/* Filas de las herramientas (programa o tipo de memoria y sus dos datos), sin la marca de las listas de
+   GPU; en móvil, una debajo de otra y sin ocultar ningún dato */
+.ram-rows .tool-item {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+@media (max-width: 560px) {
+  .ram-rows .tool-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .ram-rows .tool-item-vram {
+    display: block;
+  }
+}
+
+.ram-lat-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ram-lat-row legend {
+  padding: 0 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ram-lat-row label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.ram-lat-bars {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+}
+
+.ram-lat-bar {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.ram-lat-bar.is-best {
+  border-color: rgba(61, 255, 154, 0.4);
+}
+
+.ram-lat-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ram-lat-track {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.ram-lat-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), rgba(var(--accent-rgb), 0.95));
+}
+
+.ram-lat-value {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ram-lat-track span {
+    transition: width 0.3s ease;
+  }
 }

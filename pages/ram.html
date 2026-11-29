@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- shell:head -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Política de seguridad de contenido: todo del propio sitio, sin excepciones de otros dominios (las
+       noticias son news.json, del mismo origen); el script de pre-pintado va por su hash, que calcula
+       npm run shell -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bUxpk4rCT0xuG+CdZ+MISLlUWolCEo9YrUb+mJ51Y5E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="theme-color" content="#050807" />
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/exo-2-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <!-- Antes que ningún otro script:
+       1. Migración de las claves del nombre anterior del sitio (gpu-universe-* y gpu_lang) a siliconhub-*:
+          si existe la antigua y no la nueva, se copia; después la antigua se borra. Cada clave va por
+          separado y solo se borra si su copia ha ido bien; si falla (p. ej. sin espacio), esa clave se
+          reintenta en la siguiente carga.
+       2. Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos.
+       3. Barra opaca («scrolled») desde el primer fotograma al recargar a media página: mientras la página
+          carga, el navegador restaura el scroll antes de que exista app.js (y Chrome no vuelve a avisar),
+          así que se comprueba en cada fotograma y en cada scroll hasta 'load'; después sigue app.js. -->
+  <script>(function(d){var s,k=['theme','accent','progress','favorites','compare','recent','mygpu','welcome','drawer-seen','lang'],i,o,n;try{s=localStorage;}catch(e){}for(i=0;s&&i<k.length;i++){try{o=k[i]==='lang'?'gpu_lang':'gpu-universe-'+k[i];n='siliconhub-'+k[i];if(s.getItem(o)!==null){if(s.getItem(n)===null)s.setItem(n,s.getItem(o));s.removeItem(o);}}catch(e){}}try{var t=s.getItem('siliconhub-theme'),a=s.getItem('siliconhub-accent'),l=s.getItem('siliconhub-lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}var w=window,b=function(){var n=document.getElementById('navbar');if(n)n.classList.toggle('scrolled',w.scrollY>60);},f=function(){b();if(document.readyState!=='complete')w.requestAnimationFrame(f);};if(w.requestAnimationFrame){w.requestAnimationFrame(f);w.addEventListener('scroll',b,{passive:true});w.addEventListener('load',function(){w.removeEventListener('scroll',b);});}})(document.documentElement);</script>
+  <!-- /shell:head -->
+  <!-- shell:meta -->
+  <title data-i18n="meta.ram_title">Memoria RAM DDR5, DDR4 y DDR3: kits, latencia y velocidad | SiliconHub</title>
+  <meta name="description" content="Kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial con su ficha: estándares JEDEC, formatos, perfiles XMP y EXPO, comparador, historia, 3D y calculadoras." data-i18n-content="meta.ram_desc" />
+  <link rel="canonical" href="https://frxnker.github.io/GPUUniverse/pages/ram.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SiliconHub" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Memoria RAM DDR5, DDR4 y DDR3: kits, latencia y velocidad | SiliconHub" />
+  <meta property="og:description" content="Kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial con su ficha: estándares JEDEC, formatos, perfiles XMP y EXPO, comparador, historia, 3D y calculadoras." />
+  <meta property="og:url" content="https://frxnker.github.io/GPUUniverse/pages/ram.html" />
+  <meta property="og:image" content="https://frxnker.github.io/GPUUniverse/assets/icons/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SiliconHub" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- /shell:meta -->
+</head>
+<body data-ram-page="hub">
+
+  <!-- shell:nav -->
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
+  <nav id="navbar" aria-label="Navegación principal" data-i18n-aria="a11y.nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo" aria-label="SiliconHub, inicio" data-i18n-aria="a11y.home">
+        <span class="logo-icon" aria-hidden="true">⬡</span>
+        <span class="logo-text">Silicon<strong>Hub</strong></span>
+      </a>
+
+      <div class="nav-menu-wrapper">
+        <ul class="nav-links" id="nav-links">
+          <li class="mobile-only-header">
+            <div class="menu-tools">
+              <button type="button" class="theme-toggle" aria-label="Cambiar a tema claro">
+                <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+                <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+              </button>
+              <div class="lang-switcher">
+                <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu-mobile">
+                  <img src="../assets/flags/es.svg" class="current-flag" alt="" width="20" height="15">
+                  <span class="visually-hidden" data-i18n="a11y.language">Idioma</span>
+                  <span class="current-lang-text">ES</span>
+                  <span class="chevron" aria-hidden="true">▾</span>
+                </button>
+                <ul class="lang-dropdown" id="lang-menu-mobile" role="menu" aria-label="Idioma" data-i18n-aria="a11y.language">
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="true" tabindex="-1" data-value="es" lang="es"><img src="../assets/flags/es.svg" alt="" width="20" height="15"> Español</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="en" lang="en"><img src="../assets/flags/us.svg" alt="" width="20" height="15"> English</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="fr" lang="fr"><img src="../assets/flags/fr.svg" alt="" width="20" height="15"> Français</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="de" lang="de"><img src="../assets/flags/de.svg" alt="" width="20" height="15"> Deutsch</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="it" lang="it"><img src="../assets/flags/it.svg" alt="" width="20" height="15"> Italiano</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="ru" lang="ru"><img src="../assets/flags/ru.svg" alt="" width="20" height="15"> Русский</button></li>
+                </ul>
+              </div>
+              <button type="button" class="close-menu-btn" id="close-menu-btn" aria-label="Cerrar menú" data-i18n-aria="a11y.menu_close">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          </li>
+          <!-- Selector de componente (GPU, CPU…) y, a continuación, las secciones del componente actual.
+               Lo genera npm run shell a partir del registro COMPONENTS de scripts/shell.js -->
+          <li class="nav-comp">
+            <button type="button" class="comp-btn" id="comp-btn" aria-expanded="false" aria-controls="comp-menu">
+              <span class="comp-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/></svg></span>
+              <span class="visually-hidden" data-i18n="comp.switch">Componente:</span>
+              <span class="comp-btn-label" data-i18n="comp.ram_short">RAM</span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <ul class="comp-menu" id="comp-menu" hidden>
+              <li><a class="comp-link" href="gpu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h4M15 13.5h4M5 17v3M9 17v3"/></svg><span data-i18n="comp.gpu">Tarjetas gráficas</span></a></li>
+              <li><a class="comp-link" href="cpu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-i18n="comp.cpu">Procesadores</span></a></li>
+              <li><a class="comp-link" href="mb.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/></svg><span data-i18n="comp.motherboard">Placas base</span></a></li>
+              <li><a class="comp-link" href="ram.html" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/></svg><span data-i18n="comp.ram">Memoria RAM</span></a></li>
+              <li><span class="comp-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/></svg><span data-i18n="comp.storage">Almacenamiento</span> <small data-i18n="comp.soon">Próximamente</small></span></li>
+              <li><span class="comp-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M6 6h.01M18 6h.01"/></svg><span data-i18n="comp.psu">Fuente, caja y refrigeración</span> <small data-i18n="comp.soon">Próximamente</small></span></li>
+              <li class="comp-menu-all"><a class="comp-link" href="../index.html" data-i18n="comp.all">Todos los componentes</a></li>
+            </ul>
+          </li>
+          <li><a href="ram-ddr5.html" data-i18n="ram.nav_ddr5">DDR5</a></li>
+          <li><a href="ram-ddr4.html" data-i18n="ram.nav_ddr4">DDR4</a></li>
+          <li><a href="ram-compare.html" data-i18n="nav.compare">Comparar</a></li>
+          <li><a href="ram-history.html" data-i18n="nav.history">Historia</a></li>
+          <li><a href="ram-learn.html" data-i18n="nav.learn">Aprender</a></li>
+          <li><a href="ram-tools.html" data-i18n="nav.tools">Herramientas</a></li>
+          <li><a href="levels.html" data-i18n="nav.levels">Niveles</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-actions">
+        <!-- data-search-data: datos de cada componente para la búsqueda global (registro COMPONENTS) -->
+        <button type="button" class="nav-search" id="nav-search" aria-label="Buscar" data-search-data="../js/data.js ../js/data-cpu.js ../js/data-mb.js ../js/data-ram.js">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="nav-search-text" data-i18n="nav.search">Buscar</span>
+          <kbd class="nav-search-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+        <button type="button" class="level-chip" id="level-chip">
+          <span class="level-chip-num" aria-hidden="true">1</span>
+          <span class="level-chip-body" aria-hidden="true">
+            <span class="level-chip-label">Nv. 1</span>
+            <span class="level-chip-bar"><span></span></span>
+          </span>
+        </button>
+        <button type="button" class="theme-toggle desktop-only" aria-label="Cambiar a tema claro">
+          <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+          <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+        </button>
+        <div class="lang-switcher desktop-only">
+          <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu-desktop">
+            <img src="../assets/flags/es.svg" class="current-flag" alt="" width="20" height="15">
+            <span class="visually-hidden" data-i18n="a11y.language">Idioma</span>
+            <span class="current-lang-text">ES</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <ul class="lang-dropdown" id="lang-menu-desktop" role="menu" aria-label="Idioma" data-i18n-aria="a11y.language">
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="true" tabindex="-1" data-value="es" lang="es"><img src="../assets/flags/es.svg" alt="" width="20" height="15"> Español</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="en" lang="en"><img src="../assets/flags/us.svg" alt="" width="20" height="15"> English</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="fr" lang="fr"><img src="../assets/flags/fr.svg" alt="" width="20" height="15"> Français</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="de" lang="de"><img src="../assets/flags/de.svg" alt="" width="20" height="15"> Deutsch</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="it" lang="it"><img src="../assets/flags/it.svg" alt="" width="20" height="15"> Italiano</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="ru" lang="ru"><img src="../assets/flags/ru.svg" alt="" width="20" height="15"> Русский</button></li>
+          </ul>
+        </div>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú" data-i18n-aria="a11y.menu_open" aria-expanded="false" aria-controls="nav-links">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- /shell:nav -->
+
+  <main id="main">
+    <!-- CABECERA: resumen de la memoria RAM -->
+    <header class="page-hero">
+      <div class="section-bg-accent accent-blue"></div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-text">
+          <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
+            <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" data-i18n="comp.ram">Memoria RAM</span>
+          </nav>
+          <span class="section-label" data-i18n="ram.hub_label">Memoria RAM</span>
+          <h1><span data-i18n="ram.hub_title">Memoria RAM:</span> <span class="gradient-text" data-i18n="ram.hub_title_hl">velocidad, latencia y capacidad</span></h1>
+          <p class="page-hero-lead" data-i18n="ram.hub_lead">Kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial con los datos de su ficha técnica, los estándares de JEDEC y la velocidad oficial de cada procesador.</p>
+          <div class="hero-actions cpu-hub-actions">
+            <a href="ram-ddr5.html" class="btn-primary" data-i18n="ram.btn_primary">Ver kits DDR5</a>
+            <a href="ram-tools.html#speed" class="btn-ghost" data-i18n="ram.btn_ghost">¿Qué velocidad para mi CPU?</a>
+          </div>
+
+          <dl class="page-stats">
+            <div class="page-stat">
+              <dt data-i18n="ram.stat_kits">Kits</dt>
+              <dd data-ram-stat="kits">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="ram.stat_brands">Marcas</dt>
+              <dd data-ram-stat="brands">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="ram.stat_types">Generaciones</dt>
+              <dd data-ram-stat="types">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="cpu.stat_reviewed">Revisión de datos</dt>
+              <dd data-ram-stat="reviewed">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Ilustración hecha con CSS (sin imagen) -->
+        <div class="cpu-hero-art" aria-hidden="true">
+          <div class="ram-art ram-art-lg"><span class="ram-art-chips"></span><span class="ram-art-label">DDR5</span><span class="ram-art-pins"></span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CATEGORÍAS -->
+    <section id="categories" aria-labelledby="ram-categories-title">
+      <div class="container">
+        <h2 class="visually-hidden" id="ram-categories-title" data-i18n="footer.categories">Categorías</h2>
+        <div class="categories-grid">
+          <a class="cat-card" href="ram-ddr5.html">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/></svg></span>
+            <h3>DDR5</h3>
+            <p data-i18n="ram.cat_ddr5_desc">DIMM, SO-DIMM y CUDIMM</p>
+            <span class="cat-tag" data-i18n="ram.cat_ddr5_tag">AM5, LGA 1851 y LGA 1700</span>
+          </a>
+          <a class="cat-card" href="ram-ddr4.html">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2M7 16v2M17 16v2"/></svg></span>
+            <h3 data-i18n="ram.nav_ddr4">DDR4</h3>
+            <p data-i18n="ram.cat_ddr4_desc">DDR4 y la DDR3 de antes</p>
+            <span class="cat-tag" data-i18n="ram.cat_ddr4_tag">AM4, LGA 1700 y anteriores</span>
+          </a>
+          <a class="cat-card" href="ram-tools.html">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h3 data-i18n="nav.tools">Herramientas</h3>
+            <p data-i18n="ram.cat_tools_desc">Cuánta RAM, qué velocidad y su latencia real</p>
+            <span class="cat-tag" data-i18n="ram.cat_tools_tag">Calculadoras</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERACIONES (estándares JEDEC) -->
+    <section id="generations" class="mb-formats-section" aria-labelledby="ram-gen-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="ram.gen_label">Estándares</span>
+          <h2 id="ram-gen-title"><span data-i18n="ram.gen_title">Generaciones</span> <span class="gradient-text-blue" data-i18n="ram.gen_title_hl">de SDRAM a DDR5</span></h2>
+          <p data-i18n="ram.gen_subtitle">Lo que fija JEDEC en cada generación. La latencia estándar en nanosegundos apenas cambia: lo que sube es el ancho de banda.</p>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table ram-gen-table" id="ram-generations"></table>
+        </div>
+        <p class="tool-note" data-i18n="ram.gen_note">Contactos: DIMM de sobremesa · SO-DIMM de portátil. En DDR5, la latencia estándar es la del arranque por defecto (JEDEC) que publica el fabricante de cada kit del catálogo.</p>
+      </div>
+    </section>
+
+    <!-- FORMATOS DE MÓDULO -->
+    <section id="formats" class="mb-formats-section" aria-labelledby="ram-formats-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="ram.formats_label">Formatos</span>
+          <h2 id="ram-formats-title"><span data-i18n="ram.formats_title">Formatos</span> <span class="gradient-text-blue" data-i18n="ram.formats_title_hl">de módulo</span></h2>
+          <p data-i18n="ram.formats_subtitle">El de sobremesa, el de portátil y los dos nuevos de DDR5: el que regenera el reloj y el que se atornilla plano.</p>
+        </div>
+        <div class="mb-formats" id="ram-formats"></div>
+      </div>
+    </section>
+
+    <!-- PERFILES: JEDEC, XMP Y EXPO -->
+    <section id="profiles" class="mb-formats-section" aria-labelledby="ram-profiles-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="ram.profiles_label">Perfiles</span>
+          <h2 id="ram-profiles-title"><span data-i18n="ram.profiles_title">JEDEC, XMP y EXPO:</span> <span class="gradient-text-blue" data-i18n="ram.profiles_title_hl">por qué tu RAM no va a su velocidad</span></h2>
+          <p data-i18n="ram.profiles_subtitle">Un kit arranca a la velocidad estándar de JEDEC; la que anuncia en la caja es un perfil de overclocking que hay que activar en la BIOS.</p>
+        </div>
+        <div class="mb-formats">
+          <article class="mb-format">
+            <h3>JEDEC</h3>
+            <p class="mb-format-note" data-i18n="ram.profile_jedec">La velocidad y los tiempos estándar, guardados en el chip SPD del módulo. Es lo que usa la placa si no tocas nada.</p>
+          </article>
+          <article class="mb-format">
+            <h3>Intel XMP</h3>
+            <p class="mb-format-note" data-i18n="ram.profile_xmp">Extensión del SPD creada por Intel para DDR3 y usada también en DDR4 y DDR5: guarda velocidades más altas. Las placas AMD lo leen con otro nombre (DOCP en ASUS, A-XMP en MSI, EOCP en Gigabyte).</p>
+          </article>
+          <article class="mb-format">
+            <h3>AMD EXPO</h3>
+            <p class="mb-format-note" data-i18n="ram.profile_expo">El equivalente de AMD para DDR5 (2022): abierto y sin licencias, con tiempos pensados para los Ryzen. También se puede usar en placas Intel.</p>
+          </article>
+        </div>
+        <p class="tool-note"><span data-i18n="ram.profiles_note">Activar XMP o EXPO es hacer overclocking: depende de la placa y del procesador.</span> <a href="https://en.wikipedia.org/wiki/Serial_presence_detect" target="_blank" rel="noopener noreferrer" lang="en">Wikipedia — Serial presence detect</a></p>
+      </div>
+    </section>
+
+    <!-- RECOMENDADOR «¿QUÉ RAM ELEGIR?» -->
+    <section id="ram-quiz" class="reveal">
+      <div class="quiz-glow quiz-glow-1"></div>
+      <div class="quiz-glow quiz-glow-2"></div>
+      <div class="container">
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <span class="section-label" data-i18n="quiz.label">Recomendador</span>
+            <h2 data-i18n="ram_quiz.title">¿Qué RAM elegir?</h2>
+            <p data-i18n="ram_quiz.subtitle">Dinos tu procesador, el uso y si quieres iluminación: te proponemos hasta tres kits compatibles.</p>
+          </div>
+
+          <div id="ram-quiz-box" class="quiz-box">
+            <!-- Inicio -->
+            <div id="ram-quiz-intro" class="quiz-step active">
+              <div class="quiz-visual-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/></svg></div>
+              <h3 data-i18n="ram_quiz.intro_title">Encuentra tu memoria</h3>
+              <p data-i18n="ram_quiz.intro_desc">Solo kits del tipo que admite tu procesador, con la capacidad que piden los programas de tu uso y los datos de la ficha de su fabricante.</p>
+              <button type="button" class="btn-quiz-start" data-quiz-start data-i18n="cpu_quiz.btn_start">Empezar</button>
+            </div>
+
+            <!-- Pregunta 1: procesador -->
+            <div id="ram-step-1" class="quiz-step">
+              <div class="quiz-progress"><div class="progress-fill" style="width: 33%"></div></div>
+              <h3 data-i18n="ram_quiz.q1_title">1. ¿Qué procesador tienes o vas a montar?</h3>
+              <div class="picker mb-quiz-picker">
+                <label for="ram-quiz-cpu" class="visually-hidden" data-i18n="mb_quiz.q1_label">Tu procesador</label>
+                <svg class="picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="text" id="ram-quiz-cpu" class="picker-input" placeholder="Ej. Ryzen 7 9800X3D, i5-14400…" data-i18n="mb_quiz.q1_placeholder">
+                <div class="picker-list" id="ram-quiz-cpu-list"></div>
+              </div>
+              <p class="mb-quiz-hint" data-i18n="mb_quiz.q1_hint">Escribe su nombre y elígelo en la lista (flechas y Enter).</p>
+            </div>
+
+            <!-- Pregunta 2: uso -->
+            <div id="ram-step-2" class="quiz-step">
+              <div class="quiz-progress"><div class="progress-fill" style="width: 66%"></div></div>
+              <h3 data-i18n="mb_quiz.q2_title">2. ¿Para qué lo vas a usar sobre todo?</h3>
+              <div class="quiz-options mb-quiz-options">
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="gaming">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.8 3.4a2.5 2.5 0 0 1-4.3 1.1L14.6 16H9.4l-2.2 2.4a2.5 2.5 0 0 1-4.3-1.1l-.8-3.4A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14.5h.01"/></svg></span>
+                  <span class="opt-text" data-i18n="cpu_quiz.q1_gaming">Jugar</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="basic">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></span>
+                  <span class="opt-text" data-i18n="cpu_quiz.q1_office">Ofimática y uso diario</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="dev">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span>
+                  <span class="opt-text" data-i18n="ram.use_dev">Programar</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="create">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
+                  <span class="opt-text" data-i18n="ram.use_create">3D y desarrollo de juegos</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="ai">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg></span>
+                  <span class="opt-text" data-i18n="ram.use_ai">IA en local</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pregunta 3: iluminación -->
+            <div id="ram-step-3" class="quiz-step">
+              <div class="quiz-progress"><div class="progress-fill" style="width: 100%"></div></div>
+              <h3 data-i18n="ram_quiz.q3_title">3. ¿Quieres iluminación RGB?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-quiz-key="rgb" data-quiz-value="yes">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg></span>
+                  <span class="opt-text" data-i18n="ram_quiz.q3_yes">Sí, con RGB</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="rgb" data-quiz-value="no">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M4 4l16 16"/></svg></span>
+                  <span class="opt-text" data-i18n="ram_quiz.q3_no">Sin iluminación</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="rgb" data-quiz-value="any">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                  <span class="opt-text" data-i18n="ram_quiz.q3_any">Me da igual</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Resultados -->
+            <div id="ram-quiz-results" class="quiz-step">
+              <h3 data-i18n="cpu_quiz.results_title">Te recomendamos</h3>
+              <div id="ram-quiz-recommendations" class="recommendations-grid"></div>
+              <button type="button" class="btn-quiz-reset" data-quiz-reset><span aria-hidden="true">↻</span> <span data-i18n="cpu_quiz.btn_reset">Volver a empezar</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- shell:footer -->
+  <footer id="footer">
+    <div class="footer-glow"></div>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-icon" aria-hidden="true">⬡</span>
+          <span>Silicon<strong>Hub</strong></span>
+          <p data-i18n="footer.tagline">La guía del hardware de PC 2026</p>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="comp.menu">Componentes</h2>
+          <a href="gpu.html" data-i18n="comp.gpu">Tarjetas gráficas</a>
+          <a href="cpu.html" data-i18n="comp.cpu">Procesadores</a>
+          <a href="mb.html" data-i18n="comp.motherboard">Placas base</a>
+          <a href="ram.html" data-i18n="comp.ram">Memoria RAM</a>
+          <a href="../index.html" data-i18n="comp.all">Todos los componentes</a>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="footer.explore">Explora</h2>
+          <a href="compare.html" data-i18n="comp.cmp_gpu">Comparar GPUs</a>
+          <a href="cpu-compare.html" data-i18n="comp.cmp_cpu">Comparar CPUs</a>
+          <a href="mb-compare.html" data-i18n="comp.cmp_mb">Comparar placas base</a>
+          <a href="ram-compare.html" data-i18n="comp.cmp_ram">Comparar memoria RAM</a>
+          <a href="history.html" data-i18n="comp.history_gpu">Historia de las GPUs</a>
+          <a href="cpu-history.html" data-i18n="comp.history_cpu">Historia de las CPUs</a>
+          <a href="mb-history.html" data-i18n="comp.history_mb">Historia de las placas base</a>
+          <a href="ram-history.html" data-i18n="comp.history_ram">Historia de la memoria RAM</a>
+          <a href="levels.html" data-i18n="nav.levels">Niveles</a>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="footer.brands">Marcas</h2>
+          <a href="https://www.nvidia.com" target="_blank" rel="noopener noreferrer">NVIDIA</a>
+          <a href="https://www.amd.com" target="_blank" rel="noopener noreferrer">AMD</a>
+          <a href="https://www.intel.com/content/www/us/en/products/details/discrete-gpus.html" target="_blank" rel="noopener noreferrer">Intel Arc</a>
+          <a href="https://www.apple.com/mac/" target="_blank" rel="noopener noreferrer">Apple</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="footer.bottom">© 2026 SiliconHub — Información actualizada sobre hardware gráfico</p>
+        <p class="footer-legal">
+          <span data-i18n="footer.trademarks">NVIDIA, AMD, Intel, Apple, ASUS, Corsair, G.Skill, Crucial y los nombres de sus productos son marcas de sus propietarios. SiliconHub es un proyecto independiente, sin relación con ellos.</span>
+          <a href="https://github.com/Frxnker/GPUUniverse/blob/main/CREDITOS.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.credits">Créditos y licencias</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+  <!-- /shell:footer -->
+
+  <!-- shell:modal -->
+  <div id="gpu-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Cerrar">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <!-- /shell:modal -->
+
+  <!-- shell:scripts -->
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/progress.js"></script>
+  <script src="../js/features.js"></script>
+  <!-- /shell:scripts -->
+  <script src="../js/data-cpu.js"></script>
+  <script src="../js/data-mb.js"></script>
+  <script src="../js/data-ram.js"></script>
+  <script src="../js/ram.js"></script>
+</body>
+</html>
