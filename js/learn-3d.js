@@ -1,15 +1,15 @@
-// ===== VISOR 3D DE UNA GPU, UNA CPU, UNA PLACA BASE O UN MÓDULO DE MEMORIA (pages/learn.html, cpu-learn.html,
-// mb-learn.html y ram-learn.html) =====
+// ===== VISOR 3D DE UNA GPU, UNA CPU, UNA PLACA BASE, UN MÓDULO DE MEMORIA O UN SSD Y UN DISCO DURO
+// (pages/learn.html, cpu-learn.html, mb-learn.html, ram-learn.html y storage-learn.html) =====
 // Script clásico: prepara los textos y la lista de piezas, comprueba WebGL y solo entonces carga
 // Three.js (módulo ES local en vendor/three). Sin WebGL, las piezas se pueden leer igualmente.
-// El modelo sale de data-model en #learn-section: "gpu" (por defecto), "cpu", "mb" o "ram". Todos comparten la
-// escena, las capas, la selección de piezas, el encuadre de la cámara y los ajustes de rendimiento.
+// El modelo sale de data-model en #learn-section: "gpu" (por defecto), "cpu", "mb", "ram" o "storage". Todos
+// comparten la escena, las capas, la selección de piezas, el encuadre de la cámara y los ajustes de rendimiento.
 (function () {
   const section = document.getElementById('learn-section');
   const container = document.getElementById('canvas-container');
   if (!section || !container) return;
 
-  const MODEL = ['cpu', 'mb', 'ram'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
+  const MODEL = ['cpu', 'mb', 'ram', 'storage'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
   const T = key => window.tr(key, '');
   const THREE_URL = new URL('../vendor/three/three-viewer.min.js', document.currentScript.src).href;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,6 +91,27 @@
   // solo se ven con el módulo fuera de la ranura
   const RAM_PART_LAYER = { heatsink: 'ram-full', slot: 'ram-full', notch: 'ram-out', contacts: 'ram-out' };
 
+  // Piezas del SSD M.2 y del disco duro. Las cifras de ejemplo son del Samsung 990 PRO de 2 TB y del WD Red Plus
+  // de 12 TB de js/data-storage.js (según sus fichas). `v:` es una clave traducible de storage_learn.val; el
+  // resto se muestra tal cual.
+  const STORAGE_PARTS = {
+    heatsink: [['function', { v: 'hs_function' }]],
+    ctrl: [['interface', 'PCIe 4.0 ×4 · NVMe 2.0'], ['read', { v: 'read' }], ['write', { v: 'write' }], ['function', { v: 'ctrl_function' }]],
+    nand: [['type', 'V-NAND TLC'], ['size', { v: 'nand_size' }], ['function', { v: 'nand_function' }]],
+    dram: [['type', 'LPDDR4'], ['size', { v: 'dram_size' }], ['function', { v: 'dram_function' }]],
+    m2: [['format', 'M.2 2280'], ['positions', { v: 'm2_positions' }]],
+    cover: [['function', { v: 'cover_function' }]],
+    platter: [['layer', { v: 'platter_layer' }], ['recording', 'CMR']],
+    head: [['function', { v: 'head_function' }]],
+    arm: [['actuator', { v: 'arm_actuator' }], ['function', { v: 'arm_function' }]],
+    motor: [['speed', { v: 'motor_speed' }], ['function', { v: 'motor_function' }]],
+    board: [['interface', 'SATA 6 Gbit/s'], ['cache', { v: 'board_cache' }], ['rate', { v: 'rate' }]]
+  };
+  const STORAGE_EXAMPLES = ['ctrl', 'nand', 'dram', 'm2', 'platter', 'motor', 'board'];
+  // Capa de cada pieza: el disipador y la tapa solo se ven con todo cerrado; el motor queda bajo los platos y
+  // la placa, bajo la caja
+  const STORAGE_PART_LAYER = { heatsink: 'st-full', cover: 'st-full', motor: 'st-exploded', board: 'st-exploded' };
+
   // Lo que cambia entre modelos en los paneles: piezas, capas y claves de texto. Las claves se
   // escriben enteras (sin prefijo variable) para que las pruebas de traducciones las encuentren.
   const UI = MODEL === 'cpu'
@@ -120,6 +141,15 @@
       stat: key => T(`ram_learn.stat.${key}`),
       val: key => T(`ram_learn.val.${key}`),
       note: () => T('ram_learn.example_note')
+    }
+    : MODEL === 'storage' ? {
+      parts: STORAGE_PARTS, examples: STORAGE_EXAMPLES, partLayer: STORAGE_PART_LAYER,
+      firstLayer: 'st-full', partDefault: 'st-open',
+      title: id => T(`storage_learn.parts.${id}.title`),
+      desc: id => T(`storage_learn.parts.${id}.desc`),
+      stat: key => T(`storage_learn.stat.${key}`),
+      val: key => T(`storage_learn.val.${key}`),
+      note: () => T('storage_learn.example_note')
     }
     : {
       parts: PARTS, examples: RTX_5090_EXAMPLES, partLayer: PART_LAYER,
@@ -292,13 +322,15 @@
     // Medidas de cada modelo: posición de la cámara al empezar, radio de la esfera que lo contiene
     // (para la cámara de la sombra), altura del modelo y del suelo, y cuánto se aleja la cámara en
     // pantallas verticales (la tarjeta mide 16 × 8; la CPU, con su trozo de placa base, 10 × 10; la placa
-    // base, 12,2 × 15,25; el módulo de memoria, 13,3 × 3,1, de pie en su ranura sobre un trozo de placa de 16 × 6)
+    // base, 12,2 × 15,25; el módulo de memoria, 13,3 × 3,1, de pie en su ranura sobre un trozo de placa de 16 × 6;
+    // el disco duro y el SSD, juntos, 12,5 × 10,9)
     const SCENE = MODEL === 'cpu'
       ? { cameraHome: [9.5, 9.5, 11.5], radius: 7.8, groupY: -0.5, floorY: -0.66, portrait: 0.9, portraitMax: 1.8 }
       : MODEL === 'mb'
         ? { cameraHome: [12, 15.5, 16.5], radius: 10.4, groupY: -0.4, floorY: -0.52, portrait: 1.0, portraitMax: 2.2 }
         : MODEL === 'ram'
           ? { cameraHome: [7, 8.5, 17], radius: 11, groupY: -2.2, floorY: -2.36, portrait: 1.2, portraitMax: 2.6 }
+          : MODEL === 'storage' ? { cameraHome: [6, 13.5, 15.5], radius: 9.2, groupY: -0.9, floorY: -0.92, portrait: 1.0, portraitMax: 2.2 }
           : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
     const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
     const CAMERA_HOME = SCENE.cameraHome;
@@ -407,13 +439,15 @@
     // recompilar shaders.
     // LAYER_OF: capa (grupo) de cada pieza; las que no salen van en la base (la PCB o la placa base).
     // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista). En el
-    // módulo de memoria, «mod» es el módulo (sale de la ranura) y «hs», su disipador, que va dentro.
+    // módulo de memoria, «mod» es el módulo (sale de la ranura) y «hs», su disipador, que va dentro. En el
+    // almacenamiento, «hs» y «chips» son del SSD, y «cover», «body» (caja y motor), «disk» y «arm», del disco duro.
     const LAYER_OF = MODEL === 'cpu'
       ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
       : MODEL === 'mb' ? { heatsink: 'hs' }
         : MODEL === 'ram' ? { heatsink: 'hs', pcb: 'mod', chips: 'mod', pmic: 'mod', spd: 'mod', notch: 'mod', contacts: 'mod' }
+        : MODEL === 'storage' ? { heatsink: 'hs', ctrl: 'chips', nand: 'chips', dram: 'chips', cover: 'cover', platter: 'disk', head: 'arm', arm: 'arm', motor: 'body' }
           : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
-    const FADES = MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : ['heatsink', 'shroud', 'fan'];
+    const FADES = MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : MODEL === 'storage' ? ['heatsink', 'cover'] : ['heatsink', 'shroud', 'fan'];
     const partMats = {};
     const accentMats = [];
     const accent = new THREE.Color();
@@ -441,6 +475,8 @@
         ? { base: new THREE.Group(), hs: new THREE.Group(), build: new THREE.Group() }
         : MODEL === 'ram'
           ? { base: new THREE.Group(), mod: new THREE.Group(), hs: new THREE.Group() }
+        : MODEL === 'storage'
+          ? { base: new THREE.Group(), hs: new THREE.Group(), chips: new THREE.Group(), cover: new THREE.Group(), body: new THREE.Group(), disk: new THREE.Group(), arm: new THREE.Group() }
           : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
     const BASE_LAYER = MODEL === 'gpu' ? 'pcb' : 'base';
     if (MODEL === 'cpu') {
@@ -451,6 +487,8 @@
     } else if (MODEL === 'ram') {
       layers.mod.add(layers.hs);
       modelGroup.add(layers.base, layers.mod);
+    } else if (MODEL === 'storage') {
+      modelGroup.add(...Object.values(layers));
     } else {
       modelGroup.add(layers.pcb, layers.heatsink, layers.shroud);
     }
@@ -1642,7 +1680,263 @@
       };
     }
 
-    const model = MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : MODEL === 'ram' ? await buildRam() : await buildGpu();
+    // ===== Modelo del almacenamiento: un disco duro de 3,5" y un SSD M.2, uno al lado del otro =====
+    // El disco duro va a escala (1 unidad = 14 mm: 101,6 × 147 × 26 mm); el SSD M.2 2280 (80 × 22 mm), ampliado
+    // (1 unidad = 8 mm), para que se vean sus chips. x a lo ancho y z a lo largo, con los conectores de los
+    // dos hacia delante (z positiva).
+    async function buildStorage() {
+      const HX = -2.5, SX = 4.6;                       // centro del disco duro y del SSD
+      const HW = 7.26, HL = 10.5;                      // disco duro: ancho y largo
+      const FLOOR = 0.42, RIM = 1.7;                   // fondo y borde de la caja
+      const SPIN = { x: 0, z: -1.55, r: 3.39, hub: 0.86 };  // platos (desde el centro de la caja)
+      const PIVOT = { x: 2.35, z: 2.45, len: 3.6 };    // eje del brazo
+      const PLATTERS = [0.75, 1.05, 1.35];
+      const ARMS = [0.6, 0.9, 1.2, 1.5];
+      const SW = 2.75, SL = 10, SSD_TOP = 0.5, SSD_THK = 0.1;
+      const KEY = { x: 0.77, w: 0.15, h: 0.4 };        // muesca de la llave M
+
+      // ----- Texturas: la cara del SSD y la etiqueta de la tapa -----
+      function ssdTexture(S) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(SW * S);
+        canvas.height = Math.round(SL * S);
+        const g = canvas.getContext('2d');
+        g.setTransform(S, 0, 0, S, (SW / 2) * S, (SL / 2) * S);
+        g.fillStyle = '#10241d';
+        g.fillRect(-SW / 2, -SL / 2, SW, SL);
+        g.strokeStyle = '#1c4033';
+        g.lineWidth = 0.022;
+        // Pistas: de los contactos al controlador, y de este a la memoria
+        for (let k = 0; k < 22; k++) {
+          const x = -1.1 + k * 0.105;
+          if (Math.abs(x - KEY.x) > 0.14) { g.beginPath(); g.moveTo(x, 4.6); g.lineTo(x, 4.2); g.lineTo(x * 0.62, 3.9); g.stroke(); }
+          g.beginPath(); g.moveTo(x * 0.7, 2.4); g.lineTo(x * 0.9, 2.05); g.lineTo(x * 0.9, -4.3); g.stroke();
+        }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.fillStyle = '#c9d1c8';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const label = (str, x, z, size, weight = 'normal', family = 'monospace') => {
+          g.font = `${weight} ${Math.max(6, Math.round(size * S))}px ${family}`;
+          g.fillText(str, (x + SW / 2) * S, (z + SL / 2) * S);
+        };
+        label('M.2 2280 · PCIe 4.0 x4', 0, -4.55, 0.16);
+        return canvas;
+      }
+      function labelTexture(S) {
+        const W = 5.2, H = 4.4;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(W * S);
+        canvas.height = Math.round(H * S);
+        const g = canvas.getContext('2d');
+        g.fillStyle = '#e9ecee';
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.fillStyle = '#1a2024';
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        const label = (str, x, y, size, weight = 'normal', family = 'monospace') => {
+          g.font = `${weight} ${Math.max(6, Math.round(size * S))}px ${family}`;
+          g.fillText(str, x * S, y * S);
+        };
+        label('SILICONHUB', 0.35, 0.75, 0.62, 'bold', '"Exo 2", sans-serif');
+        label('HDD 3.5" · SATA 6 Gbit/s', 0.35, 1.6, 0.27);
+        label('7200 rpm · CMR', 0.35, 2.1, 0.27);
+        // Código de barras
+        for (let x = 0.35; x < 3.6;) {
+          const bar = 0.025 + rand() * 0.06;
+          g.fillRect(x * S, 2.9 * S, bar * S, 0.9 * S);
+          x += bar + 0.03 + rand() * 0.05;
+        }
+        return canvas;
+      }
+      const maxAniso = Math.min(Q.anisotropy, renderer.capabilities.getMaxAnisotropy());
+      const texture = canvas => {
+        const t = new THREE.CanvasTexture(canvas);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = maxAniso;
+        return t;
+      };
+      try { await document.fonts.ready; } catch (e) { /* sin fuentes: se usan las del sistema */ }
+      await yieldToMain();
+      const ssdMap = texture(ssdTexture(Q.texScale * 0.8));
+      const labelMap = texture(labelTexture(Q.texScale * 0.8));
+      [ssdMap, labelMap].forEach(t => renderer.initTexture(t));
+      await yieldToMain();
+
+      // ----- SSD: soporte (decoración), placa con la llave M, contactos y chips -----
+      const standMat = mat('stand', 0x1b1f22, 0.6, 0.2);
+      addStatic(new THREE.Mesh(slab(roundRect(new THREE.Shape(), -1.8, -5.3, 1.8, 5.3, 0.25), 0.08, 0.02, 6), standMat), [SX, 0.02, 0]);
+      addStatic(new THREE.Mesh(cyl(0.26, 0.3, 20), mat('stand', 0x9aa1a8, 0.35, 0.9)), [SX, 0.25, -4.85]);
+      addStatic(new THREE.Mesh(box(1.6, 0.3, 0.4), standMat), [SX, 0.25, 3.7]);
+      // La placa se dibuja en planta (y de la forma = -z): media luna del tornillo atrás y la muesca delante
+      const ssd = new THREE.Shape();
+      ssd.moveTo(-SW / 2, SL / 2);
+      ssd.lineTo(-0.3, SL / 2);
+      ssd.absarc(0, SL / 2, 0.3, Math.PI, Math.PI * 2, false);
+      ssd.lineTo(SW / 2, SL / 2);
+      ssd.lineTo(SW / 2, -4.55);
+      ssd.lineTo(1.24, -4.7);
+      ssd.lineTo(1.24, -SL / 2);
+      ssd.lineTo(KEY.x + KEY.w / 2, -SL / 2);
+      ssd.lineTo(KEY.x + KEY.w / 2, -SL / 2 + KEY.h);
+      ssd.absarc(KEY.x, -SL / 2 + KEY.h, KEY.w / 2, 0, Math.PI, false);
+      ssd.lineTo(KEY.x - KEY.w / 2, -SL / 2);
+      ssd.lineTo(-1.24, -SL / 2);
+      ssd.lineTo(-1.24, -4.7);
+      ssd.lineTo(-SW / 2, -4.55);
+      ssd.closePath();
+      const ssdGeo = slab(ssd, SSD_THK, 0, 10);
+      const sPos = ssdGeo.attributes.position, sUv = ssdGeo.attributes.uv;
+      for (let i = 0; i < sUv.count; i++) sUv.setXY(i, sPos.getX(i) / SW + 0.5, 0.5 - sPos.getZ(i) / SL);
+      addStatic(new THREE.Mesh(ssdGeo, [mat('ssdpcb', 0xffffff, 0.65, 0.1, { map: ssdMap }), mat('ssdpcb', 0x16352b, 0.7, 0.05)]), [SX, SSD_TOP - SSD_THK, 0]);
+      const gold = mat('m2', 0xd9ad4f, 0.22, 1);
+      const pins = [];
+      for (let k = 0; k < 37; k++) {
+        const x = -1.125 + k * 0.0625;
+        if (Math.abs(x - KEY.x) < KEY.w / 2 + 0.05) continue;
+        pins.push([SX + x, SSD_TOP + 0.003, 4.8], [SX + x, SSD_TOP - SSD_THK - 0.003, 4.8]);
+      }
+      instances('m2', box(0.042, 0.008, 0.36), gold, pins);
+      // Marco de la muesca, para que se vea cuál es la llave
+      [-1, 1].forEach(s => add('m2', new THREE.Mesh(box(0.03, 0.012, KEY.h), gold), [SX + KEY.x + s * (KEY.w / 2 + 0.02), SSD_TOP + 0.004, SL / 2 - KEY.h / 2]));
+      // Controlador (con su tapa metálica), DRAM y dos chips de memoria NAND
+      add('ctrl', new THREE.Mesh(rbox(1.75, 0.1, 1.75, 0.02), mat('ctrl', 0x14171a, 0.5, 0.2)), [SX, SSD_TOP + 0.05, 3.05]);
+      add('ctrl', new THREE.Mesh(rbox(1.35, 0.06, 1.35, 0.02), mat('ctrl', 0xb9c1c7, 0.28, 0.95)), [SX, SSD_TOP + 0.13, 3.05]);
+      add('dram', new THREE.Mesh(rbox(1.25, 0.12, 1.1, 0.02), mat('dram', 0x17191d, 0.4, 0.25)), [SX, SSD_TOP + 0.06, 1.35]);
+      instances('nand', rbox(1.8, 0.14, 2.15, 0.02), mat('nand', 0x101216, 0.38, 0.3), [[SX, SSD_TOP + 0.07, -0.75], [SX, SSD_TOP + 0.07, -3.2]]);
+      const ssdSmd = [];
+      [4.15, 2.02, 0.55, -1.98, -4.35].forEach(z => { for (let k = -5; k <= 5; k++) ssdSmd.push([SX + k * 0.22, SSD_TOP + 0.03, z, k & 1 ? 0 : Math.PI / 2]); });
+      instances(null, box(0.1, 0.06, 0.06), mat('ssdpcb', 0x8b6b42, 0.45, 0.2), ssdSmd);
+      // Disipador con aletas y una línea de acento (se desvanece al abrir)
+      const finMat = mat('heatsink', 0x3a3f46, 0.38, 0.85);
+      add('heatsink', new THREE.Mesh(rbox(2.7, 0.16, 8.9, 0.04), finMat), [SX, SSD_TOP + 0.28, -0.35]);
+      instances('heatsink', box(0.09, 0.3, 8.7), finMat, [-1.2, -0.96, -0.72, -0.48, 0.48, 0.72, 0.96, 1.2].map(x => [SX + x, SSD_TOP + 0.5, -0.35]));
+      add('heatsink', new THREE.Mesh(box(0.14, 0.03, 8.4), accentMat('heatsink')), [SX, SSD_TOP + 0.375, -0.35]);
+
+      await yieldToMain();
+      // ----- Disco duro: placa con la electrónica y el conector SATA, debajo de la caja -----
+      add('board', new THREE.Mesh(slab(roundRect(new THREE.Shape(), -3.1, -5.1, 3.1, 1.8, 0.2), 0.08, 0, 6), mat('board', 0x0f4030, 0.65, 0.1)), [HX, 0.08, 0]);
+      const boardChip = mat('board', 0x15171b, 0.4, 0.25);
+      [[-1.2, 0.6, 1.25, 1.25], [0.9, 0.2, 0.85, 1.2], [1.9, 2.6, 0.95, 0.95]].forEach(([x, z, w0, d0]) => add('board', new THREE.Mesh(rbox(w0, 0.1, d0, 0.015), boardChip), [HX + x, 0.21, z]));
+      const boardSmd = [];
+      for (let k = 0; k < 60; k++) {
+        const x = -2.8 + rand() * 5.6, z = -1.5 + rand() * 5.4;
+        boardSmd.push([HX + x, 0.185, z, rand() < 0.5 ? Math.PI / 2 : 0]);
+      }
+      instances('board', box(0.12, 0.05, 0.06), mat('board', 0x8b6b42, 0.45, 0.2), boardSmd);
+      // Conector SATA: datos (7 contactos) y alimentación (15)
+      const plug = mat('board', 0x0c0d0f, 0.55, 0.1);
+      const plugPins = [];
+      [[-0.9, 1.05, 7], [0.75, 2.0, 15]].forEach(([x, w0, n]) => {
+        add('board', new THREE.Mesh(box(w0 + 0.22, 0.2, 0.75), plug), [HX + x, 0.26, 5.0]);
+        add('board', new THREE.Mesh(box(w0, 0.06, 0.4), plug), [HX + x, 0.26, 5.5]);
+        for (let k = 0; k < n; k++) plugPins.push([HX + x - w0 / 2 + (k + 0.5) * (w0 / n), 0.295, 5.48]);
+      });
+      instances('board', box(0.06, 0.01, 0.34), mat('board', 0xd9ad4f, 0.22, 1), plugPins);
+
+      // Caja (decoración): fondo y paredes, con el hueco de los platos y el del brazo
+      const bodyMat = [mat('body', 0x6a7178, 0.42, 0.85), mat('body', 0x596067, 0.45, 0.85)];
+      const outer = () => roundRect(new THREE.Shape(), -HW / 2, -HL / 2, HW / 2, HL / 2, 0.28);
+      addStatic(new THREE.Mesh(slab(outer(), 0.13, 0, 8), [mat('body', 0x2c3137, 0.55, 0.7), bodyMat[1]]), [HX, FLOOR, 0], 'body');
+      const walls = outer();
+      const cavity = new THREE.Path();
+      const R0 = SPIN.r + 0.09, CY = -SPIN.z; // centro del hueco en la forma (y = -z)
+      const right = 3.3, left = -1.6, back = -4.45;
+      const a0 = -Math.asin(Math.sqrt(R0 * R0 - right * right) / R0);
+      const a1 = Math.PI + Math.acos(-left / R0);
+      cavity.moveTo(right, CY + R0 * Math.sin(a0));
+      cavity.absarc(0, CY, R0, a0, a1, false);
+      cavity.lineTo(left, back + 0.4);
+      cavity.quadraticCurveTo(left, back, left + 0.4, back);
+      cavity.lineTo(right - 0.4, back);
+      cavity.quadraticCurveTo(right, back, right, back + 0.4);
+      cavity.closePath();
+      walls.holes.push(cavity);
+      addStatic(new THREE.Mesh(slab(walls, RIM - FLOOR - 0.13, 0, 40), bodyMat), [HX, FLOOR + 0.13, 0], 'body');
+      // Motor: buje, su tapa y los tornillos que sujetan los platos (giran con ellos)
+      const hubMat = mat('motor', 0xb3bac0, 0.3, 0.95);
+      add('motor', new THREE.Mesh(cyl(SPIN.hub, 1.0, 40), hubMat), [HX + SPIN.x, 1.0, SPIN.z]);
+      add('motor', new THREE.Mesh(cyl(SPIN.hub * 0.92, 0.05, 40), mat('motor', 0x8d959c, 0.35, 0.95)), [HX + SPIN.x, 1.525, SPIN.z]);
+      const screws = instances('motor', cyl(0.09, 0.05, 12), mat('motor', 0x3a3f46, 0.4, 0.9), [0, 1, 2, 3, 4, 5].map(k => [0.52 * Math.cos((k * Math.PI) / 3), 0, 0.52 * Math.sin((k * Math.PI) / 3)]));
+      screws.position.set(HX + SPIN.x, 1.565, SPIN.z);
+
+      await yieldToMain();
+      // ----- Platos: anillos de metal pulido alrededor del buje -----
+      const ring = new THREE.Shape();
+      circle(0, 0, SPIN.r, ring);
+      ring.holes.push(circle(0, 0, SPIN.hub + 0.02));
+      const platterGeo = slab(ring, 0.06, 0, 64);
+      const platterMat = mat('platter', 0xa4acb3, 0.16, 1);
+      PLATTERS.forEach(y => add('platter', new THREE.Mesh(platterGeo, platterMat), [HX + SPIN.x, y - 0.03, SPIN.z]));
+
+      // ----- Brazo: cuatro láminas con los cabezales en la punta, la bobina y los imanes del actuador -----
+      const swing = new THREE.Group();
+      swing.position.set(HX + PIVOT.x, 0, PIVOT.z);
+      layers.arm.add(swing);
+      const armShape = new THREE.Shape();
+      armShape.moveTo(-0.07, PIVOT.len);
+      armShape.lineTo(0.07, PIVOT.len);
+      armShape.lineTo(0.42, 0.1);
+      armShape.lineTo(0.42, -0.3);
+      armShape.lineTo(-0.42, -0.3);
+      armShape.lineTo(-0.42, 0.1);
+      armShape.closePath();
+      const armMat = mat('arm', 0xc3c9ce, 0.32, 0.9);
+      const toSwing = mesh => { swing.add(mesh); return mesh; };
+      toSwing(instances('arm', slab(armShape, 0.06, 0, 4), armMat, ARMS.map(y => [0, y - 0.03, 0])));
+      toSwing(add('arm', new THREE.Mesh(cyl(0.42, 1.06, 28), mat('arm', 0x8d959c, 0.35, 0.9)), [0, 1.05, 0]));
+      const coilShape = roundRect(new THREE.Shape(), -0.6, -1.65, 0.6, -0.35, 0.18);
+      coilShape.holes.push(roundRect(new THREE.Path(), -0.3, -1.35, 0.3, -0.65, 0.1));
+      toSwing(add('arm', new THREE.Mesh(slab(coilShape, 0.14, 0, 6), mat('arm', 0xb06a3a, 0.4, 0.85)), [0, 0.98, 0]));
+      // Cabezales: uno por cara (las caras de los platos están entre las láminas)
+      const HEADS = [[0.6, 1], [0.9, -1], [0.9, 1], [1.2, -1], [1.2, 1], [1.5, -1]];
+      toSwing(instances('head', box(0.22, 0.07, 0.3), mat('head', 0x23272c, 0.45, 0.4), HEADS.map(([y, s]) => [0, y + s * 0.065, -PIVOT.len + 0.08])));
+      // Imanes del actuador: dos chapas fijas, por encima y por debajo de la bobina
+      const magnetMat = mat('arm', 0x4a5158, 0.35, 0.9);
+      [0.72, 1.36].forEach(y => add('arm', new THREE.Mesh(rbox(2.1, 0.14, 1.35, 0.06), magnetMat), [HX + PIVOT.x - 0.15, y, PIVOT.z + 1.18]));
+
+      // ----- Tapa con tornillos y etiqueta (se desvanece al abrir) -----
+      add('cover', new THREE.Mesh(slab(roundRect(new THREE.Shape(), -HW / 2 + 0.06, -HL / 2 + 0.06, HW / 2 - 0.06, HL / 2 - 0.06, 0.26), 0.1, 0.02, 8), mat('cover', 0x9aa1a8, 0.34, 0.9)), [HX, RIM + 0.02, 0]);
+      instances('cover', cyl(0.14, 0.05, 16), mat('cover', 0x3a3f46, 0.4, 0.9), [[-3.2, -4.85], [3.2, -4.85], [-3.2, 4.85], [3.2, 4.85], [-3.3, 0.6], [3.3, 0.6]].map(([x, z]) => [HX + x, RIM + 0.16, z]));
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.4).rotateX(-Math.PI / 2), mat('cover', 0xffffff, 0.75, 0, { map: labelMap }));
+      add('cover', label, [HX, RIM + 0.146, 1.6]);
+      label.castShadow = false;
+      add('cover', new THREE.Mesh(box(5.2, 0.012, 0.1), accentMat('cover')), [HX, RIM + 0.146, -0.72]);
+
+      // Los cabezales se mueven de una pista a otra y el buje gira
+      const REST = 0.05;
+      swing.rotation.y = REST;
+      let time = 0;
+      return {
+        // Capas: el disipador y la tapa suben y se desvanecen; al desmontar, los chips se separan de la placa
+        // y la caja, el brazo y los platos suben por encima de la electrónica
+        anim: {
+          hs: { group: layers.hs, lift: 1.6, fade: true, mats: partMats.heatsink },
+          cover: { group: layers.cover, lift: 2.2, fade: true, mats: partMats.cover },
+          chips: { group: layers.chips, lift: 1.2 },
+          body: { group: layers.body, lift: 1.4 },
+          arm: { group: layers.arm, lift: 2.9 },
+          disk: { group: layers.disk, lift: 4.3 }
+        },
+        targets: mode => {
+          const open = mode === 'st-full' ? 0 : 1;
+          const out = mode === 'st-exploded' ? 1 : 0;
+          return { hs: open, cover: open, chips: out, body: out, arm: out, disk: out };
+        },
+        shown: (id, mode) => (mode === 'st-full' ? !['ctrl', 'nand', 'dram', 'platter', 'head', 'arm', 'motor'].includes(id) : id !== 'heatsink' && id !== 'cover'),
+        focusDir: {
+          heatsink: [0.5, 0.9, 0.7], ctrl: [0.35, 1, 0.6], nand: [0.35, 1, 0.5], dram: [0.35, 1, 0.6], m2: [0.25, 0.8, 1],
+          cover: [0.2, 1, 0.7], platter: [-0.2, 0.9, 0.8], head: [-0.4, 0.75, 0.8], arm: [-0.3, 0.9, 0.9], motor: [0.1, 1, 0.8], board: [0.2, 0.9, 0.9]
+        },
+        animate: delta => {
+          time += delta;
+          swing.rotation.y = REST + 0.18 * Math.sin(time * 0.9);
+          screws.rotation.y -= delta * 4;
+        }
+      };
+    }
+
+    const model = MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : MODEL === 'ram' ? await buildRam() : MODEL === 'storage' ? await buildStorage() : await buildGpu();
 
     // Caja de cada pieza en reposo y en coordenadas del modelo: con ella se encuadra la cámara
     modelGroup.updateMatrixWorld(true);

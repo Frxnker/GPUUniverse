@@ -30,8 +30,8 @@ const groups = document => [...document.querySelectorAll('#palette-list .palette
 
 test('registro: cada componente con páginas tiene archivo de datos y su buscador se registra solo', async () => {
   const withData = COMPONENTS.filter(c => c.hub).map(c => [c.id, c.data]);
-  assert.deepEqual(withData, [['gpu', 'data.js'], ['cpu', 'data-cpu.js'], ['motherboard', 'data-mb.js'], ['ram', 'data-ram.js']]);
-  for (const page of ['index.html', 'pages/gaming.html', 'pages/cpu-desktop.html', 'pages/mb-tools.html', 'pages/ram-compare.html', '404.html']) {
+  assert.deepEqual(withData, [['gpu', 'data.js'], ['cpu', 'data-cpu.js'], ['motherboard', 'data-mb.js'], ['ram', 'data-ram.js'], ['storage', 'data-storage.js']]);
+  for (const page of ['index.html', 'pages/gaming.html', 'pages/cpu-desktop.html', 'pages/mb-tools.html', 'pages/ram-compare.html', 'pages/storage-nvme.html', '404.html']) {
     const { window, errors, close } = await loadPage(page, { lang: 'es' });
     await window.loadSearchData();
     await delay(20);
@@ -39,12 +39,12 @@ test('registro: cada componente con páginas tiene archivo de datos y su buscado
     const ids = providers.map(p => p.id).sort();
     const fields = providers.filter(p => !(p.type && p.group && typeof p.items === 'function' && typeof p.meta === 'function' && (p.open || p.href)));
     // Ningún archivo de datos se carga dos veces (repetiría sus constantes)
-    const scripts = ['data.js', 'data-cpu.js', 'data-mb.js', 'data-ram.js'].map(f => [...window.document.scripts].filter(s => s.src.endsWith(`/js/${f}`)).length);
+    const scripts = ['data.js', 'data-cpu.js', 'data-mb.js', 'data-ram.js', 'data-storage.js'].map(f => [...window.document.scripts].filter(s => s.src.endsWith(`/js/${f}`)).length);
     close();
     assert.deepEqual(errors, [], page);
-    assert.deepEqual(ids, ['cpu', 'gpu', 'motherboard', 'ram'], page);
+    assert.deepEqual(ids, ['cpu', 'gpu', 'motherboard', 'ram', 'storage'], page);
     assert.deepEqual(fields, [], page);
-    assert.deepEqual(scripts, [1, 1, 1, 1], page);
+    assert.deepEqual(scripts, [1, 1, 1, 1, 1], page);
   }
 });
 
@@ -67,6 +67,13 @@ test('desde una página de GPU encuentra CPU y placas base, agrupadas y con su t
   input.value = 'cmk32gx5m2b6000c30';
   input.dispatchEvent(new window.Event('input', { bubbles: true }));
   const part = groups(document);
+  // Almacenamiento: por nombre y por referencia del fabricante
+  input.value = '990 pro';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const drive = groups(document);
+  input.value = 'mz-v9p2t0bw';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const drivePart = groups(document);
   close();
   assert.deepEqual(errors, []);
   assert.equal(cpu[0].label, 'Procesadores');
@@ -81,6 +88,9 @@ test('desde una página de GPU encuentra CPU y placas base, agrupadas y con su t
   assert.equal(ram[0].label, 'Memoria RAM');
   assert.deepEqual(ram[0].items[0], { type: 'RAM', title: 'Trident Z5 Neo RGB DDR5-6000 CL28 32 GB' });
   assert.equal(part[0].items[0].title, 'Vengeance DDR5-6000 CL30 32 GB');
+  assert.equal(drive[0].label, 'Almacenamiento');
+  assert.deepEqual(drive[0].items[0], { type: 'SSD y HDD', title: '990 PRO' });
+  assert.equal(drivePart[0].items[0].title, '990 PRO');
 });
 
 test('al elegir un resultado lleva a su ficha: en la página si se puede y si no, a la página del componente', async () => {
@@ -114,7 +124,8 @@ test('al elegir un resultado lleva a su ficha: en la página si se puede y si no
   const providers = Array.from(home.window.SEARCH_PROVIDERS);
   const href = (id, name) => { const p = providers.find(x => x.id === id); return p.href(p.items().find(i => i.name === name)); };
   const links = [href('cpu', 'Ryzen 7 9800X3D'), href('cpu', 'EPYC 9965'), href('motherboard', 'B650'), href('motherboard', 'WRX90'),
-    href('ram', 'Vengeance DDR5-6000 CL30 32 GB'), href('ram', 'Ripjaws V DDR4-3200 CL16 32 GB'), href('ram', 'Aegis DDR3-1600 CL11 16 GB')];
+    href('ram', 'Vengeance DDR5-6000 CL30 32 GB'), href('ram', 'Ripjaws V DDR4-3200 CL16 32 GB'), href('ram', 'Aegis DDR3-1600 CL11 16 GB'),
+    href('storage', '990 PRO'), href('storage', '870 EVO'), href('storage', 'WD Red Plus')];
   home.close();
   assert.deepEqual(links, [
     'pages/cpu-desktop.html?cpu=Ryzen%207%209800X3D',
@@ -123,7 +134,10 @@ test('al elegir un resultado lleva a su ficha: en la página si se puede y si no
     'pages/mb-workstation.html?chipset=WRX90',
     'pages/ram-ddr5.html?kit=CMK32GX5M2B6000C30',
     'pages/ram-ddr4.html?kit=F4-3200C16D-32GVK',
-    'pages/ram-ddr4.html?kit=F3-1600C11D-16GIS'
+    'pages/ram-ddr4.html?kit=F3-1600C11D-16GIS',
+    'pages/storage-nvme.html?drive=samsung-990-pro',
+    'pages/storage-sata.html?drive=samsung-870-evo',
+    'pages/storage-hdd.html?drive=wd-red-plus'
   ]);
   // En una página de RAM, el kit se abre allí mismo
   const ramPage = await loadPage('pages/ram-tools.html', { lang: 'es' });
@@ -132,6 +146,13 @@ test('al elegir un resultado lleva a su ficha: en la página si se puede y si no
   const ramTitle = ramPage.document.getElementById('modal-title')?.textContent;
   ramPage.close();
   assert.equal(ramTitle, 'G.Skill Flare X5 DDR5-6000 CL30 16 GB');
+  // Y en una de almacenamiento, la unidad
+  const drivePage = await loadPage('pages/storage-compare.html', { lang: 'es' });
+  const driveInput = await openAndType(drivePage.window, '870 evo');
+  press(drivePage.window, driveInput, 'Enter');
+  const driveTitle = drivePage.document.getElementById('modal-title')?.textContent;
+  drivePage.close();
+  assert.equal(driveTitle, 'Samsung 870 EVO');
 });
 
 test('teclado y lector de pantalla: combobox, opciones en grupos con nombre, opción activa y número de resultados', async () => {

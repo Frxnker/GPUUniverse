@@ -773,7 +773,7 @@
       const values = kits.map(m.value);
       const { ctx, width, height } = fitCanvas(els.canvas, 300);
       const compact = width < 440;
-      const padding = compact ? { top: 30, right: 12, bottom: 50, left: 48 } : { top: 30, right: 40, bottom: 56, left: 80 };
+      const padding = compact ? { top: 30, right: 12, bottom: 64, left: 48 } : { top: 30, right: 40, bottom: 70, left: 80 };
       const chartW = width - padding.left - padding.right;
       const chartH = height - padding.top - padding.bottom;
       const maxVal = Math.max(...values, 1) * 1.08;
@@ -821,7 +821,9 @@
         ctx.fillText(val ? `${m.fmt(val)}${unitOf(m) ? ` ${unitOf(m)}` : ''}` : '—', x + barW / 2, y - 8);
         ctx.fillStyle = isDark ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.72)';
         ctx.font = `${compact ? 10 : 11}px 'IBM Plex Sans', sans-serif`;
-        ctx.fillText(`${BRAND[kits[i].brand]} ${kits[i].type}-${kits[i].speed}`, x + barW / 2, padding.top + chartH + 22);
+        const labelY = padding.top + chartH + 20;
+        ctx.fillText(BRAND[kits[i].brand], x + barW / 2, labelY);
+        ctx.fillText(`${kits[i].type}-${kits[i].speed}`, x + barW / 2, labelY + 14);
       });
       ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
       ctx.beginPath();

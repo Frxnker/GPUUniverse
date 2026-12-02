@@ -1173,8 +1173,8 @@ búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
 | 2 — Placas base | ✅ commit `2759850` | Chipsets de AM5, AM4, LGA 1851, LGA 1700 y workstation (procesadores compatibles, memoria, PCIe, USB, SATA, overclocking, placas de ejemplo), formatos, comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU ↔ placa) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem que la Fase 1 |
 | 3 — RAM | ✅ commit `bf36081` | 37 kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial (DIMM, SO-DIMM y CUDIMM; velocidad, tiempos, latencia real, tensión, perfiles XMP/EXPO y arranque JEDEC), generaciones de SDRAM a DDR5, formatos (también CAMM2), comparador, historia, aprender (módulo en 3D), herramientas (cuánta RAM, velocidad oficial para tu CPU y tu placa con 2 o 4 módulos, latencia real) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
 | 3b — Unificar las páginas de GPU | ✅ commit `0f19830` | Las 8 páginas de GPU con el mismo diseño y estructura que las de CPU, placas y RAM: cabecera `page-hero` con cifras fijas y dibujo de GPU hecho con CSS (sin fotos generadas con IA), categorías como enlaces, tipos de memoria (de GDDR5 a HBM4) en el resumen, catálogos de workstation y servidor con los filtros, la tarjeta y la URL compartible de los de CPU, recomendador con el patrón de CPU, historia sin estilos en línea y Salón de la Fama dibujado. Mismas URL, ids de progreso y datos. | `js/gpu.js` (sustituye a `gaming.js` y `quiz.js`), `pages/gpu.html`, `gaming.html`, `workstation.html`, `server.html`, `compare.html`, `history.html`, `learn.html`, `tools.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Prueba de estructura de cabecera GPU = CPU, `npm test` en verde, revisión en 3 motores |
-| A — Repaso de la GPU y URL `/SiliconHUB/` | ✅ en local, sin commit | Últimas diferencias entre las páginas de GPU y las de CPU (cifras en el formato del idioma, tarjeta, ficha, comparador, recomendador, rey del valor, mapa de arquitecturas y Salón de la Fama). Campos sin uso de `js/data.js` borrados. Web y repositorio con el nombre `SiliconHUB`. | `js/app.js`, `js/gpu.js`, `js/compare.js`, `js/tools.js`, `js/features.js`, `js/data.js`, `js/i18n.js`, `css/style.css`, `package.json`, `sw.js`, `scripts/serve.js`, `.vscode/launch.json`, README, todas las páginas (`npm run shell`), pruebas | Sin diferencias con CPU salvo lo propio de la GPU, nombre anterior solo en este historial, `npm test` en verde, revisión en 3 motores |
-| 4 — Almacenamiento | ⬜ | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
+| A — Repaso de la GPU y URL `/SiliconHUB/` | ✅ commit `9722c36` | Últimas diferencias entre las páginas de GPU y las de CPU (cifras en el formato del idioma, tarjeta, ficha, comparador, recomendador, rey del valor, mapa de arquitecturas y Salón de la Fama). Campos sin uso de `js/data.js` borrados. Web y repositorio con el nombre `SiliconHUB`. | `js/app.js`, `js/gpu.js`, `js/compare.js`, `js/tools.js`, `js/features.js`, `js/data.js`, `js/i18n.js`, `css/style.css`, `package.json`, `sw.js`, `scripts/serve.js`, `.vscode/launch.json`, README, todas las páginas (`npm run shell`), pruebas | Sin diferencias con CPU salvo lo propio de la GPU, nombre anterior solo en este historial, `npm test` en verde, revisión en 3 motores |
+| 4 — Almacenamiento | ✅ en local, sin commit | 45 modelos (229 capacidades) de SSD NVMe PCIe 5.0, 4.0 y 3.0, SSD SATA y discos duros de Samsung, WD, Seagate, Toshiba, Corsair y Transcend (interfaz, formato, lectura/escritura, IOPS, TBW, garantía, NAND y DRAM; en HDD, velocidad sostenida, rpm, caché, grabación y carga de trabajo), interfaces de SATA a PCIe 5.0, formatos, comparador a la capacidad elegida, historia, aprender (SSD M.2 y HDD en 3D), herramientas (cuánto espacio, qué admite tu placa y tiempo de copia) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
 | 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
 | 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
 | 7 — «Monta tu PC» | ⬜ | Asistente: uso (gaming, edición, programación, IA, ofimática, streaming…), resolución u objetivo y presupuesto. Propone una configuración completa con reparto del presupuesto, alternativas más baratas y más caras y comprobaciones de compatibilidad (socket CPU/placa con `mbCheckCompat` de la Fase 2, tipo de RAM, potencia de la fuente con margen, largo de la GPU y altura del disipador en la caja). | `js/build.js`, `pages/build.html`, `js/i18n.js`, pruebas | Cada propuesta pasa todas las comprobaciones (pruebas con muchos presupuestos y usos) |
@@ -1207,6 +1207,15 @@ Las GPU ya tienen el consumo; para la Fase 7 hará falta añadirles el largo de 
   son los de las placas de ASUS, y A520, A320, B350 y X370 no tienen ninguna.
 - **Kits de memoria de Kingston:** su web también bloquea la descarga automática (Fase 3). El catálogo de
   RAM lleva Corsair, G.Skill y Crucial.
+- **Almacenamiento de Crucial y Kingston:** sus webs bloquean la descarga automática de las fichas (Fase 4). También
+  SK hynix (sin datos en el HTML), help.corsair.com (por eso falta el MP600 MINI), Autodesk y blender.org
+  (requisitos de espacio) y las páginas de producto de Seagate (sus PDF sí se leen).
+- **Datos de almacenamiento que salen «—»** porque la ficha no los da: el HMB (ninguna lo dice; solo se marca si hay
+  DRAM propia, y 12 SSD no dicen ni eso), el TBW del MP700 PRO XT y del MP700 MICRO (dos páginas de Corsair no
+  coinciden), las cifras por capacidad de Corsair y Transcend (solo las «hasta» del modelo), escritura e IOPS del
+  WD Green SN3000, IOPS del 9100 PRO de 8 TB, NAND del WD Red SN700, WD Red SA500 y Transcend, rpm del WD Purple,
+  grabación del WD Gold y del BarraCuda de 3,5″, velocidad sostenida de los Toshiba P300, X300 y L200, garantía del
+  N300 Pro y carga de trabajo de 7 discos. Sin precios ni años de lanzamiento: las fichas no los llevan.
 - **Velocidad oficial con 4 módulos en Intel:** solo consta la de Arrow Lake (tabla de Wikipedia); Intel no
   la da en la ficha de Alder Lake ni de Raptor Lake, y AMD no la da en la de algunos Ryzen 5000.
 - **Largo de las GPU** para la compatibilidad con la caja (Fase 6) y «Monta tu PC» (Fase 7), con fuente.
@@ -1905,7 +1914,7 @@ progreso y los datos de `js/data.js` no cambian.
 
 ---
 
-# Fase A — Repaso de la GPU y URL `/SiliconHUB/` ✅ (02/12/2026; en local, sin commit)
+# Fase A — Repaso de la GPU y URL `/SiliconHUB/` ✅ (02/12/2026; commit `9722c36`)
 
 ## Repaso de la GPU
 
@@ -1968,9 +1977,106 @@ GitHub Pages distingue mayúsculas. El nombre visible sigue siendo «SiliconHub�
 ## Riesgos
 - Quien tenga la web instalada o guardada con la URL anterior no pasa sola a la nueva: es otra ruta, y la anterior
   ya no responde. El progreso se conserva (mismo origen `frxnker.github.io`, mismas claves).
-- La web publicada no se ha podido comprobar: estos cambios aún no están subidos.
+- Web publicada, comprobada por HTTP tras subir el commit `9722c36`: 37 URL responden 200, `sw.js` es `v10`, la 404
+  lleva la base `/SiliconHUB/` y `news.json` responde 200.
 
 ## Pendiente
 - Lo que queda para la Fase 8 y el recomendador a 1080p: ver «Pendientes del plan».
 - `npm audit` avisa de dos dependencias de desarrollo (`undici` y `source-map-js`, que llegan con jsdom). No van
   en la web; no se han tocado.
+
+---
+
+# Fase 4 — Almacenamiento ✅ (02/12/2026; en local, sin commit)
+
+**Páginas** (prefijo `storage-`):
+- `pages/storage.html`: resumen con cifras, categorías, interfaces de SATA a PCIe 5.0, formatos, qué son TLC/QLC,
+  DRAM/HMB, TBW y CMR/SMR, y el recomendador «¿Qué almacenamiento elegir?».
+- `pages/storage-nvme.html`, `storage-sata.html` y `storage-hdd.html`: catálogos.
+- `pages/storage-compare.html`, `storage-history.html`, `storage-learn.html` y `storage-tools.html`.
+- Tarjeta de la portada y selector de la barra activos; en el pie, «Almacenamiento», «Comparar almacenamiento» e
+  «Historia del almacenamiento». En la búsqueda global, por nombre, marca, capacidad o referencia.
+
+**Catálogo** (`js/data-storage.js`): 45 modelos con 229 capacidades, cada modelo con la ficha de su fabricante.
+
+| Tipo | Modelos | Marcas |
+|---|---|---|
+| SSD NVMe PCIe 5.0 | 6 | Samsung, WD, Corsair, Seagate |
+| SSD NVMe PCIe 4.0 | 13 | Samsung, WD, Corsair, Seagate |
+| SSD NVMe PCIe 3.0 | 3 | Samsung, WD |
+| SSD SATA (2,5″ y M.2) | 8 | Samsung, WD, Transcend |
+| Discos duros de 3,5″ (PC, NAS, videovigilancia y servidor) | 13 | WD, Seagate, Toshiba |
+| Discos duros de 2,5″ | 2 | Seagate, Toshiba |
+
+- Las cifras que cambian con la capacidad (lectura, escritura, IOPS, TBW, DRAM, rpm, caché, grabación y
+  referencia) van por capacidad. Si la ficha solo da las «hasta» del modelo, se quedan en el modelo y no se reparten.
+- **Calculado, no copiado:** velocidad útil de cada enlace (Wikipedia, con la codificación descontada) y lo que negocian
+  una unidad y una ranura.
+- **Interfaces** (`STORAGE_IFACES`), **formatos** (`STORAGE_FORMATS`), **espacio de los programas** (`STORAGE_USES`:
+  Windows 11, Ubuntu, 13 juegos de Steam, Visual Studio 2026, Android Studio y Adobe) y **tasas de bits de vídeo**
+  (`STORAGE_VIDEO`, las que recomienda YouTube).
+- Fuentes (PDF de la ficha siempre que lo hay): Samsung, SanDisk y WD, Seagate, Toshiba, Corsair y Transcend. El
+  990 PRO de 4 TB sale de la nota de prensa y el folleto de Samsung, porque su PDF de ficha es anterior.
+
+**Compatibilidad con la placa** (funciones puras, para «Monta tu PC»)
+- `storageBoardSupport(chipset)`: M.2 del procesador y del chipset, la versión más rápida, las ranuras de las placas
+  de ejemplo y los puertos SATA, con `js/data-mb.js`.
+- `storageCheckCompat(unidad, chipset)`: ranura, velocidad negociada (informa si la ranura la limita o si PCIe 5.0 es
+  opcional), formato M.2, M.2 SATA (aviso: depende de la ranura), puerto SATA y bahía.
+- `storageNeed`, `storageNegotiate`, `storageCopySeconds`. En las páginas, `window.StorageCompat`.
+
+**Herramientas** (`pages/storage-tools.html`)
+- **¿Cuánto espacio necesito?:** programas, horas de vídeo por calidad, otros archivos y margen libre. Da la
+  capacidad que llega y unidades del catálogo.
+- **¿Qué admite mi placa?:** chipset y unidad opcional (`?drive=…#board` desde la ficha).
+- **Tiempo de copia:** tamaño, origen y destino (del catálogo o a mano), qué lo limita y la comparación con cada
+  tipo de unidad.
+
+**Recomendador:** uso, ranura (no se pregunta en archivo y NAS) y capacidad. Las velocidades y las IOPS se limitan a lo
+que da la ranura y un SSD de una versión superior cuenta menos, así que en una ranura PCIe 4.0 propone antes uno
+PCIe 4.0. En archivo, discos de 3,5″; en NAS, solo los de la línea NAS.
+
+**Comparador:** hasta 4 unidades (`?drives=`, `?add=`, `&gb=`), lista aparte (`siliconhub-storage-compare`), con la mejor
+cifra de cada una o a la misma capacidad.
+
+**Historia:** 14 hitos (del RAMAC de 1956 a HAMR) y 6 unidades en el Salón de la Fama, dibujadas con CSS.
+
+**Aprender** (`data-model="storage"` en `js/learn-3d.js`): un disco duro de 3,5″ y un SSD M.2 (ampliado) en la misma
+escena, con 11 piezas y tres capas (cerrados, abiertos y desmontados). Cifras de ejemplo del Samsung 990 PRO de 2 TB
+y del WD Red Plus de 12 TB, comprobadas contra el catálogo con una prueba.
+
+**XP:** igual que en los demás (ficha 5, comparación 10, capa 20, herramienta 20 al día y recomendador 30 al día), con
+claves «de una sola vez» propias. No cambia el formato guardado ni hace falta migración.
+
+**Otros cambios**
+- **Barra entre 1181 y 1440 px:** en español, francés, alemán y ruso se desbordaba, también en GPU y CPU (ya pasaba antes).
+  Ahora los huecos y la pista de la búsqueda se ajustan; medido en los 6 idiomas (almacenamiento, GPU, CPU y RAM).
+- **Gráfica del comparador de RAM en móvil:** los nombres se pisaban; ahora van en dos líneas, como en GPU y CPU.
+- **Historia, tema claro:** el año de la cronología no llegaba a AA (3,73:1) en ninguna página; ahora sí.
+- **Notas bajo las fichas y los formatos:** pegadas a las tarjetas; ahora con su separación (también en RAM).
+- **Textos:** README y `CREDITOS.md`; marcas nuevas en el pie.
+- **Service worker:** `VERSION` `v11`, con las 8 páginas y los 2 scripts nuevos. **Sitemap:** 40 URL.
+
+**Cómo se ha comprobado**
+- **`npm test`: 386 de 387 (47 s; antes 338).** Falla solo `site.test.js`, porque los 10 archivos nuevos de la web no están añadidos a git;
+  pasa al hacer `git add`. `node scripts/shell.js --check`, correcto (41 páginas).
+- **Pruebas nuevas:** `tests/storage-data.test.js` (11: campos, duplicados, fichas de cada fabricante, fuentes, valores
+  posibles por interfaz, cifras sueltas, enlaces, todos los chipsets × todas las unidades, compatibilidad conocida,
+  espacio y textos en 6 idiomas) y `tests/storage-pages.test.js` (13: portada, resumen, catálogos, ficha, comparador
+  con datos hostiles, historia, las tres herramientas, recomendador con las 150 combinaciones, Aprender sin WebGL y
+  XP). Actualizadas las que listan páginas y componentes.
+- **Navegador real** (Chrome, Firefox y WebKit; 1440×900 y 390×844; tema claro y oscuro; español y alemán): todas las
+  páginas, 2.016 comprobaciones con los estados abiertos (ficha, recomendador, herramientas y buscador).
+- **Service worker** en los tres motores: `siliconhub-v11` con 83 archivos y, sin conexión en Chrome, se abre el resumen de
+  almacenamiento.
+- **Contraste AA** de los textos de las páginas nuevas en los dos temas, y el modelo 3D a ojo en los tres motores.
+
+**Corregido durante la revisión:** recomendador que ponía primero SSD PCIe 5.0 en ranuras PCIe 4.0; etiquetas de la
+gráfica pisadas en móvil; tabla de capacidades de la ficha cortada; títulos de los programas pegados a los botones.
+
+**Riesgos**
+- Las velocidades son las «hasta» del fabricante: el tiempo de copia es el mejor caso y la web lo dice.
+- El espacio de los juegos y programas es el de sus requisitos oficiales el día de la revisión y crece con las
+  actualizaciones.
+
+**Pendiente:** Crucial, Kingston y los datos con «—»: ver «Pendientes del plan».

@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { listPages, syncPage, syncHtml } = require('../scripts/shell');
 
 const REQUIRED = ['head', 'nav', 'modal', 'scripts'];
-// learn.html, cpu-learn.html, mb-learn.html y ram-learn.html ocupan toda la pantalla con el visor 3D y no tienen pie
-const WITHOUT_FOOTER = ['pages/learn.html', 'pages/cpu-learn.html', 'pages/mb-learn.html', 'pages/ram-learn.html'];
+// Las páginas «Aprender» (learn.html, cpu-learn.html…) ocupan toda la pantalla con el visor 3D y no tienen pie
+const WITHOUT_FOOTER = ['pages/learn.html', 'pages/cpu-learn.html', 'pages/mb-learn.html', 'pages/ram-learn.html', 'pages/storage-learn.html'];
 
 test('cada página coincide con partials/ (si falla: npm run shell)', () => {
   const stale = listPages().map(syncPage).filter(r => r.changed).map(r => r.page);
@@ -51,10 +51,11 @@ test('barra de una sección de CPU: sus secciones con prefijo y la CPU en el sel
   assert.match(cpu, /href="cpu\.html" aria-current="true"/);
   assert.doesNotMatch(cpu, /href="gaming\.html"/);
   // Los componentes que aún no existen salen sin enlace, con «Próximamente»
-  assert.equal((cpu.match(/class="comp-link is-soon"/g) || []).length, 2);
-  assert.doesNotMatch(cpu, /href="(storage|psu)\.html"/);
+  assert.equal((cpu.match(/class="comp-link is-soon"/g) || []).length, 1);
+  assert.doesNotMatch(cpu, /href="psu\.html"/);
   assert.match(cpu, /href="mb\.html"/);
   assert.match(cpu, /href="ram\.html"/);
+  assert.match(cpu, /href="storage\.html"/);
 });
 
 test('barra de una sección de placas base: sus secciones con prefijo y la placa en el selector', () => {
@@ -79,11 +80,22 @@ test('barra de una sección de memoria RAM: sus secciones con prefijo y la RAM e
   assert.doesNotMatch(ram, /href="(gaming|cpu-desktop|mb-desktop)\.html"/);
 });
 
+test('barra de una sección de almacenamiento: sus secciones con prefijo y el almacenamiento en el selector', () => {
+  const html = '<body>\n  <!-- shell:nav -->\n  <!-- /shell:nav -->\n</body>';
+  const storage = syncHtml('pages/storage-tools.html', html).html;
+  ['storage-nvme', 'storage-sata', 'storage-hdd', 'storage-compare', 'storage-history', 'storage-learn', 'levels']
+    .forEach(page => assert.match(storage, new RegExp(`href="${page}\\.html"`)));
+  assert.match(storage, /href="storage-tools\.html" class="active" aria-current="page"/);
+  assert.match(storage, /href="storage\.html" aria-current="true"/);
+  assert.match(storage, /data-i18n="comp\.storage_short"/);
+  assert.doesNotMatch(storage, /href="(gaming|cpu-desktop|mb-desktop|ram-ddr5)\.html"/);
+});
+
 test('el botón Buscar lleva los archivos de datos de cada componente (búsqueda global)', () => {
   const html = '<body>\n  <!-- shell:nav -->\n  <!-- /shell:nav -->\n</body>';
   const files = page => (/data-search-data="([^"]*)"/.exec(syncHtml(page, html).html) || [])[1];
-  assert.equal(files('index.html'), 'js/data.js js/data-cpu.js js/data-mb.js js/data-ram.js');
-  assert.equal(files('pages/gaming.html'), '../js/data.js ../js/data-cpu.js ../js/data-mb.js ../js/data-ram.js');
+  assert.equal(files('index.html'), 'js/data.js js/data-cpu.js js/data-mb.js js/data-ram.js js/data-storage.js');
+  assert.equal(files('pages/gaming.html'), '../js/data.js ../js/data-cpu.js ../js/data-mb.js ../js/data-ram.js ../js/data-storage.js');
 });
 
 test('una marca sin cierre es un error, no una página rota en silencio', () => {

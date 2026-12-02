@@ -10,7 +10,7 @@ const { ROOT, listPages, loadPage, delay } = require('./helpers/env');
 const PAGES = listPages();
 const NAMES = ['theme', 'accent', 'progress', 'favorites', 'compare', 'recent', 'mygpu', 'welcome', 'drawer-seen', 'lang'];
 // Claves creadas después del cambio de nombre: nunca existieron con el nombre anterior y no se migran
-const SINCE_RENAME = ['cpu-compare', 'mb-compare', 'ram-compare'];
+const SINCE_RENAME = ['cpu-compare', 'mb-compare', 'ram-compare', 'storage-compare'];
 const oldKey = name => (name === 'lang' ? 'gpu_lang' : `gpu-universe-${name}`);
 const newKey = name => `siliconhub-${name}`;
 

@@ -95,7 +95,12 @@ const COMPONENTS = [
     icon: ICON('<rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/>'),
     sections: [['ram-ddr5', 'ram.nav_ddr5'], ['ram-ddr4', 'ram.nav_ddr4'], ['ram-compare', 'nav.compare'], ['ram-history', 'nav.history'], ['ram-learn', 'nav.learn'], ['ram-tools', 'nav.tools']]
   },
-  { id: 'storage', icon: ICON('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/>') },
+  // Almacenamiento (Fase 4): las secciones de catálogo van por tipo (SSD NVMe, SSD SATA y discos duros)
+  {
+    id: 'storage', hub: 'storage', data: 'data-storage.js',
+    icon: ICON('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/>'),
+    sections: [['storage-nvme', 'storage.nav_nvme'], ['storage-sata', 'storage.nav_sata'], ['storage-hdd', 'storage.nav_hdd'], ['storage-compare', 'nav.compare'], ['storage-history', 'nav.history'], ['storage-learn', 'nav.learn'], ['storage-tools', 'nav.tools']]
+  },
   { id: 'psu', icon: ICON('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M6 6h.01M18 6h.01"/>') }
 ];
 // Asistente de montaje (Fase 7): de momento, solo en la portada como «Próximamente»

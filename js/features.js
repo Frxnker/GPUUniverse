@@ -55,6 +55,7 @@
     chip: svg('<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
     board: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/>'),
     memory: svg('<rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/>'),
+    drive: svg('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/>'),
     user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
     history: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7.5V12l3 2"/>'),
     trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
@@ -140,8 +141,11 @@
     return results.sort((a, b) => b[0] - a[0]).slice(0, limit).map(r => r[1]);
   };
 
-  // Marcas de GPU, CPU y placas, y las de los kits de memoria (Fase 3)
-  const BRAND = { nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple', corsair: 'Corsair', gskill: 'G.Skill', crucial: 'Crucial' };
+  // Marcas de GPU, CPU y placas, las de los kits de memoria (Fase 3) y las de almacenamiento (Fase 4)
+  const BRAND = {
+    nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple', corsair: 'Corsair', gskill: 'G.Skill', crucial: 'Crucial',
+    samsung: 'Samsung', wd: 'WD', seagate: 'Seagate', toshiba: 'Toshiba', transcend: 'Transcend'
+  };
   window.brandBadge = gpu => `<span class="gpu-brand brand-${gpu.brand}">${BRAND[gpu.brand] || esc(gpu.brand)}</span>`;
 
   // Línea resumen para listas: categoría · VRAM · índice
@@ -781,9 +785,9 @@
   let tray = null;
   function renderTray() {
     const names = Store.get('compare');
-    // Solo lleva GPUs: en las páginas de otros componentes (body[data-cpu-page], [data-mb-page], [data-ram-page]) no se
-    // muestra; en las de GPU (body[data-gpu-page]), sí
-    const show = names.length > 0 && PAGE_ID !== 'compare' && !document.body.matches('[data-cpu-page], [data-mb-page], [data-ram-page]');
+    // Solo lleva GPUs: en las páginas de otros componentes (body[data-cpu-page], [data-mb-page], [data-ram-page],
+    // [data-storage-page]) no se muestra; en las de GPU (body[data-gpu-page]), sí
+    const show = names.length > 0 && PAGE_ID !== 'compare' && !document.body.matches('[data-cpu-page], [data-mb-page], [data-ram-page], [data-storage-page]');
     if (!tray) {
       if (!show) return;
       tray = document.createElement('div');

@@ -60,6 +60,11 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
   Microsoft (Windows 11 y Visual Studio 2022), Epic Games (Unreal Engine), LM Studio y las páginas de
   Steam de Cyberpunk 2077, Baldur’s Gate 3 y Microsoft Flight Simulator 2024; lista en `RAM_SOURCES` de
   `js/data-ram.js`.
+- Almacenamiento: las fichas técnicas de Samsung, SanDisk y Western Digital, Seagate, Toshiba, Corsair y
+  Transcend de cada modelo (enlazadas en cada uno), Wikipedia (PCI Express, NVM Express, M.2, SATA, discos
+  duros y su historia, SSD, SMR, HAMR y los modelos del Salón de la Fama), los requisitos oficiales de
+  Microsoft (Windows 11 y Visual Studio 2026), Ubuntu, Android Studio, Adobe y las páginas de Steam de los
+  juegos, y las tasas de bits de YouTube; lista en `STORAGE_SOURCES` de `js/data-storage.js`.
 
 ## Noticias
 
@@ -78,6 +83,11 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - Corsair, Vengeance y Dominator son marcas de Corsair Memory, Inc.
 - G.Skill, Trident Z, Ripjaws, Flare X y Aegis son marcas de G.Skill International Enterprise Co., Ltd.
 - Crucial es marca de Micron Technology, Inc.
+- Samsung es marca de Samsung Electronics Co., Ltd.
+- SanDisk, WD, WD_BLACK, WD Red, WD Purple, WD Gold, WD Blue y WD Green son marcas de Western Digital
+  Corporation, SanDisk Corporation o sus filiales.
+- Seagate, BarraCuda, IronWolf, Exos y FireCuda son marcas de Seagate Technology LLC.
+- Toshiba es marca de Toshiba Corporation; Transcend, de Transcend Information, Inc.
 - JEDEC es marca de JEDEC Solid State Technology Association; XMP es marca de Intel Corporation y
   EXPO, de Advanced Micro Devices, Inc.
 - Windows, Visual Studio y Microsoft Flight Simulator son marcas de Microsoft Corporation; Unreal Engine,

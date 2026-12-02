@@ -4,10 +4,10 @@
 ![Versión](https://img.shields.io/badge/versión-2.0.0-19e6b4)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-Guía del hardware de PC: tarjetas gráficas, procesadores, placas base y memoria RAM, cada uno con
-catálogo, comparador, historia, un visor 3D de sus piezas, calculadoras y recomendador. Está en 6
-idiomas, funciona sin conexión y no necesita compilar nada. Almacenamiento, fuentes, refrigeración y
-cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
+Guía del hardware de PC: tarjetas gráficas, procesadores, placas base, memoria RAM y almacenamiento,
+cada uno con catálogo, comparador, historia, un visor 3D de sus piezas, calculadoras y recomendador.
+Está en 6 idiomas, funciona sin conexión y no necesita compilar nada. Fuentes, refrigeración y cajas
+llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
 **Web publicada:** <https://frxnker.github.io/SiliconHUB/>
 
@@ -81,12 +81,28 @@ cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
   velocidad oficial de tu procesador con 2 o 4 módulos y si un kit encaja con tu procesador y tu placa,
   y la latencia real de cualquier memoria.
 
+### Almacenamiento
+
+- **Resumen** (`pages/storage.html`) con las interfaces (de SATA a PCIe 5.0), los formatos (M.2 2280, 2242 y
+  2230, 2,5″ y 3,5″), qué son TLC, QLC, DRAM, HMB, TBW, CMR y SMR, y el recomendador «¿Qué almacenamiento
+  elegir?» (uso, ranura y capacidad).
+- **Catálogo** de 45 modelos con sus capacidades y la ficha de su fabricante: SSD NVMe (`storage-nvme.html`),
+  SSD SATA (`storage-sata.html`) y discos duros (`storage-hdd.html`), de Samsung, WD, Seagate, Toshiba,
+  Corsair y Transcend. Ficha (`?drive=`) con lectura, escritura, IOPS, TBW, garantía, NAND y DRAM (en los
+  discos duros: velocidad sostenida, rpm, caché, grabación y carga de trabajo) y la tabla por capacidad.
+- **Comparador** de hasta 4 unidades (`?drives=`), a la capacidad que se elija, con su propia lista guardada.
+- **Historia**: cronología del primer disco duro comercial (1956) a HAMR y Salón de la Fama.
+- **Aprender**: modelo 3D de un SSD M.2 (disipador, controlador, NAND, DRAM y conector) y un disco duro
+  (tapa, platos, cabezal, brazo, motor y placa), cerrados, abiertos o por piezas.
+- **Herramientas**: cuánto espacio necesitas, qué M.2 y cuántos SATA admite tu placa (y si una unidad va a su
+  velocidad) y cuánto tarda una copia.
+
 ### Para toda la web
 
 - **Niveles**: experiencia, logros, retos diarios y colores de LED desbloqueables. El progreso se
   guarda en el navegador.
-- **Buscador rápido** (Ctrl+K) de GPU, CPU, placas base y RAM a la vez, con los resultados agrupados por
-  componente; favoritas, recientes y bandeja de comparación.
+- **Buscador rápido** (Ctrl+K) de GPU, CPU, placas base, RAM y almacenamiento a la vez, con los resultados
+  agrupados por componente; favoritas, recientes y bandeja de comparación.
 - **Noticias** de TechPowerUp, Tom's Hardware, Wccftech y PC Gamer, con «Actualizado hace…». Las
   recoge cada 3 horas una GitHub Action y se sirven desde el propio sitio (`news.json`): el
   navegador no contacta con ningún servicio externo y, sin conexión, se ve la última copia guardada.
@@ -114,6 +130,9 @@ cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
   oficial con 2 y 4 módulos sale de la ficha de AMD de cada Ryzen y, en Intel, de Wikipedia (solo
   Arrow Lake la da). Sin precios: los fabricantes no publican el de lanzamiento. Kingston no está
   porque su web bloquea la descarga automática de las fichas.
+- **Almacenamiento:** cada modelo enlaza a su ficha (`STORAGE_DATA_META` y `STORAGE_SOURCES` de
+  `js/data-storage.js`). Las velocidades son las «hasta» del fabricante; si solo las da para el modelo, no se
+  reparten por capacidad. Sin precios. Crucial y Kingston no están porque sus webs bloquean la descarga.
 
 ## Tecnología
 
@@ -139,7 +158,8 @@ cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 ├── index.html, 404.html        Portada (menú de componentes) y página de error
 ├── pages/                      gpu.html y las secciones de GPU (gaming.html, compare.html…, con sus
 │                               URL de siempre), cpu*.html (procesadores), mb*.html (placas
-│                               base), ram*.html (memoria) y levels.html
+│                               base), ram*.html (memoria), storage*.html
+│                               (almacenamiento) y levels.html
 ├── partials/                   Bloques comunes (cabecera, barra, pie, modal, noticias, metadatos)
 ├── css/style.css               Estilos (índice de secciones al principio)
 ├── js/                         i18n, datos, lógica común y un script por página
@@ -207,8 +227,9 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
   - El título y la descripción de cada página están en `meta.*`.
   - `npm run shell` los usa también para el HTML y los metadatos para compartir.
 - **Datos:** GPUs en `js/data.js`, CPUs en `js/data-cpu.js`, chipsets de placa base en
-  `js/data-mb.js` y kits de memoria en `js/data-ram.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en `null`
-  (se muestra como pendiente).
+  `js/data-mb.js`, kits de memoria en `js/data-ram.js` y unidades de almacenamiento en
+  `js/data-storage.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en
+  `null` (se muestra como pendiente).
 - **Componentes de la barra y de la portada:** en el registro `COMPONENTS` de `scripts/shell.js`
   (resumen, secciones, archivo de datos e icono). Un componente sin páginas sale como «Próximamente»;
   al darle sus páginas (`pages/<id>.html`, `pages/<id>-….html`) y ejecutar `npm run shell` aparece en

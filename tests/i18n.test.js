@@ -16,7 +16,7 @@ const DYNAMIC = {
   'ui.tier_*': ['entry', 'mid', 'high', 'ultra'],
   'fx.cat_*': ['desktop', 'laptop', 'workstation', 'server'],
   'fx.empty_*': ['favorites', 'recent', 'compare'],
-  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView', 'ramView'],
+  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView', 'ramView', 'storageView'],
   'levels.titles.l*': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
   'levels.g_*': ['daily', 'hl', 'year', 'arch', 'time', 'expert'],
   'levels.g_*_desc': ['daily', 'hl', 'year', 'arch', 'time'],
@@ -58,8 +58,38 @@ const DYNAMIC = {
   'ram.fact_*': RAM_DATA().facts,
   'ram_tools.check_*': ['type', 'form', 'speed', 'profile', 'slots', 'capacity'],
   'ram_tools.check_profile_*': ['expo', 'xmp', 'xmp_amd', 'expo_intel', 'none'],
-  'ram_tools.verdict_*': ['ok', 'warn', 'fail']
+  'ram_tools.verdict_*': ['ok', 'warn', 'fail'],
+  // Almacenamiento (Fase 4): tipos, formatos, comprobaciones de las herramientas y piezas del visor 3D
+  'storage_learn.parts.*.title': LEARN('STORAGE_PARTS').parts,
+  'storage_learn.parts.*.desc': LEARN('STORAGE_PARTS').parts,
+  'storage_learn.stat.*': LEARN('STORAGE_PARTS').stats,
+  'storage_learn.val.*': LEARN('STORAGE_PARTS').vals,
+  'storage.kind_*': ['nvme', 'sata', 'hdd'],
+  'storage.note_*': ['nvme', 'sata', 'hdd'],
+  'storage.line_*': STORAGE_DATA().lines,
+  'storage.nand_*': STORAGE_DATA().nand,
+  'storage.rec_*': STORAGE_DATA().rec,
+  'storage.format_*_desc': STORAGE_DATA().formats,
+  'storage_tools.use_*': STORAGE_DATA().uses,
+  'storage_tools.verdict_*': ['ok', 'warn', 'fail'],
+  'storage_tools.check_*_label': ['slot', 'link', 'form', 'm2sata', 'sata', 'bay'],
+  'storage_tools.cp_ref_*': ['hdd', 'sata', 'pcie3', 'pcie4', 'pcie5'],
+  'storage_tools.cp_limit_*': ['read', 'write', 'both']
 };
+
+// Formatos, usos y valores que se traducen de js/data-storage.js
+function STORAGE_DATA() {
+  const { STORAGE_DRIVES, STORAGE_FORMATS, STORAGE_USES } = loadData('data-storage.js');
+  const drives = Array.from(STORAGE_DRIVES);
+  const unique = list => [...new Set(list.filter(Boolean))];
+  return {
+    formats: Array.from(STORAGE_FORMATS).map(f => f.id),
+    uses: Array.from(STORAGE_USES).map(u => u.id),
+    lines: unique(drives.map(d => d.line)),
+    nand: unique(drives.map(d => d.nand)),
+    rec: unique(drives.flatMap(d => Array.from(d.variants).map(v => v.rec))).map(r => r.toLowerCase())
+  };
+}
 
 // Formatos de módulo (ram.format_*_desc) y sus datos (ram.fact_*) de js/data-ram.js
 function RAM_DATA() {

@@ -48,8 +48,11 @@
   // Memoria RAM (desde la Fase 3): igual, con sus propias claves de «una sola vez»
   const RAM_LAYERS = ['ram-full', 'ram-bare', 'ram-out'];
   const RAM_TOOLS = ['ram-need', 'ram-speed', 'ram-latency'];
-  const OWN_LAYERS = [...CPU_LAYERS, ...MB_LAYERS, ...RAM_LAYERS];
-  const OWN_TOOLS = [...CPU_TOOLS, ...MB_TOOLS, ...RAM_TOOLS];
+  // Almacenamiento (desde la Fase 4): igual, con sus propias claves de «una sola vez»
+  const STORAGE_LAYERS = ['st-full', 'st-open', 'st-exploded'];
+  const STORAGE_TOOLS = ['storage-space', 'storage-board', 'storage-copy'];
+  const OWN_LAYERS = [...CPU_LAYERS, ...MB_LAYERS, ...RAM_LAYERS, ...STORAGE_LAYERS];
+  const OWN_TOOLS = [...CPU_TOOLS, ...MB_TOOLS, ...RAM_TOOLS, ...STORAGE_TOOLS];
 
   const ACHIEVEMENTS = [
     { id: 'first_view', icon: 'eye', goal: 1, value: s => s.viewed.length },
@@ -242,8 +245,8 @@
         break;
       }
       case 'quiz':
-        // Recomendadores de CPU, de placa base y de RAM: su propio tope diario cada uno
-        if (payload === 'cpu' || payload === 'mb' || payload === 'ram') {
+        // Recomendadores de CPU, de placa base, de RAM y de almacenamiento: su propio tope diario cada uno
+        if (['cpu', 'mb', 'ram', 'storage'].includes(payload)) {
           award('quiz', XP.quiz, `quiz:${payload}:${day}`);
           break;
         }
@@ -293,6 +296,17 @@
         const names = (payload || []).filter(Boolean);
         if (names.length < 2) break;
         award('compare', XP.compare, `ramcmp:${[...names].sort().join('|')}`);
+        break;
+      }
+      // Ficha de una unidad de almacenamiento: una vez por modelo
+      case 'storageView':
+        if (typeof payload === 'string' && payload) award('storageView', XP.view, `storageview:${payload}`);
+        break;
+      // Comparación de unidades: una vez por combinación
+      case 'storageCompare': {
+        const names = (payload || []).filter(Boolean);
+        if (names.length < 2) break;
+        award('compare', XP.compare, `storagecmp:${[...names].sort().join('|')}`);
         break;
       }
       case 'lang':
@@ -407,7 +421,7 @@
   }
 
   window.GPUProgress = {
-    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, MB_LAYERS, MB_TOOLS, RAM_LAYERS, RAM_TOOLS, COLORS,
+    LEVEL_XP, MAX_LEVEL, UNLOCKS, XP, PAGES, TOOLS, CPU_LAYERS, CPU_TOOLS, MB_LAYERS, MB_TOOLS, RAM_LAYERS, RAM_TOOLS, STORAGE_LAYERS, STORAGE_TOOLS, COLORS,
     award: awardAndSave, track, start, levelFor, levelInfo, isUnlocked, unlockLevel,
     getState, achievementList, getAccent, setAccent, reset, today
   };
