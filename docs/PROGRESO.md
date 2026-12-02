@@ -1172,7 +1172,8 @@ búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
 | 2a — Búsqueda global | ✅ commit `2759850` | Ctrl+K busca en todos los componentes (GPU, CPU, placas y, desde la Fase 3, RAM), con los resultados agrupados por componente y su tipo visible. Registro: cada componente apunta su buscador desde su archivo de datos, sin tocar el buscador. | `js/features.js`, `js/data.js`, `js/data-cpu.js`, `scripts/shell.js`, `partials/nav.html`, pruebas | Encuentra todo desde cualquier página, teclado y lector de pantalla, rápida con todos los datos |
 | 2 — Placas base | ✅ commit `2759850` | Chipsets de AM5, AM4, LGA 1851, LGA 1700 y workstation (procesadores compatibles, memoria, PCIe, USB, SATA, overclocking, placas de ejemplo), formatos, comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU ↔ placa) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem que la Fase 1 |
 | 3 — RAM | ✅ commit `bf36081` | 37 kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial (DIMM, SO-DIMM y CUDIMM; velocidad, tiempos, latencia real, tensión, perfiles XMP/EXPO y arranque JEDEC), generaciones de SDRAM a DDR5, formatos (también CAMM2), comparador, historia, aprender (módulo en 3D), herramientas (cuánta RAM, velocidad oficial para tu CPU y tu placa con 2 o 4 módulos, latencia real) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
-| 3b — Unificar las páginas de GPU | ✅ en local, sin commit | Las 8 páginas de GPU con el mismo diseño y estructura que las de CPU, placas y RAM: cabecera `page-hero` con cifras fijas y dibujo de GPU hecho con CSS (sin fotos generadas con IA), categorías como enlaces, tipos de memoria (de GDDR5 a HBM4) en el resumen, catálogos de workstation y servidor con los filtros, la tarjeta y la URL compartible de los de CPU, recomendador con el patrón de CPU, historia sin estilos en línea y Salón de la Fama dibujado. Mismas URL, ids de progreso y datos. | `js/gpu.js` (sustituye a `gaming.js` y `quiz.js`), `pages/gpu.html`, `gaming.html`, `workstation.html`, `server.html`, `compare.html`, `history.html`, `learn.html`, `tools.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Prueba de estructura de cabecera GPU = CPU, `npm test` en verde, revisión en 3 motores |
+| 3b — Unificar las páginas de GPU | ✅ commit `0f19830` | Las 8 páginas de GPU con el mismo diseño y estructura que las de CPU, placas y RAM: cabecera `page-hero` con cifras fijas y dibujo de GPU hecho con CSS (sin fotos generadas con IA), categorías como enlaces, tipos de memoria (de GDDR5 a HBM4) en el resumen, catálogos de workstation y servidor con los filtros, la tarjeta y la URL compartible de los de CPU, recomendador con el patrón de CPU, historia sin estilos en línea y Salón de la Fama dibujado. Mismas URL, ids de progreso y datos. | `js/gpu.js` (sustituye a `gaming.js` y `quiz.js`), `pages/gpu.html`, `gaming.html`, `workstation.html`, `server.html`, `compare.html`, `history.html`, `learn.html`, `tools.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Prueba de estructura de cabecera GPU = CPU, `npm test` en verde, revisión en 3 motores |
+| A — Repaso de la GPU y URL `/SiliconHUB/` | ✅ en local, sin commit | Últimas diferencias entre las páginas de GPU y las de CPU (cifras en el formato del idioma, tarjeta, ficha, comparador, recomendador, rey del valor, mapa de arquitecturas y Salón de la Fama). Campos sin uso de `js/data.js` borrados. Web y repositorio con el nombre `SiliconHUB`. | `js/app.js`, `js/gpu.js`, `js/compare.js`, `js/tools.js`, `js/features.js`, `js/data.js`, `js/i18n.js`, `css/style.css`, `package.json`, `sw.js`, `scripts/serve.js`, `.vscode/launch.json`, README, todas las páginas (`npm run shell`), pruebas | Sin diferencias con CPU salvo lo propio de la GPU, nombre anterior solo en este historial, `npm test` en verde, revisión en 3 motores |
 | 4 — Almacenamiento | ⬜ | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
 | 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
 | 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
@@ -1209,9 +1210,12 @@ Las GPU ya tienen el consumo; para la Fase 7 hará falta añadirles el largo de 
 - **Velocidad oficial con 4 módulos en Intel:** solo consta la de Arrow Lake (tabla de Wikipedia); Intel no
   la da en la ficha de Alder Lake ni de Raptor Lake, y AMD no la da en la de algunos Ryzen 5000.
 - **Largo de las GPU** para la compatibilidad con la caja (Fase 6) y «Monta tu PC» (Fase 7), con fuente.
-- **Campos de `js/data.js` que ya no usa nadie** desde la Fase 3b: `img` del Salón de la Fama (nombre de la foto
-  borrada) y `cssClass` de los aceleradores de servidor (color de la tarjeta antigua). Se dejan porque la Fase 3b
-  no podía tocar los datos; se pueden quitar en la Fase 8 (`tests/data.test.js` exige hoy `cssClass`).
+- **Recomendador de GPU a 1080p:** propone las tarjetas más sencillas que entran en el presupuesto (con el más
+  bajo, RX 6400, RTX 3050 de 6 GB y RX 6500 XT). Funciona así desde antes del plan y la Fase A no lo ha cambiado;
+  se puede revisar en la Fase 8.
+- **Para la Fase 8** (salió en la Fase A): favoritos, botones de la tarjeta y bandeja de comparación, solo en GPU;
+  botones de la ficha distintos (iconos SVG en GPU, «⚖️» en CPU, placas y RAM); el botón de volver arriba, solo en
+  Gaming; la bienvenida habla solo de GPU en todas las páginas.
 - **Precio actual** de los componentes (ver la decisión 4).
 
 ---
@@ -1775,7 +1779,7 @@ la Fama, con un módulo dibujado con CSS. Cada uno cita su fuente.
 
 ---
 
-# Fase 3b — Unificar las páginas de GPU ✅ (30/11/2026; en local, sin commit)
+# Fase 3b — Unificar las páginas de GPU ✅ (30/11/2026; commit `0f19830`)
 
 Las páginas de GPU se hicieron antes que las de los demás componentes y no se parecían a ellas. Ahora tienen
 el mismo diseño y la misma estructura que las de CPU, placas y RAM. Las URL, los identificadores de página del
@@ -1896,5 +1900,77 @@ progreso y los datos de `js/data.js` no cambian.
   el estado en la URL.
 
 **Pendiente**
-- Los campos `img` y `cssClass` de `js/data.js` ya no se usan (ver «Pendientes del plan»).
+- Los campos `img` y `cssClass` de `js/data.js` ya no se usan (borrados en la Fase A).
 - La bandeja de comparación sigue siendo solo de GPU: la de cada componente es de la Fase 8.
+
+---
+
+# Fase A — Repaso de la GPU y URL `/SiliconHUB/` ✅ (02/12/2026; en local, sin commit)
+
+## Repaso de la GPU
+
+Cada página de GPU se ha comparado con su equivalente de CPU con capturas completas (1440×900 y 390×844, tema
+claro y oscuro), con los estados abiertos (ficha, recomendador, rey del valor, mapa, Salón de la Fama y noticias)
+y con los estilos calculados de cada pieza. Los estilos calculados salían iguales salvo el color de marca, y no
+hay más estilos en línea que los que también usa CPU (el ancho de las barras y el lienzo de las gráficas).
+
+**Diferencias que quedaban y cómo se han corregido**
+1. **Cifras sin el formato del idioma** («575W», «716.8 GB/s», «104.8») en tarjeta, ficha, comparador,
+   herramientas, favoritos y buscador: ahora «575 W», «716,8 GB/s» y «104,8» en español, y el de cada idioma.
+2. **Tarjeta**: iconos «i» en cada dato y en el precio (CPU no los lleva; siguen en la ficha, el comparador y el
+   índice gaming) y la fecha del precio partida en dos líneas (esto último también en CPU).
+3. **Pie de la tarjeta** a distinta altura dentro de una fila (también en CPU): ahora siempre abajo.
+4. **Barra de rendimiento** con un segmento encendido en la GPU sin dato (M5 Ultra): ahora vacía.
+5. **Ficha**: sin etiqueta de segmento, solo el año en la cabecera, el precio en medio, los datos pendientes sin
+   explicación y «Fuentes» pegadas y sin estilo (esto último, en las fichas de todos los componentes). Ahora como
+   la de CPU; y si las etiquetas no caben en móvil, pasan de línea en vez de quedar bajo el botón de cerrar.
+6. **Comparador**: fila de año sin el mes, celda de DLSS vacía en las de servidor (ahora «—») y sangría del HTML.
+7. **Recomendador** sin el motivo de cada propuesta: ahora dice por qué (p. ej. «De las más sencillas de tu
+   presupuesto · Índice gaming 7,2»).
+8. **Rey del valor** con colores propios, punto decimal en todos los idiomas y «pts» partido y sin traducir.
+9. **Mapa de arquitecturas** con su propio verde, sombras, huecos y animación.
+10. **Salón de la Fama**: «Graphics» partido en el dibujo; y en CPU «CPUs Legendarias», con mayúscula.
+11. **`js/data.js`**: borrados los campos que no usaba nadie (`img` del Salón de la Fama y `cssClass` de los
+    aceleradores de servidor).
+
+Lo que solo tiene la GPU (noticias, rey del valor, mapa de arquitecturas e índice gaming) se queda.
+
+**Cómo está hecho**: `window.gpuSpec` y `window.gpuSpecHtml` (`js/app.js`) dan la cifra con su unidad en el idioma
+actual y sustituyen a `specText`; `window.GPU_CHART_COLORS` es la única paleta de las gráficas. Textos nuevos en los
+6 idiomas: `quiz.why_*` y `value.points`.
+
+## URL nueva
+
+El repositorio se ha renombrado a `Frxnker/SiliconHUB` y la web está en <https://frxnker.github.io/SiliconHUB/>.
+GitHub Pages distingue mayúsculas. El nombre visible sigue siendo «SiliconHub».
+- `package.json` (`homepage` y `repository.url`) y `npm run shell`: canonical y Open Graph de las 33 páginas,
+  `sitemap.xml`, `robots.txt`, la `<base>` de `404.html` y el enlace a los créditos.
+- A mano: `sw.js` (`VERSION` `v10`), `scripts/serve.js` (mensaje; la ruta ya salía de `homepage`),
+  `.vscode/launch.json` y el README (enlaces, pasos para clonar y para renombrar).
+- Sin cambios, comprobado: `manifest.webmanifest` (`start_url` y `scope` relativos, sin `id`), `scripts/news.js`
+  (sale de `homepage`), `.claude/launch.json`, `.vscode/tasks.json`, `CREDITOS.md` y `tests/helpers/env.js`.
+- El nombre anterior solo queda en el historial de este archivo (`tests/seo.test.js` lo comprueba).
+
+## Cómo se ha comprobado
+- **`npm test`: 338 de 338** (antes 331) y `node scripts/shell.js --check` correcto.
+- **Pruebas nuevas** (7): formato de las cifras en los idiomas, tarjeta y ficha, comparador, motivo del
+  recomendador y `js/data.js` sin los campos borrados (`gpu-pages.test.js`); URL exacta sin el nombre anterior y
+  servidor local bajo `/SiliconHUB/` con esa grafía (`seo.test.js`).
+- **Navegador real** (Chrome, Firefox y WebKit; 1440×900 y 390×844; tema claro y oscuro; español y alemán): la
+  portada, la 404 y el resto de páginas, 1.608 comprobaciones con los estados abiertos, sin avisos (consola,
+  scroll horizontal, un h1 y textos dentro de su caja). Tras el último cambio de CSS se han repetido las 10
+  páginas con ficha.
+- **Bajo `/SiliconHUB/`** en los tres motores: todo carga, el service worker se registra con ámbito
+  `/SiliconHUB/` y guarda 73 archivos en `siliconhub-v10`, y la 404 sale con estilo y enlaces correctos. Sin
+  conexión, comprobado en Chrome. `/SiliconHub/` y `/siliconhub/` dan 404, como en GitHub Pages.
+- **Contraste AA** medido en los dos temas en lo nuevo (fuentes de la ficha y mapa de arquitecturas).
+
+## Riesgos
+- Quien tenga la web instalada o guardada con la URL anterior no pasa sola a la nueva: es otra ruta, y la anterior
+  ya no responde. El progreso se conserva (mismo origen `frxnker.github.io`, mismas claves).
+- La web publicada no se ha podido comprobar: estos cambios aún no están subidos.
+
+## Pendiente
+- Lo que queda para la Fase 8 y el recomendador a 1080p: ver «Pendientes del plan».
+- `npm audit` avisa de dos dependencias de desarrollo (`undici` y `source-map-js`, que llegan con jsdom). No van
+  en la web; no se han tocado.

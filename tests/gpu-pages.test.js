@@ -267,3 +267,92 @@ test('las cifras y textos nuevos de GPU no dejan restos en español en otros idi
     for (const t of texts) assert.doesNotMatch(t, /\b(Tarjetas gráficas|Fabricantes|Memoria gráfica|Años cubiertos|del gaming a la IA)\b/, `${page} (${lang}): ${t}`);
   }
 });
+
+// ---------- Fase A: lo que aún se veía distinto de CPU ----------
+// Texto tal cual de una tarjeta: [etiqueta, valor] de cada dato
+const specsOf = card => [...card.querySelectorAll('.spec-item')].map(i => [i.querySelector('label').textContent.trim(), i.querySelector('span').textContent.trim()]);
+
+test('las cifras de GPU salen con el formato del idioma y la unidad separada, como las de CPU', async () => {
+  for (const [lang, decimal] of [['es', ','], ['de', ','], ['en', '.']]) {
+    const { window, document, close } = await loadPage('pages/gaming.html', { lang });
+    const bad = [];
+    ALL.forEach(g => ['vram', 'bandwidth', 'tdp', 'tflops'].forEach(field => {
+      const text = window.gpuSpec(g, field);
+      if (!g[field]) { if (text !== '') bad.push(`${g.name}.${field}: ${text}`); return; }
+      // El número es el mismo que el del dato, con el separador decimal del idioma
+      const [int, frac] = text.split(' ')[0].split(decimal);
+      if (Number(`${int.replace(/\D/g, '')}.${frac || 0}`) !== parseFloat(g[field])) bad.push(`${g.name}.${field}: ${text} no es ${g[field]}`);
+      if (field === 'tdp' && !/\d W$/.test(text)) bad.push(`${g.name}.tdp: ${text}`);
+    }));
+    const decimals = window.gpuSpec({ bandwidth: '716.8 GB/s' }, 'bandwidth');
+    const card = specsOf(document.querySelector('#gaming-grid .gpu-card'));
+    close();
+    assert.deepEqual(bad, [], lang);
+    assert.equal(decimals, `716${decimal}8 GB/s`);
+    assert.ok(card.some(([, v]) => /\d W$/.test(v)), `${lang}: consumo con la unidad separada`);
+  }
+});
+
+test('tarjeta y ficha de GPU como las de CPU: sin iconos en los datos, segmento, mes de lanzamiento y precio al final', async () => {
+  const { window, document, close } = await loadPage('pages/gaming.html', { lang: 'es' });
+  const card = document.querySelector('#gaming-grid .gpu-card');
+  const icons = card.querySelectorAll('.gpu-specs .info-icon, .gpu-card-footer .info-icon').length;
+  const indexIcon = card.querySelectorAll('.perf-label .info-icon').length;
+  window.openGpuModal('RTX 5090');
+  const badges = [...document.querySelectorAll('#modal-body .modal-badges > *')].map(e => e.textContent.trim());
+  const subtitle = document.querySelector('#modal-body .modal-subtitle').textContent;
+  const last = [...document.querySelectorAll('#modal-body .modal-grid .modal-item')].at(-1).textContent;
+  // Un dato pendiente lleva su explicación, como en CPU
+  window.openGpuModal('RTX 5090 Laptop');
+  const pendingTitle = document.querySelector('#modal-body .modal-grid .spec-pending')?.title;
+  const laptopTag = document.querySelector('#modal-body .modal-badges .cpu-socket-tag').textContent;
+  close();
+  const cpu = await loadPage('pages/cpu-desktop.html', { lang: 'es' });
+  cpu.document.querySelector('#cpu-grid .gpu-card').click();
+  const cpuLast = [...cpu.document.querySelectorAll('#modal-body .modal-grid .modal-item')].at(-1).querySelector('label').textContent.trim();
+  cpu.close();
+  assert.equal(icons, 0, 'los datos y el precio de la tarjeta, sin icono de ayuda');
+  assert.equal(indexIcon, 1, 'el índice gaming conserva su explicación');
+  assert.deepEqual(badges, ['NVIDIA', 'Escritorio', 'Entusiasta']);
+  assert.equal(subtitle, 'Blackwell / GB202 · ene 2025');
+  assert.ok(last.includes(cpuLast), `el precio va al final, como en CPU (${last})`);
+  assert.ok(pendingTitle, 'dato pendiente con explicación');
+  assert.equal(laptopTag, 'Portátil');
+});
+
+test('comparador de GPU: mes de lanzamiento, cifras con formato y sin celdas vacías', async () => {
+  const { document, errors, close } = await loadPage('pages/compare.html', { lang: 'es', query: '?gpus=RTX 5090,H100 SXM5' });
+  const rows = [...document.querySelectorAll('#compare-table tbody tr')];
+  const cells = rows.flatMap(r => [...r.querySelectorAll('td')].map(td => td.textContent.trim()));
+  const first = re => rows.find(r => re.test(r.querySelector('th').textContent.trim())).querySelector('td').textContent;
+  const [year, tdp] = [first(/^Año/), first(/TDP/)];
+  // Rey del valor: los puntos también con la coma decimal
+  const score = document.querySelector('#value-ranking-list .value-score').textContent.trim();
+  const stats = document.querySelector('#value-ranking-list .value-stats').textContent;
+  close();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(cells.filter(c => !c), []);
+  assert.equal(year, 'ene 2025');
+  assert.match(tdp, /^575 W/);
+  assert.match(score, /^\d+,\d pts$/);
+  assert.match(stats, /^\d+(,\d+)? TFLOPS · /);
+});
+
+test('recomendador de GPU: cada resultado dice por qué, como el de CPU', async () => {
+  for (const use of ['gaming', 'work', 'mobile']) {
+    const { document, close } = await loadPage('pages/gpu.html', { lang: 'es' });
+    document.querySelector('#gpu-quiz-box [data-quiz-start]').click();
+    [['use', use], ['budget', 'high'], ['perf', '4k']].forEach(([k, v]) => document.querySelector(`[data-quiz-key="${k}"][data-quiz-value="${v}"]`).click());
+    const whys = [...document.querySelectorAll('#gpu-quiz-recommendations .rec-card')].map(c => c.querySelectorAll('.rec-arch')[1]?.textContent || '');
+    close();
+    assert.ok(whys.length > 0, use);
+    whys.forEach(w => assert.match(w, use === 'work'
+      ? /^De las más potentes de tu presupuesto · [\d.,]+ TFLOPS$/
+      : /^De las más potentes de tu presupuesto · (Índice gaming [\d.,]+|[\d.,]+ TFLOPS)$/));
+  }
+});
+
+test('js/data.js no guarda los campos del diseño antiguo (img y cssClass)', () => {
+  assert.ok(!data.HALL_OF_FAME.some(h => 'img' in h));
+  assert.ok(!ALL.some(g => 'cssClass' in g));
+});

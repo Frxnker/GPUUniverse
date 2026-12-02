@@ -135,7 +135,10 @@ const translations = {
       q3_opt1: "1080p o trabajo ligero",
       q3_opt2: "1440p o trabajo moderado",
       q3_opt3: "4K, render pesado o IA",
-      no_results: "No hay GPUs de esta categoría para ese presupuesto. Prueba con otro presupuesto."
+      no_results: "No hay GPUs de esta categoría para ese presupuesto. Prueba con otro presupuesto.",
+      why_1080: "De las más sencillas de tu presupuesto",
+      why_1440: "De las intermedias de tu presupuesto",
+      why_4k: "De las más potentes de tu presupuesto"
     },
     hero: {
       btn_primary: "Explorar GPUs"
@@ -243,7 +246,8 @@ const translations = {
       gaming: "Gaming",
       workstation: "Workstation",
       score_desc: "Puntuación: TFLOPS por cada 1000 $ de PVP de lanzamiento — Relación potencia/precio.",
-      ranking: "Las 10 primeras"
+      ranking: "Las 10 primeras",
+      points: "pts"
     },
     catalog: {
       search_label: "Buscar",
@@ -905,7 +909,7 @@ const translations = {
       title_hl: "procesadores",
       p: "Del Intel 4004 de 1971 a los chiplets, los núcleos híbridos y la caché apilada de hoy.",
       hof_title: "CPUs",
-      hof_title_hl: "Legendarias",
+      hof_title_hl: "legendarias",
       hof_subtitle: "Los procesadores que marcaron un antes y un después en la historia del PC."
     },
     cpu_learn: {
@@ -1789,7 +1793,10 @@ const translations = {
       q3_opt1: "1080p or light work",
       q3_opt2: "1440p or moderate work",
       q3_opt3: "4K, heavy rendering or AI",
-      no_results: "No GPUs in this category fit that budget. Try a different budget."
+      no_results: "No GPUs in this category fit that budget. Try a different budget.",
+      why_1080: "Among the simplest in your budget",
+      why_1440: "Mid-range for your budget",
+      why_4k: "Among the most powerful in your budget"
     },
     hero: {
       btn_primary: "Explore GPUs"
@@ -1897,7 +1904,8 @@ const translations = {
       gaming: "Gaming",
       workstation: "Workstation",
       score_desc: "Score: TFLOPS per $1,000 of launch MSRP — power-to-price ratio.",
-      ranking: "Top 10"
+      ranking: "Top 10",
+      points: "pts"
     },
     catalog: {
       search_label: "Search",
@@ -3443,7 +3451,10 @@ const translations = {
       q3_opt1: "1080p ou travail léger",
       q3_opt2: "1440p ou travail modéré",
       q3_opt3: "4K, rendu lourd ou IA",
-      no_results: "Aucun GPU de cette catégorie ne correspond à ce budget. Essayez un autre budget."
+      no_results: "Aucun GPU de cette catégorie ne correspond à ce budget. Essayez un autre budget.",
+      why_1080: "Parmi les plus simples de votre budget",
+      why_1440: "Milieu de gamme pour votre budget",
+      why_4k: "Parmi les plus puissantes de votre budget"
     },
     hero: {
       btn_primary: "Explorer les GPUs"
@@ -3551,7 +3562,8 @@ const translations = {
       gaming: "Gaming",
       workstation: "Station de Travail",
       score_desc: "Score : TFLOPS pour 1 000 $ de prix de lancement — rapport puissance/prix.",
-      ranking: "Les 10 premières"
+      ranking: "Les 10 premières",
+      points: "pts"
     },
     catalog: {
       search_label: "Rechercher",
@@ -5097,7 +5109,10 @@ const translations = {
       q3_opt1: "1080p oder leichte Arbeit",
       q3_opt2: "1440p oder mittlere Arbeit",
       q3_opt3: "4K, aufwendiges Rendering oder KI",
-      no_results: "Keine GPU dieser Kategorie passt in dieses Budget. Probiere ein anderes Budget."
+      no_results: "Keine GPU dieser Kategorie passt in dieses Budget. Probiere ein anderes Budget.",
+      why_1080: "Zählt zu den einfachsten in deinem Budget",
+      why_1440: "Mittelfeld in deinem Budget",
+      why_4k: "Zählt zu den stärksten in deinem Budget"
     },
     hero: {
       btn_primary: "GPUs entdecken"
@@ -5205,7 +5220,8 @@ const translations = {
       gaming: "Gaming",
       workstation: "Workstation",
       score_desc: "Wertung: TFLOPS pro 1.000 $ Einführungspreis — Leistungs-Preis-Verhältnis.",
-      ranking: "Die Top 10"
+      ranking: "Die Top 10",
+      points: "Pkt."
     },
     catalog: {
       search_label: "Suchen",
@@ -6751,7 +6767,10 @@ const translations = {
       q3_opt1: "1080p o lavoro leggero",
       q3_opt2: "1440p o lavoro moderato",
       q3_opt3: "4K, render pesante o IA",
-      no_results: "Nessuna GPU di questa categoria rientra nel budget. Prova un altro budget."
+      no_results: "Nessuna GPU di questa categoria rientra nel budget. Prova un altro budget.",
+      why_1080: "Tra le più semplici del tuo budget",
+      why_1440: "Nella fascia media del tuo budget",
+      why_4k: "Tra le più potenti del tuo budget"
     },
     hero: {
       btn_primary: "Esplora GPU"
@@ -6859,7 +6878,8 @@ const translations = {
       gaming: "Gaming",
       workstation: "Workstation",
       score_desc: "Punteggio: TFLOPS ogni 1.000 $ di prezzo di lancio — rapporto potenza/prezzo.",
-      ranking: "Le prime 10"
+      ranking: "Le prime 10",
+      points: "pt"
     },
     catalog: {
       search_label: "Cerca",
@@ -8405,7 +8425,10 @@ const translations = {
       q3_opt1: "1080p или лёгкая работа",
       q3_opt2: "1440p или умеренная работа",
       q3_opt3: "4K, тяжёлый рендеринг или ИИ",
-      no_results: "В этой категории нет GPU под такой бюджет. Попробуйте другой бюджет."
+      no_results: "В этой категории нет GPU под такой бюджет. Попробуйте другой бюджет.",
+      why_1080: "Из самых простых в вашем бюджете",
+      why_1440: "Середина вашего бюджета",
+      why_4k: "Из самых мощных в вашем бюджете"
     },
     hero: {
       btn_primary: "Смотреть GPU"
@@ -8513,7 +8536,8 @@ const translations = {
       gaming: "Игры",
       workstation: "Рабочие станции",
       score_desc: "Балл: TFLOPS на каждые 1000 $ стартовой цены — соотношение мощности и цены.",
-      ranking: "Первая десятка"
+      ranking: "Первая десятка",
+      points: "балл."
     },
     catalog: {
       search_label: "Поиск",

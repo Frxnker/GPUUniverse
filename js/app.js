@@ -93,12 +93,25 @@ window.priceInfo = function(gpu) {
   return { value: window.tr(reason), date: '', missing: true };
 };
 
-// Valor de una especificación; los datos pendientes de verificar se muestran como "—"
-window.specText = function(value, suffix = '') {
-  return value === null || value === undefined || value === '' ? '—' : `${value}${suffix}`;
+window.PENDING_TITLE = () => window.tr('ui.pending_hint');
+
+// Cifras de una GPU (vram, bandwidth, tdp, tflops) con el formato del idioma, como las de los demás
+// componentes: en js/data.js van en texto con punto decimal ("716.8 GB/s", "575W", "104.8") y aquí salen
+// "716,8 GB/s", "575 W" y "104,8". Vacío si el dato está pendiente de verificar.
+window.gpuSpec = function(gpu, field) {
+  const match = /^(\d+(?:\.\d+)?)\s*(.*)$/.exec(String((gpu && gpu[field]) || ''));
+  if (!match) return '';
+  return [Number(match[1]).toLocaleString(window.currentLang || 'es', { maximumFractionDigits: 2 }), match[2]].filter(Boolean).join(' ');
 };
 
-window.PENDING_TITLE = () => window.tr('ui.pending_hint');
+// Lo mismo para pintarlo: el dato pendiente es «—», con su explicación
+window.gpuSpecHtml = function(gpu, field) {
+  const text = window.gpuSpec(gpu, field);
+  return text ? window.escapeHtml(text) : `<span class="spec-pending" title="${window.escapeHtml(window.PENDING_TITLE())}">—</span>`;
+};
+
+// Color de cada marca de GPU en las gráficas del comparador (cara a cara y rey del valor)
+window.GPU_CHART_COLORS = { nvidia: '118,185,0', amd: '237,28,36', intel: '0,150,230', apple: '160,160,170' };
 
 // Cifra de IA de un acelerador (BF16 denso) en TFLOPS
 window.formatAi = function(value) {
@@ -647,10 +660,10 @@ window.renderArchMap = function() {
         ${levels[l].map(arch => `
           <div class="arch-node brand-${arch.brand}" id="node-${arch.id}" data-parent="${arch.parent || ''}">
             <div class="arch-node-header">
-              <span class="arch-year">${arch.year}</span>
-              <span class="arch-brand">${arch.brand.toUpperCase()}</span>
+              <span class="arch-year">${window.escapeHtml(arch.year)}</span>
+              <span class="arch-brand">${window.escapeHtml(arch.brand.toUpperCase())}</span>
             </div>
-            <div class="arch-node-name">${arch.name}</div>
+            <div class="arch-node-name">${window.escapeHtml(arch.name)}</div>
             <div class="arch-node-innovation">${window.escapeHtml(window.localText(arch.innovation))}</div>
             <div class="arch-node-desc">${window.escapeHtml(window.localText(arch.desc))}</div>
             ${arch.parent ? `<div class="arch-connector" data-from="node-${arch.parent}" data-to="node-${arch.id}"></div>` : ''}
@@ -693,8 +706,12 @@ window.renderValueChart = function() {
     const price = window.gpuPrice(g);
     const tflops = parseFloat(g.tflops) || 0;
     const value = (tflops / price) * 1000; 
-    return { name: g.name, brand: g.brand, value: value, price: price, tflops: tflops };
+    return { name: g.name, brand: g.brand, value: value, price: price, tflops: window.gpuSpec(g, 'tflops') };
   }).sort((a, b) => b.value - a.value).slice(0, 10);
+
+  // Puntos con el formato del idioma («85,6 pts»)
+  const score = v => v.toLocaleString(window.currentLang || 'es', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const unit = window.tr('value.points');
 
   // En pantallas estrechas el nombre va encima de cada barra en lugar de a la izquierda
   const compactWidth = canvas.parentElement.clientWidth < 560;
@@ -738,10 +755,11 @@ window.renderValueChart = function() {
     const y = compactWidth ? rowY + 22 : rowY;
     const barW = Math.max(2, (d.value / maxVal) * (compactWidth ? chartW : chartW - 60));
 
+    // Mismo color y degradado que las barras de «Cara a cara»: más suave en la base
+    const rgb = window.GPU_CHART_COLORS[d.brand] || '120,120,120';
     const grad = ctx.createLinearGradient(padding.left, 0, padding.left + barW, 0);
-    if (d.brand === 'nvidia') { grad.addColorStop(0, '#76b900'); grad.addColorStop(1, '#adff2f'); }
-    else if (d.brand === 'amd') { grad.addColorStop(0, '#ed1c24'); grad.addColorStop(1, '#ff6a00'); }
-    else { grad.addColorStop(0, '#0070c0'); grad.addColorStop(1, '#00d4ff'); }
+    grad.addColorStop(0, `rgba(${rgb},0.25)`);
+    grad.addColorStop(1, `rgba(${rgb},0.9)`);
 
     ctx.fillStyle = grad;
     if (ctx.roundRect) {
@@ -761,7 +779,7 @@ window.renderValueChart = function() {
       ctx.fillStyle = mutedColor;
       ctx.font = "400 11px 'JetBrains Mono', monospace";
       ctx.textAlign = 'right';
-      ctx.fillText(`${d.value.toFixed(1)} pts`, width - padding.right, rowY + 14);
+      ctx.fillText(`${score(d.value)} ${unit}`, width - padding.right, rowY + 14);
       return;
     }
 
@@ -775,7 +793,7 @@ window.renderValueChart = function() {
     ctx.textAlign = 'left';
     ctx.font = "400 10px 'JetBrains Mono', monospace";
     ctx.fillStyle = mutedColor;
-    ctx.fillText(`${d.value.toFixed(1)} pts`, padding.left + barW + 10, y + barH/2 + 4);
+    ctx.fillText(`${score(d.value)} ${unit}`, padding.left + barW + 10, y + barH/2 + 4);
   });
 
   // Leyenda: en pantallas estrechas se parte en dos líneas por el guion largo
@@ -796,7 +814,7 @@ window.renderValueChart = function() {
         <button type="button" class="value-name" data-open-gpu="${esc(d.name)}">${esc(d.name)}</button>
         <div class="value-stats">${esc(d.tflops)} TFLOPS · ${esc(window.formatPrice(d.price))}</div>
       </div>
-      <div class="value-score">${d.value.toFixed(1)} <small>pts</small></div>
+      <div class="value-score">${score(d.value)} <small>${esc(unit)}</small></div>
     </li>
   `).join('');
 };
@@ -953,27 +971,32 @@ window.openGpuModal = function(name, trigger) {
   const comparePath = window.pageHref('compare');
   const desc = window.localText(gpu.desc);
   const price = window.priceInfo(gpu);
+  const launch = window.formatLaunch(gpu);
+  // Segmento del catálogo (escritorio, portátil, workstation o servidor), como en las demás fichas
+  const segment = typeof window.gpuCategory === 'function' ? window.tr(`fx.cat_${window.gpuCategory(gpu.name)}`) : '';
+  const spec = field => window.gpuSpecHtml(gpu, field);
 
   modalBody.innerHTML = `
     <div class="modal-header">
       <div class="modal-badges">
         ${window.brandBadge ? window.brandBadge(gpu) : `<span class="gpu-brand brand-${gpu.brand}">${brandMap[gpu.brand] || esc(gpu.brand)}</span>`}
+        ${segment ? `<span class="cpu-socket-tag">${esc(segment)}</span>` : ''}
         ${gpu.tier ? `<span class="cpu-socket-tag">${esc(window.tr('ui.tier_' + gpu.tier, gpu.tier))}</span>` : ''}
         ${gpu.preliminary ? `<span class="cpu-socket-tag">${esc(window.tr('ui.preliminary'))}</span>` : ''}
       </div>
       <h2 class="modal-title" id="modal-title">${esc(gpu.name)}</h2>
-      <div class="modal-subtitle">${esc(gpu.arch)}${gpu.year ? ` · ${gpu.year}` : ''}</div>
+      <div class="modal-subtitle">${esc(gpu.arch)}${launch ? ` · ${esc(launch)}` : ''}</div>
     </div>
     ${extras.top || ''}
     <div class="modal-grid">
-      <div class="modal-item"><label>${window.tr('table.vram', 'Memoria VRAM')}</label><span>${esc(window.specText(gpu.vram))}</span></div>
-      <div class="modal-item"><label>${wrapWithTooltip('TFLOPS FP32', 'tflops')}</label><span>${esc(window.specText(gpu.tflops))}</span></div>
+      <div class="modal-item"><label>${window.tr('table.vram', 'Memoria VRAM')}</label><span>${spec('vram')}</span></div>
+      <div class="modal-item"><label>${wrapWithTooltip('TFLOPS FP32', 'tflops')}</label><span>${spec('tflops')}</span></div>
       ${gpu.ai ? `<div class="modal-item"><label>${wrapWithTooltip(esc(window.tr('ui.ai_bf16')), 'ai')}</label><span>${window.formatAi(gpu.ai)}</span></div>` : ''}
-      <div class="modal-item"><label>${window.tr('ui.bw', 'Ancho de Banda')}</label><span>${esc(window.specText(gpu.bandwidth))}</span></div>
-      <div class="modal-item"><label>${wrapWithTooltip(window.tr('ui.tdp', 'TDP / Consumo'), 'tdp')}</label><span>${esc(window.specText(gpu.tdp))}</span></div>
-      <div class="modal-item"><label>${wrapWithTooltip(esc(window.tr('ui.msrp')), 'msrp')}</label><span>${esc(price.value)}${price.date ? `<small class="modal-item-sub">${esc(price.date)}</small>` : ''}</span></div>
+      <div class="modal-item"><label>${window.tr('ui.bw', 'Ancho de Banda')}</label><span>${spec('bandwidth')}</span></div>
+      <div class="modal-item"><label>${wrapWithTooltip(window.tr('ui.tdp', 'TDP / Consumo'), 'tdp')}</label><span>${spec('tdp')}</span></div>
       ${getUpscaler(gpu) ? `<div class="modal-item"><label>${wrapWithTooltip('DLSS / FSR', 'dlss_fsr')}</label><span>${getUpscaler(gpu)}</span></div>` : ''}
       ${gpu.interconnect ? `<div class="modal-item"><label>${window.tr('ui.interconnect')}</label><span>${esc(gpu.interconnect)}</span></div>` : ''}
+      <div class="modal-item"><label>${wrapWithTooltip(esc(window.tr('ui.msrp')), 'msrp')}</label><span>${esc(price.value)}${price.date ? `<small class="modal-item-sub">${esc(price.date)}</small>` : ''}</span></div>
     </div>
     ${desc ? `<p class="modal-desc">${esc(desc)}</p>` : ''}
     ${extras.bottom || ''}

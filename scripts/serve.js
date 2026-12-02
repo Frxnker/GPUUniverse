@@ -1,7 +1,7 @@
 // Servidor estático para revisar la web en local (sin dependencias).
 // Imita a GitHub Pages: sirve index.html en las carpetas, 404.html cuando no existe la ruta y
 // comprime con gzip los archivos de texto (así las medidas de Lighthouse se parecen a producción).
-//   npm start                 -> http://localhost:8080
+//   npm start                 -> http://localhost:8080/SiliconHUB/ (la ruta publicada; también en la raíz)
 //   PORT=3000 npm start       -> otro puerto
 const http = require('http');
 const fs = require('fs');
@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`SiliconHub en http://localhost:${PORT}/`);
+  console.log(`SiliconHub en http://localhost:${PORT}${BASE_PATH}`);
 });
 
 module.exports = server;

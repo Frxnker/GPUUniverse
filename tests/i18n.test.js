@@ -35,6 +35,7 @@ const DYNAMIC = {
   'cpu_learn.val.*': LEARN('CPU_PARTS').vals,
   'cpu.seg_*': ['desktop', 'workstation', 'server'],
   'cpu_quiz.why_*': ['gaming', 'create', 'office'],
+  'quiz.why_*': ['1080', '1440', '4k'],
   // Placas base (Fase 2): las notas y los matices del overclocking salen de js/data-mb.js
   'mb_learn.parts.*.title': LEARN('MB_PARTS').parts,
   'mb_learn.parts.*.desc': LEARN('MB_PARTS').parts,

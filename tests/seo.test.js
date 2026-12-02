@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync, spawn } = require('child_process');
 const vm = require('vm');
 const { ROOT, ORIGIN, BASE_PATH, LANGS, listPages, loadPage, loadTranslations } = require('./helpers/env');
 const { SITE, pageId } = require('../scripts/shell');
@@ -101,4 +102,41 @@ test('404: no se indexa, parte de la ruta del sitio y no da XP de «sección nue
   assert.deepEqual(errors, []);
   assert.equal(home, new URL(`${BASE_PATH}index.html`, ORIGIN).href);
   assert.deepEqual(Array.from(state.pages), []);
+});
+
+// Fase A: el repositorio pasó a llamarse SiliconHUB. GitHub Pages distingue mayúsculas
+test('la URL publicada y la del repositorio llevan «SiliconHUB» con esa grafía, y no queda la anterior', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.homepage, 'https://frxnker.github.io/SiliconHUB/');
+  assert.equal(pkg.repository.url, 'https://github.com/Frxnker/SiliconHUB.git');
+  const old = ['gpu', 'universe'].join('');
+  // Los archivos del repositorio, con los que aún no están añadidos a git (menos los ignorados)
+  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\0');
+  const left = files.filter(f => /\.(html|css|js|json|webmanifest|xml|txt|md|yml)$/.test(f) && f !== 'docs/PROGRESO.md' && fs.existsSync(path.join(ROOT, f)))
+    .filter(f => read(f).toLowerCase().includes(old));
+  assert.deepEqual(left, [], 'solo puede quedar en el historial de docs/PROGRESO.md');
+});
+
+test('el servidor local responde bajo /SiliconHUB/, con esa grafía, y la 404 parte de ella', async () => {
+  const port = 20000 + (process.pid % 20000);
+  const server = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(port) } });
+  try {
+    const line = await new Promise((resolve, reject) => {
+      server.stdout.once('data', d => resolve(String(d).trim()));
+      server.once('error', reject);
+      server.once('exit', code => reject(new Error(`el servidor terminó (${code})`)));
+    });
+    const status = async p => (await fetch(`http://localhost:${port}${p}`, { redirect: 'manual' })).status;
+    assert.equal(line, `SiliconHub en http://localhost:${port}/SiliconHUB/`);
+    assert.equal(await status('/SiliconHUB'), 301);
+    for (const p of ['', 'pages/gpu.html', 'sw.js', 'manifest.webmanifest', 'css/style.css']) assert.equal(await status(`/SiliconHUB/${p}`), 200, p);
+    // Como GitHub Pages: con otra grafía no existe
+    assert.equal(await status('/siliconhub/pages/gpu.html'), 404);
+    assert.equal(await status('/SiliconHub/pages/gpu.html'), 404);
+    const res = await fetch(`http://localhost:${port}/SiliconHUB/pages/no-existe.html`);
+    assert.equal(res.status, 404);
+    assert.match(await res.text(), /<base href="\/SiliconHUB\/" \/>/);
+  } finally {
+    server.kill();
+  }
 });

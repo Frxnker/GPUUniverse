@@ -26,8 +26,8 @@ function appliedClasses() {
   for (const m of sources.matchAll(/(?:querySelector(?:All)?|closest|matches)\(\s*["'`]([^"'`]+)["'`]/g)) {
     for (const s of m[1].matchAll(/\.([a-zA-Z][\w-]*)/g)) classes.add(s[1]);
   }
-  // Nombres de clase guardados como datos: cssClass: 'nvidia-card', TIER_FILL = { entry: 'fill-green' }...
-  for (const m of sources.matchAll(/(?:cssClass|fillColor|[A-Z_]*FILL[A-Z_]*\s*=\s*\{[^}]*)\s*:\s*'([a-z][\w-]*)'/g)) classes.add(m[1]);
+  // Nombres de clase guardados como datos: fillColor: 'fill-blue', TIER_FILL = { entry: 'fill-green' }...
+  for (const m of sources.matchAll(/(?:fillColor|[A-Z_]*FILL[A-Z_]*\s*=\s*\{[^}]*)\s*:\s*'([a-z][\w-]*)'/g)) classes.add(m[1]);
   for (const m of sources.matchAll(/'((?:fill|[a-z]+-card)[\w-]*)'/g)) classes.add(m[1]);
   return classes;
 }

@@ -265,7 +265,7 @@ const WORKSTATION_GPUS = [
 const SERVER_GPUS = [
   {
     brand: 'nvidia', name: 'Rubin (HGX)', arch: 'Rubin', year: 2026, vram: '288 GB HBM4', tflops: '130', ai: 4000, bandwidth: '22000 GB/s', tdp: null,
-    interconnect: 'NVLink 6: 3,6 TB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', preliminary: true, src: ['nvidiaHgx'], cssClass: 'nvidia-card',
+    interconnect: 'NVLink 6: 3,6 TB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', preliminary: true, src: ['nvidiaHgx'],
     desc: {
       es: 'La siguiente generación de NVIDIA para centros de datos, ya en producción. Estrena memoria HBM4 (288 GB por GPU a 22 TB/s). Datos preliminares del fabricante.',
       en: "NVIDIA's next data center generation, now in production. It debuts HBM4 memory (288 GB per GPU at 22 TB/s). Preliminary manufacturer figures.",
@@ -277,7 +277,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'nvidia', name: 'B200 (HGX)', arch: 'Blackwell', year: 2024, vram: '180 GB HBM3e', tflops: '75', ai: 2250, bandwidth: '8000 GB/s', tdp: null,
-    interconnect: 'NVLink 5: 1,8 TB/s', workloads: ['training', 'inference'], msrp: null, priceNote: 'no-official', src: ['nvidiaHgx', 'nvidiaDgxB200'], cssClass: 'nvidia-card',
+    interconnect: 'NVLink 5: 1,8 TB/s', workloads: ['training', 'inference'], msrp: null, priceNote: 'no-official', src: ['nvidiaHgx', 'nvidiaDgxB200'],
     desc: {
       es: 'GPU Blackwell de doble chip anunciada en marzo de 2024. Cifras por GPU calculadas a partir del sistema HGX/DGX B200 de 8 GPUs publicado por NVIDIA.',
       en: 'Dual-die Blackwell GPU announced in March 2024. Per-GPU figures derived from the 8-GPU HGX/DGX B200 system published by NVIDIA.',
@@ -289,7 +289,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'nvidia', name: 'H200 SXM', arch: 'Hopper / GH100', year: 2023, vram: '141 GB HBM3e', tflops: '67', ai: 989.5, bandwidth: '4800 GB/s', tdp: '700W',
-    interconnect: 'NVLink: 900 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['nvidiaH200'], cssClass: 'nvidia-card',
+    interconnect: 'NVLink: 900 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['nvidiaH200'],
     desc: {
       es: 'La primera GPU con memoria HBM3e: 141 GB a 4,8 TB/s, casi el doble de capacidad que la H100 y 1,4 veces su ancho de banda. Anunciada en noviembre de 2023.',
       en: 'The first GPU with HBM3e memory: 141 GB at 4.8 TB/s, nearly double the capacity of the H100 and 1.4× its bandwidth. Announced in November 2023.',
@@ -301,7 +301,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'nvidia', name: 'H100 SXM5', arch: 'Hopper / GH100', year: 2022, vram: '80 GB HBM3', tflops: '67', ai: 989.5, bandwidth: '3350 GB/s', tdp: '700W',
-    interconnect: 'NVLink: 900 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['nvidiaH100'], cssClass: 'nvidia-card',
+    interconnect: 'NVLink: 900 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['nvidiaH100'],
     desc: {
       es: 'La GPU Hopper, anunciada en marzo de 2022, que impulsó la ola de la IA generativa. Estrenó el Transformer Engine con precisión FP8.',
       en: 'The Hopper GPU, announced in March 2022, that powered the generative AI wave. It introduced the Transformer Engine with FP8 precision.',
@@ -313,7 +313,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'nvidia', name: 'A100 SXM4', arch: 'Ampere / GA100', year: 2020, vram: '80 GB HBM2e', tflops: '19.5', ai: 312, bandwidth: '2039 GB/s', tdp: '400W',
-    interconnect: 'NVLink: 600 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['nvidiaA100'], cssClass: 'nvidia-card',
+    interconnect: 'NVLink: 600 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['nvidiaA100'],
     desc: {
       es: 'La primera GPU Ampere, presentada en mayo de 2020. Puede dividirse en hasta 7 instancias (MIG) y su versión de 80 GB supera los 2 TB/s de ancho de banda.',
       en: 'The first Ampere GPU, unveiled in May 2020. It can be split into up to 7 instances (MIG), and its 80 GB version exceeds 2 TB/s of bandwidth.',
@@ -325,7 +325,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'amd', name: 'Instinct MI355X', arch: 'CDNA 4', year: 2025, launch: '2025-06', vram: '288 GB HBM3e', tflops: '157.3', ai: 2500, bandwidth: '8000 GB/s', tdp: '1400W',
-    interconnect: 'Infinity Fabric: 7 × 153 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['amdMi355x'], cssClass: 'amd-card',
+    interconnect: 'Infinity Fabric: 7 × 153 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['amdMi355x'],
     desc: {
       es: 'Acelerador CDNA 4 fabricado a 3 nm, con 288 GB de HBM3E a 8 TB/s. Añade formatos de 4 y 6 bits (MXFP4/MXFP6) para inferencia.',
       en: 'CDNA 4 accelerator built on 3 nm, with 288 GB of HBM3E at 8 TB/s. It adds 4- and 6-bit formats (MXFP4/MXFP6) for inference.',
@@ -337,7 +337,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'amd', name: 'Instinct MI325X', arch: 'CDNA 3', year: 2024, launch: '2024-10', vram: '256 GB HBM3e', tflops: '163.4', ai: 1307.4, bandwidth: '6000 GB/s', tdp: '1000W',
-    interconnect: 'Infinity Fabric: 8 × 128 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['amdMi325x'], cssClass: 'amd-card',
+    interconnect: 'Infinity Fabric: 8 × 128 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['amdMi325x'],
     desc: {
       es: 'Evolución del MI300X con la misma potencia de cálculo y más memoria: 256 GB de HBM3E a 6 TB/s.',
       en: 'An evolution of the MI300X with the same compute and more memory: 256 GB of HBM3E at 6 TB/s.',
@@ -349,7 +349,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'amd', name: 'Instinct MI300X', arch: 'CDNA 3', year: 2023, launch: '2023-12', vram: '192 GB HBM3', tflops: '163.4', ai: 1307.4, bandwidth: '5300 GB/s', tdp: '750W',
-    interconnect: 'Infinity Fabric: 8 × 128 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['amdMi300x'], cssClass: 'amd-card',
+    interconnect: 'Infinity Fabric: 8 × 128 GB/s', workloads: ['training', 'inference', 'hpc'], msrp: null, priceNote: 'no-official', src: ['amdMi300x'],
     desc: {
       es: 'Con 192 GB de HBM3 permite cargar modelos muy grandes en una sola GPU. Lanzada en diciembre de 2023 con arquitectura de chiplets CDNA 3.',
       en: 'With 192 GB of HBM3 it can hold very large models on a single GPU. Launched in December 2023 with the chiplet-based CDNA 3 architecture.',
@@ -361,7 +361,7 @@ const SERVER_GPUS = [
   },
   {
     brand: 'intel', name: 'Gaudi 3', arch: 'Gaudi 3', year: 2024, vram: '128 GB HBM2e', tflops: '14.3', ai: 1678, bandwidth: '3700 GB/s', tdp: '900W',
-    interconnect: 'Ethernet: 24 × 200 GbE (RoCE)', workloads: ['training', 'inference'], msrp: null, priceNote: 'no-official', src: ['intelGaudi3'], cssClass: 'intel-card',
+    interconnect: 'Ethernet: 24 × 200 GbE (RoCE)', workloads: ['training', 'inference'], msrp: null, priceNote: 'no-official', src: ['intelGaudi3'],
     desc: {
       es: 'Acelerador de IA presentado en abril de 2024 que se conecta con Ethernet estándar (24 puertos de 200 GbE). Su cálculo se concentra en los motores de matrices: 1678 TFLOPS en BF16 y FP8.',
       en: 'AI accelerator unveiled in April 2024 that scales over standard Ethernet (24 × 200 GbE ports). Its compute lives in the matrix engines: 1,678 TFLOPS in BF16 and FP8.',
@@ -567,16 +567,16 @@ const ARCHITECTURES_DATA = [
 
 // ===== SALÓN DE LA FAMA =====
 const HALL_OF_FAME = [
-  { name: '3dfx Voodoo Graphics', year: '1996', img: '3dfx_voodoo',
+  { name: '3dfx Voodoo Graphics', year: '1996',
     desc: { es: 'La tarjeta que inició la revolución del 3D. Antes de ella, casi todos los juegos se dibujaban por software; después llegó la verdadera era tridimensional. Funcionaba como acelerador 3D junto a la tarjeta 2D del equipo.', en: 'The card that started the 3D revolution. Before it, most games were rendered in software; after it, the true 3D era began. It worked as a 3D accelerator alongside the PC’s 2D card.', fr: 'La carte qui a lancé la révolution 3D. Avant elle, la plupart des jeux étaient rendus par logiciel ; après elle, la véritable ère de la 3D a commencé. Elle servait d’accélérateur 3D aux côtés de la carte 2D du PC.', de: 'Die Karte, die die 3D-Revolution auslöste. Davor wurden die meisten Spiele per Software berechnet; danach begann die echte 3D-Ära. Sie arbeitete als 3D-Beschleuniger neben der 2D-Karte des PCs.', it: 'La scheda che ha avviato la rivoluzione 3D. Prima di lei quasi tutti i giochi erano resi via software; dopo è iniziata la vera era tridimensionale. Funzionava come acceleratore 3D accanto alla scheda 2D del PC.', ru: 'Карта, с которой началась 3D-революция. До неё большинство игр отрисовывалось программно, после — наступила настоящая эпоха 3D. Работала как 3D-ускоритель вместе с 2D-картой компьютера.' },
     impact: { es: 'Popularizó la aceleración 3D en el PC.', en: 'Made 3D acceleration mainstream on the PC.', fr: 'A popularisé l’accélération 3D sur PC.', de: 'Machte 3D-Beschleunigung auf dem PC populär.', it: 'Ha reso popolare l’accelerazione 3D su PC.', ru: 'Сделала 3D-ускорение массовым на ПК.' } },
-  { name: 'NVIDIA GeForce 256', year: '1999', img: 'geforce_256',
+  { name: 'NVIDIA GeForce 256', year: '1999',
     desc: { es: 'NVIDIA acuñó el término «GPU» con esta tarjeta. Fue pionera al integrar la transformación e iluminación (T&L) en el hardware, lo que liberó al procesador de gran parte del cálculo geométrico.', en: 'NVIDIA coined the term “GPU” with this card. It pioneered hardware transform and lighting (T&L), freeing the CPU from much of the geometry work.', fr: 'NVIDIA a inventé le terme « GPU » avec cette carte. Elle a été pionnière en intégrant la transformation et l’éclairage (T&L) au matériel, libérant le processeur d’une grande partie des calculs géométriques.', de: 'Mit dieser Karte prägte NVIDIA den Begriff „GPU“. Sie integrierte als erste Transformation und Beleuchtung (T&L) in Hardware und nahm der CPU viel Geometriearbeit ab.', it: 'Con questa scheda NVIDIA ha coniato il termine «GPU». È stata pioniera nell’integrare trasformazione e illuminazione (T&L) nell’hardware, liberando il processore da gran parte del calcolo geometrico.', ru: 'Этой картой NVIDIA ввела термин «GPU». Она первой перенесла трансформацию и освещение (T&L) в железо, избавив процессор от большей части геометрических расчётов.' },
     impact: { es: 'Considerada la primera GPU de la historia.', en: 'Considered the first GPU in history.', fr: 'Considérée comme le premier GPU de l’histoire.', de: 'Gilt als erste GPU der Geschichte.', it: 'Considerata la prima GPU della storia.', ru: 'Считается первым GPU в истории.' } },
-  { name: 'AMD Radeon HD 7970', year: '2011', img: 'radeon_hd_7970',
+  { name: 'AMD Radeon HD 7970', year: '2011',
     desc: { es: 'La primera tarjeta con arquitectura GCN (Graphics Core Next). Su diseño resultó tan sólido que tuvo una vida larguísima y sirvió de base para las consolas de toda una década.', en: 'The first card with the GCN (Graphics Core Next) architecture. Its design proved so solid that it had a very long life and became the basis for a decade of consoles.', fr: 'La première carte à architecture GCN (Graphics Core Next). Sa conception s’est révélée si solide qu’elle a eu une très longue vie et a servi de base aux consoles de toute une décennie.', de: 'Die erste Karte mit GCN-Architektur (Graphics Core Next). Ihr Design erwies sich als so solide, dass sie sehr lange aktuell blieb und die Basis für eine ganze Konsolengeneration wurde.', it: 'La prima scheda con architettura GCN (Graphics Core Next). Il suo progetto si è rivelato così solido da avere una vita lunghissima e da fare da base alle console di un intero decennio.', ru: 'Первая карта на архитектуре GCN (Graphics Core Next). Её конструкция оказалась настолько удачной, что прожила очень долго и легла в основу консолей целого десятилетия.' },
     impact: { es: 'Una arquitectura de longevidad e influencia excepcionales.', en: 'An architecture of exceptional longevity and influence.', fr: 'Une architecture d’une longévité et d’une influence exceptionnelles.', de: 'Eine Architektur von außergewöhnlicher Langlebigkeit und Wirkung.', it: 'Un’architettura di eccezionale longevità e influenza.', ru: 'Архитектура исключительной долговечности и влияния.' } },
-  { name: 'NVIDIA GTX 1080 Ti', year: '2017', img: 'gtx_1080_ti',
+  { name: 'NVIDIA GTX 1080 Ti', year: '2017',
     desc: { es: 'Para muchos, la GPU más legendaria de la era moderna. Basada en la eficiente arquitectura Pascal, dio un salto de rendimiento tan grande que siguió siendo competitiva durante años.', en: 'For many, the most legendary GPU of the modern era. Built on the efficient Pascal architecture, it delivered such a big leap that it stayed competitive for years.', fr: 'Pour beaucoup, le GPU le plus légendaire de l’ère moderne. Basée sur l’efficace architecture Pascal, elle a offert un tel bond qu’elle est restée compétitive pendant des années.', de: 'Für viele die legendärste GPU der Neuzeit. Auf der effizienten Pascal-Architektur bot sie einen so großen Sprung, dass sie jahrelang konkurrenzfähig blieb.', it: 'Per molti la GPU più leggendaria dell’era moderna. Basata sull’efficiente architettura Pascal, ha offerto un salto così grande da restare competitiva per anni.', ru: 'Для многих — самый легендарный GPU современной эпохи. На эффективной архитектуре Pascal она дала такой прирост, что оставалась конкурентоспособной много лет.' },
     impact: { es: 'Uno de los mayores saltos entre generaciones.', en: 'One of the biggest generational leaps.', fr: 'L’un des plus grands bonds d’une génération à l’autre.', de: 'Einer der größten Generationssprünge.', it: 'Uno dei maggiori salti generazionali.', ru: 'Один из крупнейших скачков между поколениями.' } }
 ];

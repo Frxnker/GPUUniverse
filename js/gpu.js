@@ -21,7 +21,6 @@
   const track = (type, payload) => { if (window.GPUProgress) window.GPUProgress.track(type, payload); };
   const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
   const pending = () => `<span class="spec-pending" title="${esc(window.PENDING_TITLE())}">—</span>`;
-  const specValue = value => (value === null || value === undefined || value === '' ? pending() : esc(value));
 
   // Memoria dedicada en GB ("24 GB GDDR6X" → 24). La memoria unificada de Apple (UMA) no es VRAM
   const dedicatedVram = g => (/UMA/.test(g.vram || '') ? 0 : window.parseVram(g.vram));
@@ -31,14 +30,14 @@
   // =====================================================================
   // TARJETA DEL CATÁLOGO (gaming, workstation y servidor)
   // =====================================================================
-  // Misma tarjeta que la de CPU (marca y etiqueta, nombre, arquitectura, cuatro datos y precio), con lo
-  // que solo tiene la GPU: favorito y comparar, la barra del índice (gaming) o del rendimiento relativo
+  // Misma tarjeta que la de CPU (marca y etiqueta, nombre, arquitectura, cuatro datos y precio; las
+  // explicaciones de cada dato están en la ficha), con lo que solo tiene la GPU: favorito y comparar, la barra del índice (gaming) o del rendimiento relativo
   // (workstation) y, en los aceleradores, la cifra de IA y la interconexión.
   const TIER_FILL = { entry: 'fill-green', mid: 'fill-blue', high: 'fill-purple', ultra: 'fill-gold' };
 
   function buildGpuCard(gpu) {
     const price = window.priceInfo(gpu);
-    const spec = (label, html) => `<div class="spec-item"><label>${label}</label><span>${html}</span></div>`;
+    const spec = (label, html) => `<div class="spec-item"><label>${esc(label)}</label><span>${html}</span></div>`;
     const hasPerf = typeof gpu.perf === 'number';
     const perf = Math.min(Number(gpu.perf) || 0, 100);
     const perfLabel = gpu.perfLabel || T('ui.relative_perf');
@@ -65,12 +64,10 @@
         <h3 class="gpu-name">${esc(gpu.name)}</h3>
         <div class="gpu-arch">${esc(gpu.arch)}${gpu.year ? ` · ${gpu.year}` : ''}</div>
         <div class="gpu-specs">
-          ${spec(esc(T('table.vram')), specValue(gpu.vram))}
-          ${gpu.ai
-            ? spec(wrapWithTooltip(esc(T('ui.ai_bf16')), 'ai'), window.formatAi(gpu.ai))
-            : spec(wrapWithTooltip('TFLOPS FP32', 'tflops'), specValue(gpu.tflops))}
-          ${spec(esc(T('ui.bw')), specValue(gpu.bandwidth))}
-          ${spec(wrapWithTooltip(esc(T('ui.tdp')), 'tdp'), specValue(gpu.tdp))}
+          ${spec(T('table.vram'), window.gpuSpecHtml(gpu, 'vram'))}
+          ${gpu.ai ? spec(T('ui.ai_bf16'), window.formatAi(gpu.ai)) : spec('TFLOPS FP32', window.gpuSpecHtml(gpu, 'tflops'))}
+          ${spec(T('ui.bw'), window.gpuSpecHtml(gpu, 'bandwidth'))}
+          ${spec(T('ui.tdp'), window.gpuSpecHtml(gpu, 'tdp'))}
         </div>
         ${platform ? `<p class="cpu-card-platform">${esc(platform)}</p>` : ''}
         ${hasPerf ? `
@@ -81,7 +78,7 @@
           <span>${perfLabelHtml}</span><span class="perf-value"${perf ? '' : ` title="${esc(T('catalog.perf_pending'))}"`}>${perf ? window.formatPerf(perf) + perfSuffix : '—'}</span>
         </div>` : ''}
         <div class="gpu-card-footer">
-          <div class="gpu-price${price.missing ? ' is-missing' : ''}">${esc(price.value)}${price.date ? ` <small>${wrapWithTooltip(esc(T('ui.msrp_date', { date: price.date })), 'msrp')}</small>` : ''}</div>
+          <div class="gpu-price${price.missing ? ' is-missing' : ''}">${esc(price.value)}${price.date ? ` <small>${esc(T('ui.msrp_date', { date: price.date }))}</small>` : ''}</div>
           <button type="button" class="gpu-card-more" aria-label="${esc(T('catalog.view_details'))}: ${esc(gpu.name)}">${esc(T('catalog.view_details'))} <span aria-hidden="true">→</span></button>
         </div>
       </article>`;
@@ -498,6 +495,16 @@
         heading.focus({ preventScroll: true });
       }
     };
+    // Motivo: el sitio que ocupa en su presupuesto (según la resolución elegida) y la cifra por la que se
+    // ordena: el índice gaming (en portátiles, el suyo) o, en workstation, los TFLOPS
+    const whyText = gpu => {
+      const laptop = answers.use === 'mobile' && window.getGpuPools().laptop.find(g => g.name === gpu.name);
+      const perf = laptop ? laptop.perf : gpu.perf;
+      const figure = perf
+        ? `${T('catalog.perf_index')} ${window.formatPerf(perf)}`
+        : (window.gpuSpec(gpu, 'tflops') && `${window.gpuSpec(gpu, 'tflops')} TFLOPS`);
+      return [T(`quiz.why_${answers.perf}`), figure].filter(Boolean).join(' · ');
+    };
     const renderQuizResults = () => {
       const container = document.getElementById('gpu-quiz-recommendations');
       const results = recommend(answers);
@@ -508,7 +515,8 @@
           <button type="button" class="rec-card" data-open-gpu="${esc(gpu.name)}">
             <span class="rec-tag">${esc(gpu.brand.toUpperCase())}</span>
             <span class="rec-name">${esc(gpu.name)}</span>
-            <span class="rec-arch">${esc(gpu.vram || '—')} · ${esc(gpu.arch)}</span>
+            <span class="rec-arch">${esc(window.gpuSpec(gpu, 'vram') || '—')} · ${esc(gpu.arch)}</span>
+            <span class="rec-arch">${esc(whyText(gpu))}</span>
             <span class="rec-price${price.missing ? ' is-missing' : ''}">${esc(price.value)}</span>
           </button>`;
         }).join('')

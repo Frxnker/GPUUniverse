@@ -180,23 +180,23 @@
     const rows = [
       { label: T('table.cat'), cells: gpus.map(g => esc(T(`fx.cat_${window.gpuCategory(g.name)}`))) },
       { label: T('compare2.row_arch'), cells: gpus.map(g => esc(g.arch || '—')) },
-      { label: T('ui.year'), cells: gpus.map(g => esc(g.year || '—')) },
+      { label: T('ui.year'), cells: gpus.map(g => esc(window.formatLaunch(g) || '—')) },
       metricRow('perf', T('compare2.m_perf'), g => {
         const v = window.gpuGamingIndex(g.name);
         return v ? `${window.formatPerf(v)}<small>/100</small>` : `<span class="muted" title="${esc(T('compare2.no_perf'))}">—</span>`;
       }),
-      metricRow('tflops', wrapWithTooltip('TFLOPS FP32', 'tflops'), g => esc(window.specText(g.tflops))),
+      metricRow('tflops', wrapWithTooltip('TFLOPS FP32', 'tflops'), g => window.gpuSpecHtml(g, 'tflops')),
       ...(gpus.some(g => g.ai) ? [metricRow('ai', wrapWithTooltip(esc(T('ui.ai_bf16')), 'ai'), g => (g.ai ? window.formatAi(g.ai) : '—'))] : []),
-      metricRow('vram', T('table.vram'), g => esc(window.specText(g.vram))),
-      metricRow('bw', T('ui.bw'), g => esc(window.specText(g.bandwidth))),
-      metricRow('tdp', wrapWithTooltip(T('ui.tdp'), 'tdp'), g => esc(window.specText(g.tdp))),
+      metricRow('vram', T('table.vram'), g => window.gpuSpecHtml(g, 'vram')),
+      metricRow('bw', T('ui.bw'), g => window.gpuSpecHtml(g, 'bandwidth')),
+      metricRow('tdp', wrapWithTooltip(T('ui.tdp'), 'tdp'), g => window.gpuSpecHtml(g, 'tdp')),
       metricRow('price', wrapWithTooltip(esc(T('ui.msrp')), 'msrp'), g => {
         const p = window.priceInfo(g);
         return p.missing ? `<span class="muted">${esc(p.value)}</span>` : `${esc(p.value)}<small class="cell-sub">${esc(p.date)}</small>`;
       }),
       ratioRow(T('compare2.row_perf_price'), valueRatio, T('compare2.ratio_hint')),
       ratioRow(T('compare2.row_perf_watt'), wattRatio, T('compare2.ratio_hint')),
-      { label: wrapWithTooltip('DLSS / FSR', 'dlss_fsr'), cells: gpus.map(g => esc(getUpscaler(g))) }
+      { label: wrapWithTooltip('DLSS / FSR', 'dlss_fsr'), cells: gpus.map(g => esc(getUpscaler(g) || '—')) }
     ];
 
     function metricRow(id, label, cellFn) {
@@ -231,8 +231,6 @@
   }
 
   // ---- Gráfica de barras de la métrica elegida ----
-  const BRAND_COLORS = { nvidia: '118,185,0', amd: '237,28,36', intel: '0,150,230', apple: '160,160,170' };
-
   window.renderChart = function () {
     const gpus = selected();
     if (!els.canvas || gpus.length < 2) return;
@@ -279,7 +277,7 @@
       const x = padding.left + gap * i + (gap - barW) / 2;
       const barH = (val / maxVal) * chartH;
       const y = padding.top + chartH - barH;
-      const rgb = BRAND_COLORS[gpus[i].brand] || '120,120,120';
+      const rgb = window.GPU_CHART_COLORS[gpus[i].brand] || '120,120,120';
       const grad = ctx.createLinearGradient(0, y, 0, y + barH);
       grad.addColorStop(0, `rgba(${rgb},0.9)`);
       grad.addColorStop(1, `rgba(${rgb},0.25)`);

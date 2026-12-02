@@ -157,7 +157,7 @@
               </div>
               <div class="tool-item-meta">
                 <strong class="tool-gain">${esc(T('tools.up_gain', { pct: o.gain }))}</strong>
-                <span>${esc(T('catalog.perf_index'))} ${window.formatPerf(o.g.perf)} · ${esc(o.g.vram)}</span>
+                <span>${esc(T('catalog.perf_index'))} ${window.formatPerf(o.g.perf)} · ${esc(window.gpuSpec(o.g, 'vram'))}</span>
               </div>
             </div>
             <div class="tool-item-side">
@@ -338,7 +338,7 @@
             <li class="tool-item">
               ${window.brandBadge(g)}
               <button type="button" class="tool-item-name" data-open-gpu="${esc(g.name)}">${esc(g.name)}</button>
-              <span class="tool-item-vram">${esc(g.vram)}</span>
+              <span class="tool-item-vram">${esc(window.gpuSpec(g, 'vram'))}</span>
               <span class="tool-price">${priceText(priceUsd(g))}</span>
             </li>`).join('')}
         </ul>` : emptyState(ICONS.chip, T('tools.vram_none'))}

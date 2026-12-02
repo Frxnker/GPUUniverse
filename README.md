@@ -1,6 +1,6 @@
 # SiliconHub
 
-[![Pruebas](https://github.com/Frxnker/GPUUniverse/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Frxnker/GPUUniverse/actions/workflows/pruebas.yml)
+[![Pruebas](https://github.com/Frxnker/SiliconHUB/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Frxnker/SiliconHUB/actions/workflows/pruebas.yml)
 ![Versión](https://img.shields.io/badge/versión-2.0.0-19e6b4)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
@@ -9,7 +9,7 @@ catálogo, comparador, historia, un visor 3D de sus piezas, calculadoras y recom
 idiomas, funciona sin conexión y no necesita compilar nada. Almacenamiento, fuentes, refrigeración y
 cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
-**Web publicada:** <https://frxnker.github.io/GPUUniverse/>
+**Web publicada:** <https://frxnker.github.io/SiliconHUB/>
 
 ![SiliconHub](assets/icons/og-image.png)
 
@@ -159,10 +159,10 @@ Hace falta [Node.js](https://nodejs.org/) 22.13 o posterior, solo para el servid
 pruebas; la web no lo necesita. GitHub Actions usa Node 24.
 
 ```bash
-git clone https://github.com/Frxnker/GPUUniverse.git
-cd GPUUniverse
+git clone https://github.com/Frxnker/SiliconHUB.git
+cd SiliconHUB
 npm install        # solo instala jsdom, que usan las pruebas
-npm start          # http://localhost:8080/  (también responde en /GPUUniverse/, como GitHub Pages)
+npm start          # http://localhost:8080/SiliconHUB/  (como GitHub Pages; también responde en la raíz)
 npm run news       # opcional: descarga los feeds y genera news.json (no se guarda en git)
 ```
 
@@ -174,7 +174,7 @@ npm run news       # opcional: descarga los feeds y genera news.json (no se guar
 ## Pruebas
 
 ```bash
-npm test                   # unos 20 s
+npm test                   # alrededor de un minuto
 npm run shell -- --check   # que las páginas coinciden con partials/ y sitemap.xml está al día
 ```
 
@@ -241,13 +241,17 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
 
 ### Si cambia el nombre del repositorio
 
-Por ejemplo, de `GPUUniverse` a `SiliconHub` (la web pasaría a `https://frxnker.github.io/SiliconHub/`):
+GitHub Pages distingue mayúsculas: la ruta es exactamente el nombre del repositorio (hoy, `/SiliconHUB/`).
+Por ejemplo, de `SiliconHUB` a `NuevoNombre` (la web pasaría a `https://frxnker.github.io/NuevoNombre/`):
 
 1. En `package.json`, cambia `"homepage"` y `"repository".url`.
-2. Ejecuta `npm run shell`: rehace las 10 páginas, `sitemap.xml` y `robots.txt`.
-3. En este README, cambia a mano la insignia de las pruebas (2 URL), «Web publicada», el `git clone`,
-   el `cd` y la ruta que se cita en `npm start`.
-4. Pasa `npm test`.
+2. Ejecuta `npm run shell`: rehace todas las páginas (canonical, Open Graph, la `<base>` de la 404 y el
+   enlace a los créditos), `sitemap.xml` y `robots.txt`.
+3. Sube `VERSION` en `sw.js` y cambia a mano la ruta de `.vscode/launch.json` y la del comentario de
+   `scripts/serve.js` (el servidor toma la suya de `"homepage"`).
+4. En este README, cambia a mano la insignia de las pruebas (2 URL), «Web publicada», el `git clone`,
+   el `cd`, la ruta que se cita en `npm start` y la de este apartado.
+5. Pasa `npm test`.
 
 El progreso guardado de los usuarios no se pierde: `localStorage` depende del dominio
 (`frxnker.github.io`), no de la ruta. El service worker de la ruta antigua queda registrado pero sin

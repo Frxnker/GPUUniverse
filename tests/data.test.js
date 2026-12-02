@@ -16,7 +16,7 @@ const REQUIRED = {
   DESKTOP_GPUS: ['year', 'launch', 'tier', 'perf'],
   MOBILE_GPUS: ['year', 'tier', 'perf', 'priceNote'],
   WORKSTATION_GPUS: ['tier'],
-  SERVER_GPUS: ['year', 'ai', 'interconnect', 'workloads', 'desc', 'cssClass']
+  SERVER_GPUS: ['year', 'ai', 'interconnect', 'workloads', 'desc']
 };
 // Campos que no pueden quedar pendientes
 const NOT_NULL = ['brand', 'name', 'arch', 'vram'];

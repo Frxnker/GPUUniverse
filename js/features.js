@@ -148,7 +148,7 @@
   window.gpuMetaLine = function (gpu) {
     const cat = T(`fx.cat_${window.gpuCategory(gpu.name)}`);
     const perf = window.gpuGamingIndex(gpu.name);
-    return [cat, gpu.vram, perf ? `${T('catalog.perf_index')} ${window.formatPerf(perf)}` : ''].filter(Boolean).join(' · ');
+    return [cat, window.gpuSpec(gpu, 'vram'), perf ? `${T('catalog.perf_index')} ${window.formatPerf(perf)}` : ''].filter(Boolean).join(' · ');
   };
 
   // ---------- Selector de GPU con autocompletado (comparador y herramientas) ----------
