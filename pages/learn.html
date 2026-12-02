@@ -43,7 +43,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- /shell:meta -->
 </head>
-<body style="overflow: hidden;">
+<body style="overflow: hidden;" data-gpu-page="learn">
 
   <!-- shell:nav -->
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
@@ -159,11 +159,12 @@
 
   <main id="main">
 
-  <section id="learn-section">
+  <!-- Visor 3D común (js/learn-3d.js), con el modelo de la GPU (data-model) -->
+  <section id="learn-section" data-model="gpu">
     <div id="canvas-container"></div>
-    
+
     <div class="learn-ui-overlay">
-      <!-- Controles Izquierdos -->
+      <!-- Controles izquierdos -->
       <div class="learn-panel" id="controls-panel">
         <h1 class="learn-panel-title" data-i18n="learn.panel_title">Explorador 3D</h1>
         <p class="learn-panel-desc" data-i18n="learn.panel_desc">Elige una capa para ver el interior de la tarjeta gráfica y toca o haz clic en las piezas para saber qué hacen.</p>
@@ -184,7 +185,7 @@
         <ul class="part-list" id="part-list"></ul>
       </div>
 
-      <!-- Panel de info Derecho -->
+      <!-- Panel de información derecho -->
       <div class="learn-panel" id="part-info-panel" aria-live="polite">
         <h2 class="part-title" id="part-title" data-i18n="learn.panel_title">Explorador 3D</h2>
         <p class="part-desc" id="part-desc" data-i18n="learn.part_hint">Haz clic en una pieza del modelo 3D para ver su descripción.</p>

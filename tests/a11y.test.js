@@ -126,7 +126,8 @@ test('noticias: sin servicio, error con icono y reintento; sin conexión, lo dic
   assert.equal(offTitle, 'Sin conexión');
 });
 
-// quiz.js ya no deja variables globales (Fase 6): la lógica se prueba con window.GPUQuiz.recommend
+// El recomendador no deja variables globales (Fase 6): la lógica se prueba con window.GPUQuiz.recommend
+// (js/gpu.js desde la Fase 3b, con los mismos ids con prefijo que los de CPU, placas y RAM)
 test('recomendador: una GPU sin precio oficial nunca encaja en un presupuesto', async () => {
   // Desde la Fase 0 el recomendador de GPU está en su resumen (pages/gpu.html), no en la portada
   const { window, close } = await loadPage('pages/gpu.html', { lang: 'es' });
@@ -152,7 +153,7 @@ test('recomendador: se recorre con botones (sin onclick en línea) y el foco sig
   click('[data-quiz-key="use"][data-quiz-value="gaming"]');
   click('[data-quiz-key="budget"][data-quiz-value="mid"]');
   click('[data-quiz-key="perf"][data-quiz-value="1440"]');
-  const results = [...document.querySelectorAll('#quiz-recommendations .rec-card')].map(b => b.dataset.openGpu);
+  const results = [...document.querySelectorAll('#gpu-quiz-recommendations .rec-card')].map(b => b.dataset.openGpu);
   const active = document.querySelector('.quiz-step.active').id;
   const focusResults = document.activeElement.textContent;
   click('[data-quiz-reset]');
@@ -160,9 +161,9 @@ test('recomendador: se recorre con botones (sin onclick en línea) y el foco sig
   const globals = ['startQuiz', 'setQuizAns', 'resetQuiz', 'quizAnswers', 'calculateRecommendations'].filter(n => n in window);
   close();
   assert.equal(focus1, '1. ¿Cuál será el uso principal?');
-  assert.equal(active, 'quiz-results');
-  assert.equal(focusResults, 'Nuestras recomendaciones');
+  assert.equal(active, 'gpu-quiz-results');
+  assert.equal(focusResults, 'Te recomendamos');
   assert.ok(results.length >= 1 && results.length <= 3, results.join(', '));
-  assert.equal(back, 'quiz-intro');
+  assert.equal(back, 'gpu-quiz-intro');
   assert.deepEqual(globals, []);
 });

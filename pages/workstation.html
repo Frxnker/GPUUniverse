@@ -43,10 +43,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- /shell:meta -->
 </head>
-<body>
+<body data-gpu-page="workstation">
 
-  <!-- PARTÍCULAS DEL CANVAS -->
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
   <!-- shell:nav -->
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
@@ -161,88 +159,147 @@
   <!-- /shell:nav -->
 
   <main id="main">
+    <!-- CABECERA -->
+    <header class="page-hero">
+      <div class="section-bg-accent accent-purple"></div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-text">
+          <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
+            <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <a href="gpu.html" data-i18n="comp.gpu">Tarjetas gráficas</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" data-i18n="nav.workstation">Workstation</span>
+          </nav>
+          <span class="section-label" data-i18n="sections.work_label">Profesional</span>
+          <h1><span data-i18n="sections.work_title">GPUs</span> <span class="gradient-text-purple" data-i18n="sections.work_title_hl">workstation</span></h1>
+          <p class="page-hero-lead" data-i18n="sections.work_p">Mucha memoria y controladores certificados para render, 3D, CAD e IA en una estación de trabajo de escritorio.</p>
 
+          <dl class="page-stats">
+            <div class="page-stat">
+              <dt data-i18n="cpu.stat_models">Modelos</dt>
+              <dd id="gpu-stat-count">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="cpu.stat_years">Años cubiertos</dt>
+              <dd id="gpu-stat-years">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="gpu.stat_brands">Fabricantes</dt>
+              <dd id="gpu-stat-brands">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="gpu.stat_top_vram">Más VRAM</dt>
+              <dd id="gpu-stat-top">—</dd>
+            </div>
+          </dl>
+        </div>
 
-  <div style="height: 100px;"></div>
-
-  <!-- WORKSTATION SECTION -->
-  <section id="workstation">
-    <div class="section-bg-accent accent-blue"></div>
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label" data-i18n="sections.work_label">Profesional</span>
-        <h1><span data-i18n="sections.work_title">GPUs</span> <span class="gradient-text-blue" data-i18n="sections.work_title_hl">Workstation</span></h1>
-        <p data-i18n="sections.work_p">Potencia y precisión para profesionales del 3D, diseño, CAD e IA en escritorio</p>
-      </div>
-      <div class="filter-bar">
-        <div class="filter-group">
-          <label for="gpu-search" data-i18n="catalog.search_label">Buscar</label>
-          <div class="search-container">
-            <input type="text" id="gpu-search" placeholder="Buscar GPU (ej. 1080)..." autocomplete="off" data-i18n="nav.search_placeholder">
-          </div>
-        </div>
-        <div class="filter-group">
-          <label data-i18n="filters.brand">Fabricante</label>
-          <div class="filter-options" id="filter-brand">
-            <button class="filter-btn active" data-type="brand" data-value="all" data-i18n="filters.all">Todos</button>
-            <button class="filter-btn" data-type="brand" data-value="nvidia">NVIDIA</button>
-            <button class="filter-btn" data-type="brand" data-value="amd">AMD</button>
-            <button class="filter-btn" data-type="brand" data-value="apple">Apple</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label data-i18n="filters.vram">VRAM</label>
-          <div class="filter-options" id="filter-vram">
-            <button class="filter-btn active" data-type="vram" data-value="all" data-i18n="filters.all">Todos</button>
-            <button class="filter-btn" data-type="vram" data-value="16">16GB</button>
-            <button class="filter-btn" data-type="vram" data-value="24">24GB</button>
-            <button class="filter-btn" data-type="vram" data-value="32">32GB</button>
-            <button class="filter-btn" data-type="vram" data-value="48">+48GB</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label data-i18n="filters.usage">Uso</label>
-          <div class="filter-options" id="filter-usage">
-            <button class="filter-btn active" data-type="use" data-value="all" data-i18n="filters.all">Todos</button>
-            <button class="filter-btn" data-type="use" data-value="video" data-i18n="filters.video">Vídeo / 3D</button>
-            <button class="filter-btn" data-type="use" data-value="ia" data-i18n="filters.ia">IA / Deep Learning</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <label data-i18n="filters.sort">Ordenar por</label>
-          <div class="filter-options" id="filter-sort">
-            <button class="filter-btn active" data-type="sort" data-value="perf" data-i18n="filters.sort_perf">Rendimiento</button>
-            <button class="filter-btn" data-type="sort" data-value="price" data-i18n="filters.sort_price">Precio</button>
-            <button class="filter-btn" data-type="sort" data-value="vram" data-i18n="filters.sort_vram">VRAM</button>
-            <button class="filter-btn" data-type="sort" data-value="year" data-i18n="filters.sort_year">Año</button>
-          </div>
+        <!-- Ilustración hecha con CSS (sin imagen) -->
+        <div class="cpu-hero-art" aria-hidden="true">
+          <div class="gpu-art gpu-art-lg"><span class="gpu-art-fan"></span><span class="gpu-art-label">PRO</span><span class="gpu-art-fan"></span><span class="gpu-art-pcb"></span></div>
         </div>
       </div>
+    </header>
 
-      <p class="data-note" data-data-note></p>
-      <h2 class="visually-hidden" data-i18n="a11y.catalog">Catálogo de GPUs</h2>
-      <div class="gpu-grid" id="workstation-grid"></div>
-    </div>
-  </section>
+    <!-- CATÁLOGO -->
+    <section id="catalog" aria-labelledby="catalog-title">
+      <div class="container">
+        <h2 class="visually-hidden" id="catalog-title" data-i18n="a11y.catalog">Catálogo de GPUs</h2>
+        <div class="filter-bar catalog-filters" id="catalog-filters">
+          <div class="catalog-filters-top">
+            <div class="search-field" id="search-field">
+              <label for="gpu-search" class="visually-hidden" data-i18n="catalog.search_label">Buscar</label>
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="gpu-search" placeholder="Buscar GPU" autocomplete="off" spellcheck="false" enterkeyhint="search" data-i18n="nav.search_placeholder">
+              <button type="button" class="search-clear" id="search-clear" aria-label="Borrar búsqueda" data-i18n-aria="catalog.clear_search">✕</button>
+            </div>
+            <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filter-groups">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span data-i18n="catalog.filters_toggle">Filtros</span>
+              <span class="filters-badge" id="filters-badge" hidden>0</span>
+            </button>
+          </div>
 
-  <!-- shell:news -->
-  <section id="news-feed" class="reveal">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label" data-i18n="news.label">Actualidad</span>
-        <h2 data-i18n="news.title">Últimas Noticias de Hardware</h2>
-        <p data-i18n="news.subtitle">Sigue al día con los últimos lanzamientos y filtraciones del mundo de las GPUs.</p>
-        <p class="news-updated" id="news-updated" hidden></p>
+          <div class="filter-groups" id="filter-groups">
+            <div class="filter-group" role="group" aria-labelledby="lbl-brand">
+              <span class="filter-group-label" id="lbl-brand" data-i18n="filters.brand">Fabricante</span>
+              <div class="filter-options" id="filter-brand">
+                <button type="button" class="filter-btn active" data-type="brand" data-value="all" data-i18n="filters.all">Todos</button>
+                <button type="button" class="filter-btn" data-type="brand" data-value="nvidia">NVIDIA</button>
+                <button type="button" class="filter-btn" data-type="brand" data-value="amd">AMD</button>
+                <button type="button" class="filter-btn" data-type="brand" data-value="apple">Apple</button>
+              </div>
+            </div>
+            <div class="filter-group" role="group" aria-labelledby="lbl-vram">
+              <span class="filter-group-label" id="lbl-vram" data-i18n="filters.vram">VRAM</span>
+              <div class="filter-options" id="filter-vram">
+                <button type="button" class="filter-btn active" data-type="vram" data-value="all" data-i18n="filters.all">Todos</button>
+                <button type="button" class="filter-btn" data-type="vram" data-value="0-24">≤24 GB</button>
+                <button type="button" class="filter-btn" data-type="vram" data-value="25-32">32 GB</button>
+                <button type="button" class="filter-btn" data-type="vram" data-value="33-9999">+32 GB</button>
+              </div>
+            </div>
+            <div class="filter-group" role="group" aria-labelledby="lbl-era">
+              <span class="filter-group-label" id="lbl-era" data-i18n="catalog.era">Lanzamiento</span>
+              <div class="filter-options" id="filter-era">
+                <button type="button" class="filter-btn active" data-type="era" data-value="all" data-i18n="filters.all">Todos</button>
+                <button type="button" class="filter-btn" data-type="era" data-value="2025-9999">2025+</button>
+                <button type="button" class="filter-btn" data-type="era" data-value="0-2024">≤2024</button>
+              </div>
+            </div>
+            <div class="filter-group" role="group" aria-labelledby="lbl-use">
+              <span class="filter-group-label" id="lbl-use" data-i18n="filters.usage">Uso</span>
+              <div class="filter-options" id="filter-usage">
+                <button type="button" class="filter-btn active" data-type="use" data-value="all" data-i18n="filters.all">Todos</button>
+                <button type="button" class="filter-btn" data-type="use" data-value="video" data-i18n="filters.video">Vídeo</button>
+                <button type="button" class="filter-btn" data-type="use" data-value="ia" data-i18n="filters.ia">IA</button>
+              </div>
+            </div>
+            <div class="filter-group" role="group" aria-labelledby="lbl-sort">
+              <span class="filter-group-label" id="lbl-sort" data-i18n="filters.sort">Ordenar por</span>
+              <div class="filter-options" id="filter-sort">
+                <button type="button" class="filter-btn active" data-type="sort" data-value="perf" data-i18n="filters.sort_perf">Rendimiento</button>
+                <button type="button" class="filter-btn" data-type="sort" data-value="price" data-i18n="filters.sort_price">Precio</button>
+                <button type="button" class="filter-btn" data-type="sort" data-value="vram" data-i18n="filters.sort_vram">VRAM</button>
+                <button type="button" class="filter-btn" data-type="sort" data-value="year" data-i18n="filters.sort_year">Año</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="data-note" data-data-note></p>
+
+        <div class="catalog-toolbar">
+          <p class="results-count" id="results-count" aria-live="polite"></p>
+          <button type="button" class="btn-reset" id="btn-reset" hidden>
+            <span aria-hidden="true">↺</span> <span data-i18n="catalog.reset">Restablecer</span>
+          </button>
+        </div>
+
+        <div class="gpu-grid" id="workstation-grid"></div>
       </div>
-      <div class="news-grid" id="news-container" aria-busy="true">
-        <p class="visually-hidden" data-i18n="news.loading">Cargando las últimas noticias…</p>
-        <div class="news-card news-skeleton" aria-hidden="true"><div class="news-img"></div><div class="news-content"><span></span><span></span><span></span></div></div>
-        <div class="news-card news-skeleton" aria-hidden="true"><div class="news-img"></div><div class="news-content"><span></span><span></span><span></span></div></div>
-        <div class="news-card news-skeleton" aria-hidden="true"><div class="news-img"></div><div class="news-content"><span></span><span></span><span></span></div></div>
+    </section>
+
+    <!-- NOTICIAS -->
+    <!-- shell:news -->
+    <section id="news-feed" class="reveal">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="news.label">Actualidad</span>
+          <h2 data-i18n="news.title">Últimas Noticias de Hardware</h2>
+          <p data-i18n="news.subtitle">Sigue al día con los últimos lanzamientos y filtraciones del mundo de las GPUs.</p>
+          <p class="news-updated" id="news-updated" hidden></p>
+        </div>
+        <div class="news-grid" id="news-container" aria-busy="true">
+          <p class="visually-hidden" data-i18n="news.loading">Cargando las últimas noticias…</p>
+          <div class="news-card news-skeleton" aria-hidden="true"><div class="news-img"></div><div class="news-content"><span></span><span></span><span></span></div></div>
+          <div class="news-card news-skeleton" aria-hidden="true"><div class="news-img"></div><div class="news-content"><span></span><span></span><span></span></div></div>
+          <div class="news-card news-skeleton" aria-hidden="true"><div class="news-img"></div><div class="news-content"><span></span><span></span><span></span></div></div>
+        </div>
       </div>
-    </div>
-  </section>
-  <!-- /shell:news -->
+    </section>
+    <!-- /shell:news -->
   </main>
 
   <!-- shell:footer -->
@@ -310,5 +367,6 @@
   <script src="../js/progress.js"></script>
   <script src="../js/features.js"></script>
   <!-- /shell:scripts -->
+  <script src="../js/gpu.js"></script>
 </body>
 </html>

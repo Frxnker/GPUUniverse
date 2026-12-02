@@ -2,7 +2,7 @@
 // Catálogos de escritorio, workstation y servidor, ficha de cada CPU (en el modal común), comparador,
 // historia, herramientas y recomendador. Los datos salen de js/data-cpu.js; los filtros, la paginación
 // y el modal son los de app.js, y el selector con autocompletado, los avisos y el copiado, los de
-// features.js. Como gaming.js, se ejecuta al final del <body>, antes de DOMContentLoaded: el estado de
+// features.js. Como gpu.js, se ejecuta al final del <body>, antes de DOMContentLoaded: el estado de
 // la URL ya está aplicado cuando app.js hace el primer renderAll().
 // Cada página lo dice en <body data-cpu-page="…">: hub, desktop, workstation, server, compare,
 // history o tools (la de aprender, «learn», solo carga js/learn-3d.js). features.js también lo mira

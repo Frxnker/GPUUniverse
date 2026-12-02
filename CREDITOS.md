@@ -7,27 +7,17 @@ El código de SiliconHub (HTML, CSS, JavaScript, pruebas y scripts) se publica c
 
 ## Imágenes
 
-Las ilustraciones de GPUs **están generadas con inteligencia artificial**. No son fotografías de
-los modelos reales. Así lo indica la propia web junto a cada una («Ilustración generada con IA»)
-y en su texto alternativo.
-
-| Archivos | Qué muestra | Dónde se usa | Origen |
-|---|---|---|---|
-| `assets/gpu_hero-*` | Placa de una tarjeta gráfica de gama alta | Portada | Generada con IA de Google |
-| `assets/gaming_gpu-*` | Tarjeta gráfica de gaming | Página Gaming | Generada con IA de Google |
-| `assets/geforce_256-*` | Ilustración inspirada en la NVIDIA GeForce 256 | Salón de la Fama (Historia) | Generada con IA de Google |
-| `assets/3dfx_voodoo-*` | Ilustración inspirada en la 3dfx Voodoo | Salón de la Fama | Generada con IA de Google |
-| `assets/gtx_1080_ti-*` | Ilustración inspirada en la NVIDIA GTX 1080 Ti | Salón de la Fama | Generada con IA de Google |
-| `assets/radeon_hd_7970-*` | Ilustración inspirada en la AMD Radeon HD 7970 | Salón de la Fama | Generada con IA de Google |
-
-- **Cómo se ha comprobado el origen.** Los PNG originales, en el historial del repositorio hasta
-  el commit `3e278fb`, llevan un manifiesto
-  [C2PA](https://c2pa.org/) firmado por Google LLC:
-  - acción `c2pa.created` con la descripción *«Created by Google Generative AI»*;
-  - tipo de origen `trainedAlgorithmicMedia`;
-  - una segunda acción que declara la marca de agua invisible SynthID.
-- Las versiones optimizadas (AVIF, WebP y JPG en 480 y 960 px) se generaron a partir de esos PNG
-  y ya no conservan el manifiesto.
+- **Tarjetas gráficas, procesadores, placas y módulos de memoria** (cabeceras y Salón de la Fama):
+  dibujados con CSS para el proyecto, bajo la misma licencia MIT que el código.
+- **Hasta la Fase 3b** (30/11/2026) la web usaba seis ilustraciones de GPU generadas con IA
+  (`assets/gpu_hero-*`, `gaming_gpu-*`, `geforce_256-*`, `3dfx_voodoo-*`, `gtx_1080_ti-*` y
+  `radeon_hd_7970-*`). Ya no se usan y se han borrado; siguen en el historial del repositorio:
+  - Los PNG originales (hasta el commit `3e278fb`) llevan un manifiesto [C2PA](https://c2pa.org/)
+    firmado por Google LLC: acción `c2pa.created` con la descripción *«Created by Google Generative
+    AI»*, tipo de origen `trainedAlgorithmicMedia` y una segunda acción que declara la marca de agua
+    invisible SynthID.
+  - Las versiones optimizadas (AVIF, WebP y JPG en 480 y 960 px) salieron de esos PNG y ya no
+    conservaban el manifiesto.
 - **Iconos e imagen para compartir** (`assets/icons/`): dibujados para el proyecto a partir del
   chip del logotipo, bajo la misma licencia MIT que el código.
 - **Banderas** (`assets/flags/`):

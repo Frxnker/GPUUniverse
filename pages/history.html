@@ -43,9 +43,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- /shell:meta -->
 </head>
-<body>
+<body data-gpu-page="history">
 
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
   <!-- shell:nav -->
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
@@ -160,50 +159,52 @@
   <!-- /shell:nav -->
 
   <main id="main">
-
-  <section id="history" style="padding-top: 140px;">
-    <div class="section-bg-accent accent-gold"></div>
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label" data-i18n="sections.timeline_label">Historia</span>
-        <h1><span data-i18n="sections.timeline_title">Evolución de las</span> <span class="gradient-text-gold" data-i18n="sections.timeline_title_hl">GPUs</span></h1>
-        <p data-i18n="sections.timeline_p">Desde los primeros aceleradores gráficos 2D en los años 80 hasta las supercomputadoras de IA actuales.</p>
+    <!-- CRONOLOGÍA -->
+    <section id="history" class="cpu-history" aria-labelledby="gpu-history-title">
+      <div class="section-bg-accent accent-gold"></div>
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
+          <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <a href="gpu.html" data-i18n="comp.gpu">Tarjetas gráficas</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" data-i18n="nav.history">Historia</span>
+        </nav>
+        <div class="section-header">
+          <span class="section-label" data-i18n="sections.timeline_label">Historia</span>
+          <h1 id="gpu-history-title"><span data-i18n="sections.timeline_title">Evolución de las</span> <span class="gradient-text-gold" data-i18n="sections.timeline_title_hl">GPUs</span></h1>
+          <p data-i18n="sections.timeline_p">De los primeros aceleradores gráficos de los años 80 a los aceleradores de IA de hoy.</p>
+        </div>
+        <div class="timeline" id="timeline-container"></div>
       </div>
+    </section>
 
-      <div class="timeline" id="timeline-container"></div>
-    </div>
-  </section>
-
-  <!-- ARCHITECTURE MAP SECTION -->
-  <section id="arch-map-section" class="reveal">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label" data-i18n="arch_map.label">Árbol Genealógico</span>
-        <h2><span data-i18n="arch_map.title">Mapa de</span> <span class="gradient-text" data-i18n="arch_map.title_hl">Arquitecturas</span></h2>
-        <p data-i18n="arch_map.subtitle">Explora cómo las innovaciones de una era sentaron las bases para la siguiente.</p>
-      </div>
-      
-      <div class="arch-map-wrapper">
-        <div id="arch-map-container" class="arch-map-container">
-          <!-- Dynamically populated -->
+    <!-- MAPA DE ARQUITECTURAS (solo GPU) -->
+    <section id="arch-map-section" class="reveal" aria-labelledby="arch-map-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="arch_map.label">Árbol genealógico</span>
+          <h2 id="arch-map-title"><span data-i18n="arch_map.title">Mapa de</span> <span class="gradient-text" data-i18n="arch_map.title_hl">arquitecturas</span></h2>
+          <p data-i18n="arch_map.subtitle">La evolución técnica desde los chips pioneros hasta Blackwell y RDNA 4.</p>
+        </div>
+        <div class="arch-map-wrapper">
+          <div id="arch-map-container" class="arch-map-container"></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- HALL OF FAME SECTION -->
-  <section id="hall-of-fame" class="reveal">
-    <div class="section-bg-accent accent-purple"></div>
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label" data-i18n="hof.label">Salón de la Fama</span>
-        <h2><span data-i18n="hof.title">GPUs</span> <span class="gradient-text-purple" data-i18n="hof.title_hl">Legendarias</span></h2>
-        <p data-i18n="hof.subtitle">Las tarjetas gráficas que marcaron un antes y un después en la historia del hardware.</p>
+    <!-- SALÓN DE LA FAMA -->
+    <section id="hall-of-fame" class="reveal" aria-labelledby="gpu-hof-title">
+      <div class="section-bg-accent accent-purple"></div>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="hof.label">Salón de la Fama</span>
+          <h2 id="gpu-hof-title"><span data-i18n="hof.title">GPUs</span> <span class="gradient-text-purple" data-i18n="hof.title_hl">legendarias</span></h2>
+          <p data-i18n="hof.subtitle">Las tarjetas gráficas que marcaron un antes y un después en la historia del hardware.</p>
+        </div>
+        <div class="hof-grid" id="hof-grid"></div>
       </div>
-
-      <div class="hof-grid" id="hof-grid"></div>
-    </div>
-  </section>
+    </section>
   </main>
 
   <!-- shell:footer -->

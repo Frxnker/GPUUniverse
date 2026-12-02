@@ -20,7 +20,10 @@ cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
 ### Tarjetas gráficas (GPU)
 
-- **Resumen** (`pages/gpu.html`): cifras, categorías y recomendador (tres preguntas).
+- **Resumen** (`pages/gpu.html`): cifras, categorías, tipos de memoria (de GDDR5 a HBM4, calculados con el
+  catálogo) y recomendador «¿Qué GPU elegir?» (tres preguntas).
+- Desde la Fase 3b, las páginas de GPU tienen el mismo diseño que las de CPU, placas y RAM: cabecera con
+  cifras y dibujo hecho con CSS, catálogos con los mismos filtros y la misma tarjeta.
 - **Catálogo**:
   - 147 GPUs de escritorio (2009-2025) y 24 de portátil en *Gaming*;
   - 10 profesionales en *Workstation*;
@@ -253,7 +256,8 @@ uso.
 ## Licencia y créditos
 
 - Código con [licencia MIT](LICENSE).
-- Las ilustraciones de GPUs están **generadas con IA** y la web lo indica junto a cada una.
+- La web no usa imágenes generadas con IA desde la Fase 3b: las tarjetas gráficas, como los procesadores,
+  las placas y los módulos de memoria, están dibujadas con CSS.
 - El origen de cada imagen, fuente y biblioteca, y el aviso de marcas registradas, están en
   [CREDITOS.md](CREDITOS.md).
 - SiliconHub es un proyecto independiente, sin relación con NVIDIA, AMD, Intel ni Apple.

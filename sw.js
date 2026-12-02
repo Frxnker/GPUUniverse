@@ -7,7 +7,7 @@
 //   aparte que no depende de VERSION, así la última copia sobrevive a las actualizaciones de la web.
 // - Otros dominios no pasan por aquí (la web no pide nada fuera).
 // Al cambiar la lista PRECACHE o los archivos que se sirven desde la caché, sube VERSION.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `siliconhub-${VERSION}`;
 const NEWS_CACHE = 'siliconhub-news';
 // Cachés con el nombre anterior del sitio: se borran al activarse (ver activate)
@@ -56,8 +56,7 @@ const PRECACHE = [
   'js/app.js',
   'js/progress.js',
   'js/features.js',
-  'js/quiz.js',
-  'js/gaming.js',
+  'js/gpu.js',
   'js/compare.js',
   'js/tools.js',
   'js/levels.js',

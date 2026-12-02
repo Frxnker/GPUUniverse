@@ -100,45 +100,35 @@ test('si un efecto decorativo falla, se desactiva solo ese efecto y el error que
       return new Proxy(ctx, { get: (obj, prop) => (prop === 'drawImage' ? () => { throw new Error('fallo simulado del lienzo'); } : obj[prop]) });
     };
   };
-  for (const page of ['index.html', 'pages/gaming.html']) {
+  // El fondo de circuitos solo está en la portada, Niveles y la 404 (desde la Fase 3b, las páginas de GPU
+  // tampoco lo llevan, como las de CPU, placas y RAM)
+  for (const page of ['index.html', 'pages/levels.html']) {
     const { window, document, errors, close } = await loadPage(page, { lang: 'de', beforeScripts });
     const result = health(window, document);
-    const cards = document.querySelectorAll('.gpu-card').length;
+    const content = page === 'index.html' ? document.querySelectorAll('.comp-card').length : document.querySelectorAll('#main h1').length;
     const logged = Array.from(errors);
     close();
     assert.deepEqual(result, HEALTHY, page);
     assert.equal(logged.length, 1, `${page}: un único error registrado\n${logged.join('\n')}`);
     assert.match(logged[0], /fallo simulado del lienzo/);
-    if (page === 'pages/gaming.html') assert.ok(cards > 0, 'el catálogo se pinta');
+    assert.ok(content > 0, `${page}: el contenido se pinta`);
   }
 });
 
-// Las cifras de la antigua portada están en el resumen de GPU (pages/gpu.html) desde la Fase 0
-test('resumen de GPU: la cifra «Revisión de datos» se muestra fija, sin animarse desde 0', async () => {
-  const year = String(loadData().DATA_META.reviewed).slice(0, 4);
-  const { window, document, errors, close } = await loadPage('pages/gpu.html', { lang: 'es' });
-  const reviewed = document.querySelector('[data-stat="reviewed"]');
-  const models = document.querySelector('[data-stat="models"]');
-  const samples = [reviewed.textContent];
-  // La franja de cifras entra en pantalla: las demás cifras se animan
-  const stats = document.querySelector('.hero-stats');
-  window.__observers.filter(o => o.targets.has(stats)).forEach(o => o.cb([{ isIntersecting: true, target: stats }], o));
-  for (let i = 0; i < 6; i++) {
-    await delay(40);
-    samples.push(reviewed.textContent);
-  }
-  const modelsMidway = models.textContent;
+// Las cifras del resumen de GPU (pages/gpu.html) son fijas desde la Fase 3b, como las de CPU, placas y RAM:
+// salen con su valor final desde el primer pintado (antes subían desde 0 y «2026» se veía como «1199»)
+test('resumen de GPU: las cifras salen con su valor final y no se animan', async () => {
+  const { DATA_META, DESKTOP_GPUS } = loadData();
+  const { document, errors, close } = await loadPage('pages/gpu.html', { lang: 'es' });
+  const read = () => Object.fromEntries([...document.querySelectorAll('[data-gpu-stat]')].map(el => [el.dataset.gpuStat, el.textContent]));
+  const first = read();
+  await delay(300);
+  const later = read();
   close();
   assert.deepEqual(errors, []);
-  assert.deepEqual([...new Set(samples)], [year]);
-  assert.notEqual(modelsMidway, '0', 'las demás cifras sí se animan');
-
-  // Con «reducir movimiento» todas las cifras salen ya con su valor final, sin esperar a la animación
-  const still = await loadPage('index.html', { lang: 'es', reducedMotion: true });
-  const values = [...still.document.querySelectorAll('.hero-stats [data-stat]')].map(el => [el.dataset.stat, el.textContent]);
-  const targets = [...still.document.querySelectorAll('.hero-stats [data-stat]')].map(el => [el.dataset.stat, el.dataset.stat === 'reviewed' ? year : el.dataset.target]);
-  assert.deepEqual(still.errors, []);
-  still.close();
-  assert.deepEqual(values, targets);
-  assert.ok(values.every(([, v]) => Number(v) > 0), JSON.stringify(values));
+  assert.deepEqual(later, first, 'no cambian con el tiempo');
+  assert.ok(Number(first.models) > DESKTOP_GPUS.length, JSON.stringify(first));
+  assert.match(first.vram, /^\d+ GB$/);
+  assert.ok(Number(first.archs) > 10);
+  assert.match(first.reviewed, new RegExp(String(DATA_META.reviewed).slice(0, 4)));
 });

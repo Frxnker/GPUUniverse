@@ -482,81 +482,6 @@ function wrapWithTooltip(label, defKey) {
   return `<span class="has-tooltip">${label}<span class="info-icon">i</span><span class="tooltip-box">${def}</span></span>`;
 }
 
-const TIER_FILL = { entry: 'fill-green', mid: 'fill-blue', high: 'fill-purple', ultra: 'fill-gold' };
-
-function buildGpuCard(gpu) {
-  const brandMap = { nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple' };
-  const tierMap = { entry: 'Entrada', mid: 'Gama Media', high: 'Alto', ultra: 'Ultra' };
-  const esc = window.escapeHtml;
-  const perf = Math.min(Number(gpu.perf) || 0, 100);
-  const perfLabel = gpu.perfLabel || window.tr('ui.relative_perf', 'Rendimiento relativo');
-  // gpu.perfHint permite explicar la escala del índice en un tooltip
-  const perfLabelHtml = gpu.perfHint
-    ? `<span class="has-tooltip">${esc(perfLabel)}<span class="info-icon">i</span><span class="tooltip-box">${gpu.perfHint}</span></span>`
-    : esc(perfLabel);
-  const perfSuffix = gpu.perfSuffix !== undefined ? gpu.perfSuffix : '%';
-  const spec = value => (value === null || value === undefined ? `<span class="spec-pending" title="${esc(window.PENDING_TITLE())}">—</span>` : esc(value));
-  const price = window.priceInfo(gpu);
-  return `
-    <article class="gpu-card reveal" data-open-gpu="${esc(gpu.name)}">
-      <div class="gpu-card-header">
-        <div class="gpu-card-badges">
-          <span class="gpu-brand brand-${gpu.brand}">${brandMap[gpu.brand]}</span>
-          <span class="gpu-tier tier-${gpu.tier}">${typeof window.t === "function" && window.t("ui.tier_" + gpu.tier) !== "ui.tier_" + gpu.tier ? window.t("ui.tier_" + gpu.tier) : tierMap[gpu.tier]}</span>
-        </div>
-        ${typeof window.cardActionsHtml === 'function' ? window.cardActionsHtml(gpu.name) : ''}
-      </div>
-      <h3 class="gpu-name">${esc(gpu.name)}</h3>
-      <div class="gpu-arch">${esc(gpu.arch)}${gpu.year ? ` · ${gpu.year}` : ''}</div>
-      <div class="gpu-specs">
-        <div class="spec-item"><label>${typeof t === "function" ? window.t("table.vram") : "VRAM"}</label><span>${spec(gpu.vram)}</span></div>
-        <div class="spec-item"><label>${wrapWithTooltip('TFLOPS FP32', 'tflops')}</label><span>${spec(gpu.tflops)}</span></div>
-        <div class="spec-item"><label>${typeof t === "function" ? window.t("ui.bw") : "Ancho de Banda"}</label><span>${spec(gpu.bandwidth)}</span></div>
-        <div class="spec-item"><label>${wrapWithTooltip(typeof window.t === "function" ? window.t("ui.tdp") || "TDP" : "TDP", 'tdp')}</label><span>${spec(gpu.tdp)}</span></div>
-      </div>
-      <div class="gpu-perf-bar">
-        <div class="gpu-perf-fill ${gpu.fillColor || TIER_FILL[gpu.tier] || 'fill-purple'}" data-width="${perf}"></div>
-      </div>
-      <div class="perf-label">
-        <span>${perfLabelHtml}</span><span class="perf-value"${perf ? '' : ` title="${esc(window.tr('catalog.perf_pending'))}"`}>${perf ? window.formatPerf(perf) + perfSuffix : '—'}</span>
-      </div>
-      <div class="gpu-card-footer">
-        <div class="gpu-price${price.missing ? ' is-missing' : ''}">${esc(price.value)}${price.date ? ` <small>${wrapWithTooltip(esc(window.tr('ui.msrp_date', '', { date: price.date })), 'msrp')}</small>` : ''}</div>
-        <button type="button" class="gpu-card-more" aria-label="${esc(window.tr('catalog.view_details', 'Detalles'))}: ${esc(gpu.name)}">${esc(window.tr('catalog.view_details', 'Detalles'))} <span aria-hidden="true">→</span></button>
-      </div>
-      ${gpu.brand !== 'apple' && gpu.formFactor !== 'laptop' ? '<div class="gpu-card-fingers" aria-hidden="true"></div>' : ''}
-    </article>
-  `;
-}
-
-function buildServerCard(gpu) {
-  const esc = window.escapeHtml;
-  const spec = value => (value === null || value === undefined ? `<span class="spec-pending" title="${esc(window.PENDING_TITLE())}">—</span>` : esc(value));
-  return `
-    <div class="server-card ${gpu.cssClass} reveal">
-      <div class="server-meta">
-        <div class="server-meta-top">
-          <span class="server-badge">${gpu.brand.toUpperCase()}</span>
-          ${typeof window.cardActionsHtml === 'function' ? window.cardActionsHtml(gpu.name) : ''}
-        </div>
-        <div class="server-name">${esc(gpu.name)}</div>
-        <div class="server-arch">${esc(gpu.arch)}${gpu.year ? ` · ${gpu.year}` : ''}${gpu.preliminary ? ` <span class="data-flag">${esc(window.tr('ui.preliminary'))}</span>` : ''}</div>
-        <div class="server-desc">${esc(window.localText(gpu.desc))}</div>
-        <button type="button" class="gpu-card-more server-card-more" data-open-gpu="${esc(gpu.name)}">${esc(window.tr('catalog.view_details', 'Detalles'))} <span aria-hidden="true">→</span></button>
-      </div>
-      <div class="server-specs">
-        <div class="server-spec highlight"><label>VRAM</label><span>${spec(gpu.vram)}</span></div>
-        <div class="server-spec highlight2"><label>${wrapWithTooltip(esc(window.tr('ui.ai_bf16')), 'ai')}</label><span>${window.formatAi(gpu.ai)}</span></div>
-        <div class="server-spec"><label>${wrapWithTooltip('TFLOPS FP32', 'tflops')}</label><span>${spec(gpu.tflops)}</span></div>
-        <div class="server-spec highlight3"><label>${typeof t === "function" ? window.t("ui.bw") : "Ancho de Banda"}</label><span>${spec(gpu.bandwidth)}</span></div>
-        <div class="server-spec"><label>${wrapWithTooltip(typeof window.t === "function" ? window.t("ui.tdp") || "TDP" : "TDP", 'tdp')}</label><span>${spec(gpu.tdp)}</span></div>
-        <div class="server-spec"><label>${typeof t === "function" ? window.t("ui.interconnect") : "Interconexión"}</label><span>${spec(gpu.interconnect)}</span></div>
-        <div class="server-spec server-spec-wide"><label>${typeof t === "function" ? window.t("ui.use_case") : "Caso de Uso"}</label><span>${esc(window.workloadText(gpu))}</span></div>
-      </div>
-    </div>
-  `;
-}
-
 // ===== LÓGICA DE FILTROS =====
 window.activeFilters = { brand: 'all', vram: 'all', era: 'all', use: 'all', sort: 'perf', sortDir: 'desc', search: '' };
 
@@ -597,105 +522,6 @@ function initFilters() {
   });
   window.syncFilterButtons();
 }
-
-// Un valor "min-max" filtra por rango (ej. "10-12"); si no, se mantiene la lógica anterior
-function matchesRange(value, filterValue) {
-  const [min, max] = filterValue.split('-').map(Number);
-  return value >= min && value <= max;
-}
-
-function applyGpuFilters(gpus) {
-  return gpus.filter(gpu => {
-    // Filtro de búsqueda (ignora espacios: "4070ti" encuentra "RTX 4070 Ti")
-    if (window.activeFilters.search) {
-      const term = window.activeFilters.search.toLowerCase().trim();
-      const haystack = `${gpu.name} ${gpu.arch || ''} ${gpu.brand}`.toLowerCase();
-      const searchMatch = haystack.includes(term) ||
-                          haystack.replace(/\s+/g, '').includes(term.replace(/\s+/g, ''));
-      if (!searchMatch) return false;
-    }
-
-    // Filtro por marca
-    if (window.activeFilters.brand !== 'all' && gpu.brand !== window.activeFilters.brand) return false;
-
-    // Filtro por VRAM
-    if (window.activeFilters.vram !== 'all') {
-      const vramNum = window.parseVram(gpu.vram);
-      const targetVram = parseInt(window.activeFilters.vram);
-      if (window.activeFilters.vram.includes('-')) {
-        if (!matchesRange(vramNum, window.activeFilters.vram)) return false;
-      } else if (['24', '32', '48', '80', '141', '192'].includes(window.activeFilters.vram)) {
-        if (vramNum < targetVram) return false;
-      } else {
-        if (vramNum !== targetVram) return false;
-      }
-    }
-
-    // Filtro por año de lanzamiento
-    if (window.activeFilters.era && window.activeFilters.era !== 'all') {
-      if (!matchesRange(parseInt(gpu.year) || 0, window.activeFilters.era)) return false;
-    }
-
-    // Filtro por uso
-    if (window.activeFilters.use !== 'all') {
-      const use = window.activeFilters.use;
-      const vramNum = window.parseVram(gpu.vram);
-
-      if (use === 'rt') {
-        const name = gpu.name.toUpperCase();
-        const arch = (gpu.arch || "").toLowerCase();
-        if (gpu.brand === 'nvidia') {
-          if (!name.includes('RTX')) return false;
-        } else if (gpu.brand === 'amd') {
-          const isRdna2Plus = arch.includes('rdna 2') || arch.includes('rdna 3') || arch.includes('rdna 4');
-          const isRx6000Plus = name.includes('RX 6') || name.includes('RX 7') || name.includes('RX 8') || name.includes('RX 9');
-          if (!isRdna2Plus && !isRx6000Plus) return false;
-        } else if (gpu.brand === 'intel') {
-          if (!name.includes('ARC') && !name.includes('B580')) return false;
-        } else if (gpu.brand === 'apple') {
-          // Apple tiene ray tracing por hardware desde la familia M3
-          if (!/\bM([3-9]|\d{2})\b/.test(name)) return false;
-        }
-      } else if (use === 'video') {
-        if (vramNum < 12) return false;
-      } else if (gpu.workloads) {
-        // Aceleradores de servidor: se filtra por sus cargas de trabajo declaradas
-        const tag = { ia: 'training', inference: 'inference', hpc: 'hpc' }[use];
-        if (tag && !gpu.workloads.includes(tag)) return false;
-      } else if (use === 'ia') {
-        if (gpu.brand !== 'nvidia' && vramNum < 16) return false;
-        if (vramNum < 8) return false;
-      }
-    }
-    return true;
-  });
-}
-
-const SORT_KEYS = {
-  perf: g => parseFloat(g.perf) || 0,
-  price: g => window.gpuPrice(g),
-  vram: g => window.parseVram(g.vram),
-  year: g => parseInt(g.year) || 0,
-  // Rendimiento por dólar: solo tiene sentido si la GPU tiene índice y precio
-  value: g => {
-    const price = window.gpuPrice(g);
-    return price > 0 ? (parseFloat(g.perf) || 0) / price : 0;
-  }
-};
-
-function sortGpus(gpus, sortBy, sortDir) {
-  const getKey = SORT_KEYS[sortBy];
-  if (!getKey) return [...gpus];
-  const direction = sortDir === 'asc' ? -1 : 1;
-  return [...gpus].sort((a, b) => {
-    const keyA = getKey(a);
-    const keyB = getKey(b);
-    // Los modelos sin dato (precio "Legacy", sin año...) siempre al final
-    if ((keyA > 0) !== (keyB > 0)) return keyA > 0 ? -1 : 1;
-    return direction * (keyB - keyA);
-  });
-}
-
 
 window.gridLimits = {
   gaming: 12,
@@ -760,39 +586,13 @@ document.addEventListener('click', e => {
 // ===== LÓGICA DE RENDERIZADO =====
 
 
-// Páginas de otros componentes (js/cpu.js…): registran aquí su función de pintado, que renderAll
-// llama con los filtros ya aplicados
+// Páginas de cada componente (js/gpu.js, js/cpu.js…): registran aquí su función de pintado, que
+// renderAll llama con los filtros ya aplicados
 window.pageRenderers = window.pageRenderers || [];
 
 window.renderAll = function() {
-  // La página gaming (escritorio + portátiles) se gestiona en js/gaming.js
-  if (typeof window.renderGamingPage === 'function') window.renderGamingPage();
   window.pageRenderers.forEach(render => render());
 
-  const wg = document.getElementById('workstation-grid');
-  if (wg) {
-    const maxTflops = Math.max(...WORKSTATION_GPUS.map(g => parseFloat(g.tflops) || 0), 1);
-    const prepared = WORKSTATION_GPUS.map(g => {
-      const tflops = parseFloat(g.tflops) || 0;
-      const calculatedPerf = Math.round((tflops / maxTflops) * 100);
-      return {
-        ...g,
-        perf: calculatedPerf,
-        fillColor: g.fillColor || 'fill-blue'
-      };
-    });
-    const filtered = applyGpuFilters(prepared);
-    const sorted = sortGpus(filtered, window.activeFilters.sort, window.activeFilters.sortDir);
-    renderWithPagination(wg, sorted, 'workstation', buildGpuCard);
-  }
-
-  const sg = document.getElementById('server-grid');
-  if (sg) {
-    const filtered = applyGpuFilters(SERVER_GPUS);
-    const sorted = sortGpus(filtered, window.activeFilters.sort, window.activeFilters.sortDir);
-    renderWithPagination(sg, sorted, 'server', buildServerCard);
-  }
-  
   if (typeof window.renderComparePage === 'function') window.renderComparePage();
   if (document.getElementById('timeline-container')) renderTimeline();
   window.renderHallOfFame();
@@ -801,7 +601,7 @@ window.renderAll = function() {
   if (document.getElementById('value-chart')) renderValueChart();
   
   // Solo vuelve a observar las tarjetas recién renderizadas
-  document.querySelectorAll('.gpu-grid .reveal, .server-showcase .reveal').forEach(el => {
+  document.querySelectorAll('.gpu-grid .reveal').forEach(el => {
     revealObs.observe(el);
   });
   
@@ -904,9 +704,12 @@ window.renderValueChart = function() {
     : Math.min(400, valueData.length * 40 + 100);
   const { ctx, width, height } = fitCanvas(canvas, chartHeight);
 
+  // A la izquierda caben los nombres enteros: el margen sale del más largo (sin pasar del 40 % del ancho)
+  ctx.font = "700 11px 'IBM Plex Sans', sans-serif";
+  const longestName = Math.max(0, ...valueData.map(d => ctx.measureText(d.name).width));
   const padding = compactWidth
     ? { top: 16, right: 4, bottom: 54, left: 4 }
-    : { top: 40, right: 30, bottom: 60, left: 140 };
+    : { top: 40, right: 30, bottom: 60, left: Math.min(Math.max(140, Math.ceil(longestName) + 25), width * 0.4) };
   const chartW = width - padding.left - padding.right;
   const chartH = height - padding.top - padding.bottom;
   const maxVal = Math.max(...valueData.map(v => v.value), 1);
@@ -985,27 +788,44 @@ window.renderValueChart = function() {
     ctx.fillText(part, width / 2, height - 20 - (captionParts.length - 1 - i) * 14);
   });
 
+  const esc = window.escapeHtml;
   listContainer.innerHTML = valueData.map((d, i) => `
-    <div class="value-item reveal visible">
-      <div class="value-rank">#${i + 1}</div>
+    <li class="value-item">
+      <span class="value-rank">#${i + 1}</span>
       <div class="value-info">
-        <div class="value-name">${d.name}</div>
-        <div class="value-stats">${d.tflops} TFLOPS · ${window.formatPrice(d.price)}</div>
+        <button type="button" class="value-name" data-open-gpu="${esc(d.name)}">${esc(d.name)}</button>
+        <div class="value-stats">${esc(d.tflops)} TFLOPS · ${esc(window.formatPrice(d.price))}</div>
       </div>
       <div class="value-score">${d.value.toFixed(1)} <small>pts</small></div>
-    </div>
+    </li>
   `).join('');
 };
 
-// Initializer for Value Filters
+// Categoría del ranking: control segmentado (grupo de radio, como las métricas del comparador), con
+// flechas para moverse entre opciones
 function initValueFilters() {
-  document.querySelectorAll('.value-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.value-filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      window.valueCategory = btn.dataset.category;
-      window.renderValueChart();
+  const group = document.getElementById('value-filters');
+  if (!group) return;
+  const buttons = [...group.querySelectorAll('[role="radio"]')];
+  const select = btn => {
+    buttons.forEach(b => {
+      b.setAttribute('aria-checked', b === btn);
+      b.tabIndex = b === btn ? 0 : -1;
     });
+    window.valueCategory = btn.dataset.value;
+    window.renderValueChart();
+  };
+  buttons.forEach(btn => {
+    btn.tabIndex = btn.getAttribute('aria-checked') === 'true' ? 0 : -1;
+    btn.addEventListener('click', () => select(btn));
+  });
+  group.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const idx = buttons.findIndex(b => b.getAttribute('aria-checked') === 'true');
+    const next = buttons[(idx + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1) + buttons.length) % buttons.length];
+    select(next);
+    next.focus();
   });
 }
 
@@ -1030,17 +850,12 @@ window.renderHallOfFame = function() {
   const container = document.getElementById('hof-grid');
   if (!container || typeof HALL_OF_FAME === 'undefined') return;
   const esc = window.escapeHtml;
-  const base = `${window.rootPath()}assets/`;
+  // Sin fotos, como el de CPU, placas y RAM: una tarjeta gráfica dibujada con CSS con el nombre corto
   container.innerHTML = HALL_OF_FAME.map(item => `
     <article class="hof-card">
-      <div class="hof-img-wrapper">
-        <picture>
-          <source type="image/avif" srcset="${base}${item.img}-480.avif 480w, ${base}${item.img}-960.avif 960w" sizes="(max-width: 768px) 92vw, 400px">
-          <source type="image/webp" srcset="${base}${item.img}-480.webp 480w, ${base}${item.img}-960.webp 960w" sizes="(max-width: 768px) 92vw, 400px">
-          <img src="${base}${item.img}-960.jpg" alt="${esc(window.tr('ui.ai_image_of', '', { name: item.name }))}" class="hof-img" width="960" height="960" loading="lazy" decoding="async">
-        </picture>
-        <span class="ai-note" aria-hidden="true">${esc(window.tr('ui.ai_image'))}</span>
-        <div class="hof-year">${item.year}</div>
+      <div class="hof-img-wrapper hof-chip-wrap">
+        <div class="gpu-art" aria-hidden="true"><span class="gpu-art-fan"></span><span class="gpu-art-label">${esc(item.name.replace(/^(NVIDIA|AMD|3dfx) /, ''))}</span><span class="gpu-art-fan"></span><span class="gpu-art-pcb"></span></div>
+        <div class="hof-year">${esc(item.year)}</div>
       </div>
       <div class="hof-content">
         <h3>${esc(item.name)}</h3>
@@ -1142,8 +957,9 @@ window.openGpuModal = function(name, trigger) {
   modalBody.innerHTML = `
     <div class="modal-header">
       <div class="modal-badges">
-        <span class="gpu-brand brand-${gpu.brand}">${brandMap[gpu.brand] || esc(gpu.brand)}</span>
-        ${gpu.tier ? `<span class="gpu-tier tier-${gpu.tier}">${window.tr('ui.tier_' + gpu.tier, gpu.tier)}</span>` : ''}
+        ${window.brandBadge ? window.brandBadge(gpu) : `<span class="gpu-brand brand-${gpu.brand}">${brandMap[gpu.brand] || esc(gpu.brand)}</span>`}
+        ${gpu.tier ? `<span class="cpu-socket-tag">${esc(window.tr('ui.tier_' + gpu.tier, gpu.tier))}</span>` : ''}
+        ${gpu.preliminary ? `<span class="cpu-socket-tag">${esc(window.tr('ui.preliminary'))}</span>` : ''}
       </div>
       <h2 class="modal-title" id="modal-title">${esc(gpu.name)}</h2>
       <div class="modal-subtitle">${esc(gpu.arch)}${gpu.year ? ` · ${gpu.year}` : ''}</div>
@@ -1377,62 +1193,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const trigger = e.target.closest('[data-open-gpu]');
     if (!trigger || e.target.closest('.has-tooltip, [data-card-action]')) return;
     if (document.getElementById('gpu-modal')) window.openGpuModal(trigger.dataset.openGpu, trigger);
-  });
-
-  // Cifras de la portada calculadas a partir de los datos. Las cantidades suben desde 0 al entrar en
-  // pantalla; el año de «Revisión de datos» es una fecha, no una cantidad, y se muestra fijo
-  // (animado se veían cifras como «1199»).
-  runEffect('contadores de la portada', () => {
-    const heroStats = document.querySelector('.hero-stats');
-    if (!heroStats) return;
-    const all = getAllGpus();
-    const families = new Set(all.map(g => String(g.arch || '').split('/')[0].trim()).filter(Boolean));
-    // VRAM dedicada máxima (la memoria unificada de Apple no cuenta)
-    const maxVram = Math.max(...all.filter(g => !/UMA/.test(g.vram || '')).map(g => window.parseVram(g.vram)));
-    const stats = { models: all.length, vram: maxVram, archs: families.size };
-    const reviewed = heroStats.querySelector('[data-stat="reviewed"]');
-    if (reviewed) reviewed.textContent = String(DATA_META.reviewed).slice(0, 4);
-    const counters = [...heroStats.querySelectorAll('[data-stat]')].filter(el => el.dataset.stat in stats);
-    counters.forEach(el => { el.dataset.target = stats[el.dataset.stat]; });
-    const showFinal = el => { el.textContent = Number(el.dataset.target).toLocaleString(window.currentLocale()); };
-    // Con «reducir movimiento» las cifras salen ya con su valor
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      counters.forEach(showFinal);
-      return;
-    }
-    const counterObs = effectObserver('contadores de la portada', (el, obs) => {
-      counters.forEach(animateCounter);
-      obs.disconnect();
-    }, { threshold: 0.5 });
-    counterObs.observe(heroStats);
-
-    function animateCounter(el) {
-      const target = parseInt(el.dataset.target);
-      const duration = 2000;
-      const step = target / (duration / 16);
-      let current = 0;
-      const timer = setInterval(() => {
-        try {
-          current = Math.min(current + step, target);
-          el.textContent = Math.floor(current).toLocaleString(window.currentLocale());
-          if (current >= target) clearInterval(timer);
-        } catch (err) {
-          clearInterval(timer);
-          effectFailed('contadores de la portada', err);
-        }
-      }, 16);
-    }
-  });
-
-  // Category cards
-  document.querySelectorAll('.cat-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const href = card.dataset.href;
-      if (href) {
-        if (href.startsWith('#')) document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
-        else window.location.href = href;
-      }
-    });
   });
 
   // Aparición de las secciones fijas del HTML al entrar en pantalla

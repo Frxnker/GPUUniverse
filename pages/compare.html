@@ -43,10 +43,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- /shell:meta -->
 </head>
-<body>
+<body data-gpu-page="compare">
 
-  <!-- PARTÍCULAS DEL CANVAS -->
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
   <!-- shell:nav -->
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
@@ -164,15 +162,17 @@
   <main id="main">
   <!-- CABECERA -->
   <header class="page-hero page-hero-compact">
-    <div class="section-bg-accent accent-green"></div>
+    <div class="section-bg-accent accent-blue"></div>
     <div class="container">
       <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
         <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
         <span aria-hidden="true">/</span>
+        <a href="gpu.html" data-i18n="comp.gpu">Tarjetas gráficas</a>
+        <span aria-hidden="true">/</span>
         <span aria-current="page" data-i18n="nav.compare">Comparar</span>
       </nav>
       <span class="section-label" data-i18n="sections.compare_label">Comparativa</span>
-      <h1><span data-i18n="sections.compare_title">Rendimiento</span> <span class="gradient-text" data-i18n="sections.compare_title_hl">Comparado</span></h1>
+      <h1><span data-i18n="sections.compare_title">Comparador de</span> <span class="gradient-text" data-i18n="sections.compare_title_hl">tarjetas gráficas</span></h1>
       <p class="page-hero-lead" data-i18n="compare2.lead">Enfrenta hasta cuatro GPUs de cualquier categoría: veredicto, gráfica y todas las especificaciones lado a lado.</p>
     </div>
   </header>
@@ -198,7 +198,7 @@
         <div class="picker compare-add">
           <label for="compare-add-input" class="visually-hidden" data-i18n="compare2.add_label">Añadir una GPU a la comparación</label>
           <svg class="picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="text" id="compare-add-input" class="picker-input" placeholder="Añadir GPU (ej. 4070 Ti, MI300X)">
+          <input type="text" id="compare-add-input" class="picker-input" placeholder="Añadir GPU (ej. 4070 Ti, MI300X)" data-i18n="compare2.add_placeholder">
           <div class="picker-list" id="compare-add-list"></div>
         </div>
         <div class="compare-presets-row">
@@ -233,27 +233,27 @@
     </div>
   </section>
 
-  <!-- VALUE KING SECTION -->
-  <section id="value-king" class="reveal">
+  <!-- REY DEL VALOR: rendimiento por precio (solo GPU) -->
+  <section id="value-king" class="reveal" aria-labelledby="value-title">
     <div class="container">
       <div class="section-header">
-        <span class="section-label" data-i18n="value.label">Value King</span>
-        <h2><span data-i18n="value.title">Rendimiento por</span> <span class="gradient-text" data-i18n="value.title_hl">Precio</span></h2>
-        <p data-i18n="value.desc">¿Qué tarjeta ofrece más potencia por cada moneda invertida?</p>
-        
-        <div class="value-filters">
-          <button class="value-filter-btn active" data-category="all" data-i18n="value.all">Todos</button>
-          <button class="value-filter-btn" data-category="gaming" data-i18n="value.gaming">Gaming</button>
-          <button class="value-filter-btn" data-category="workstation" data-i18n="value.workstation">Workstation</button>
+        <span class="section-label" data-i18n="value.label">Rey del valor</span>
+        <h2 id="value-title"><span data-i18n="value.title">Rendimiento por</span> <span class="gradient-text" data-i18n="value.title_hl">precio</span></h2>
+        <p data-i18n="value.desc">¿Qué tarjeta ofrece más potencia por cada dólar de su precio de lanzamiento?</p>
+      </div>
+
+      <div class="compare-chart-wrap value-chart-wrap">
+        <div class="compare-chart-head">
+          <h3 class="compare-subtitle" id="value-filters-label" data-i18n="value.ranking">Las 10 primeras</h3>
+          <div class="segmented" id="value-filters" role="radiogroup" aria-labelledby="value-filters-label">
+            <button type="button" role="radio" class="segmented-btn" data-value="all" aria-checked="true" data-i18n="value.all">Todas</button>
+            <button type="button" role="radio" class="segmented-btn" data-value="gaming" aria-checked="false" data-i18n="value.gaming">Gaming</button>
+            <button type="button" role="radio" class="segmented-btn" data-value="workstation" aria-checked="false" data-i18n="value.workstation">Workstation</button>
+          </div>
         </div>
+        <canvas id="value-chart" aria-hidden="true"></canvas>
       </div>
-      
-      <div class="value-chart-wrapper">
-        <canvas id="value-chart"></canvas>
-      </div>
-      <div id="value-ranking-list" class="value-ranking-list">
-        <!-- Dynamically populated -->
-      </div>
+      <ol id="value-ranking-list" class="value-ranking-list"></ol>
     </div>
   </section>
   </main>

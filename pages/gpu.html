@@ -45,10 +45,8 @@
   <!-- /shell:meta -->
 </head>
 
-<body>
+<body data-gpu-page="hub">
 
-  <!-- PARTÍCULAS DEL CANVAS -->
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
   <!-- shell:nav -->
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
@@ -163,183 +161,185 @@
   <!-- /shell:nav -->
 
   <main id="main">
-
-  <!-- RESUMEN DE GPU (hasta la Fase 0 era la portada de la web) -->
-  <section id="hero">
-    <div class="hero-bg-grid"></div>
-    <div class="hero-glow glow-1"></div>
-    <div class="hero-glow glow-2"></div>
-    <div class="hero-content">
-      <div class="hero-badge" data-i18n="hero.badge">La Guía Definitiva 2026</div>
-      <h1 class="hero-title">
-        <span data-i18n="hero.title_1">El Universo</span><br />
-        <span class="gradient-text" data-i18n="hero.title_2">Completo de las GPUs</span>
-      </h1>
-      <p class="hero-subtitle" data-i18n="hero.subtitle">Desde tarjetas domésticas de entrada hasta los aceleradores de IA más potentes del
-        planeta. Arquitecturas, benchmarks y comparativas.</p>
-      <div class="hero-actions">
-        <a href="gaming.html" class="btn-primary" data-i18n="hero.btn_primary">Explorar GPUs</a>
-        <a href="compare.html" class="btn-ghost" data-i18n="hero.btn_ghost">Comparar Modelos</a>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-item"><span class="stat-num" data-stat="models" data-target="0">0</span><span></span><small data-i18n="hero.stats_models">Modelos</small>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item"><span class="stat-num" data-stat="vram" data-target="0">0</span><span>GB</span><small data-i18n="hero.stats_vram">VRAM Máx</small>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item"><span class="stat-num" data-stat="archs" data-target="0">0</span><span></span><small data-i18n="hero.stats_top">Arquitecturas</small>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-item"><span class="stat-num" data-stat="reviewed" data-target="0">0</span><span></span><small data-i18n="hero.stats_updated">Actualizado</small>
-        </div>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="gpu-card-3d">
-        <div class="gpu-card-inner">
-          <picture>
-            <!-- Oculta por CSS por debajo de 1100px: ahí no se descarga -->
-            <source media="(max-width: 1100px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
-            <source type="image/avif" srcset="../assets/gpu_hero-480.avif 480w, ../assets/gpu_hero-960.avif 960w" sizes="480px" />
-            <source type="image/webp" srcset="../assets/gpu_hero-480.webp 480w, ../assets/gpu_hero-960.webp 960w" sizes="480px" />
-            <img src="../assets/gpu_hero-960.jpg" alt="Ilustración generada con IA de la placa de una tarjeta gráfica: el chip, la memoria y un disipador con heatpipes de cobre" data-i18n-alt="a11y.hero_img" class="hero-gpu-img" width="960" height="960" fetchpriority="high" decoding="async" />
-          </picture>
-          <span class="ai-note" aria-hidden="true" data-i18n="ui.ai_image">Ilustración generada con IA</span>
-          <div class="gpu-card-glow"></div>
-        </div>
-        <div class="floating-chip chip-1">CUDA</div>
-        <div class="floating-chip chip-2">RTX</div>
-        <div class="floating-chip chip-3">192GB/s</div>
-        <div class="floating-chip chip-4">AI Ready</div>
-      </div>
-    </div>
-    <div class="scroll-indicator">
-      <span data-i18n="hero.scroll">Scroll</span>
-      <div class="scroll-line"></div>
-    </div>
-  </section>
-
-  <!-- CATEGORÍAS -->
-  <section id="categories" aria-labelledby="categories-title">
-    <div class="container">
-      <h2 class="visually-hidden" id="categories-title" data-i18n="footer.categories">Categorías</h2>
-      <div class="categories-grid">
-        <div class="cat-card" data-href="gaming.html">
-          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.8 3.4a2.5 2.5 0 0 1-4.3 1.1L14.6 16H9.4l-2.2 2.4a2.5 2.5 0 0 1-4.3-1.1l-.8-3.4A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14.5h.01"/></svg></div>
-          <h3 data-i18n="categories.gaming_title">Gaming</h3>
-          <p data-i18n="categories.gaming_desc">Desde GTX 460 hasta RTX 5090</p>
-          <span class="cat-tag" data-i18n="categories.gaming_tag">Doméstica</span>
-        </div>
-        <div class="cat-card" data-href="workstation.html">
-          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></div>
-          <h3 data-i18n="categories.work_title">Workstation</h3>
-          <p data-i18n="categories.work_desc">NVIDIA Quadro / RTX Pro / AMD Pro</p>
-          <span class="cat-tag" data-i18n="categories.work_tag">Profesional</span>
-        </div>
-        <div class="cat-card" data-href="server.html">
-          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg></div>
-          <h3 data-i18n="categories.server_title">Servidor / HPC</h3>
-          <p data-i18n="categories.server_desc">H100, A100, MI300X, Gaudi 3</p>
-          <span class="cat-tag" data-i18n="categories.server_tag">Enterprise</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- RECOMENDADOR -->
-  <section id="gpu-quiz" class="reveal">
-    <div class="quiz-glow quiz-glow-1"></div>
-    <div class="quiz-glow quiz-glow-2"></div>
-    <div class="container">
-      <div class="quiz-container">
-        <div class="quiz-header">
-          <span class="section-label" data-i18n="quiz.label">Recomendador</span>
-          <h2 data-i18n="quiz.title">¿No sabes qué GPU elegir?</h2>
-          <p data-i18n="quiz.subtitle">Responde 3 preguntas rápidas y te daremos las mejores opciones para ti.</p>
-        </div>
-
-        <div id="quiz-box" class="quiz-box">
-          <!-- Inicio -->
-          <div id="quiz-intro" class="quiz-step active">
-            <div class="quiz-visual-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
-            <h3 data-i18n="quiz.intro_title">Encuentra tu GPU ideal</h3>
-            <p data-i18n="quiz.intro_desc">Hemos analizado más de 150 modelos para ayudarte a decidir.</p>
-            <button type="button" class="btn-quiz-start" data-quiz-start data-i18n="quiz.btn_start">Comenzar Cuestionario</button>
+    <!-- CABECERA: resumen de las tarjetas gráficas -->
+    <header class="page-hero">
+      <div class="section-bg-accent accent-blue"></div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-text">
+          <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
+            <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" data-i18n="comp.gpu">Tarjetas gráficas</span>
+          </nav>
+          <span class="section-label" data-i18n="gpu.hub_label">Tarjetas gráficas</span>
+          <h1><span data-i18n="gpu.hub_title">Tarjetas gráficas</span> <span class="gradient-text" data-i18n="gpu.hub_title_hl">del gaming a la IA</span></h1>
+          <p class="page-hero-lead" data-i18n="gpu.hub_lead">De la GTX 460 a la RTX 5090 y de las Radeon PRO a los aceleradores de IA con memoria HBM: especificaciones con su fuente, índice de rendimiento en juegos y precio de lanzamiento.</p>
+          <div class="hero-actions cpu-hub-actions">
+            <a href="gaming.html" class="btn-primary" data-i18n="gpu.btn_primary">Ver GPUs de gaming</a>
+            <a href="compare.html" class="btn-ghost" data-i18n="gpu.btn_ghost">Comparar tarjetas gráficas</a>
           </div>
 
-          <!-- Pregunta 1 -->
-          <div id="step-1" class="quiz-step">
-            <div class="quiz-progress"><div class="progress-fill" style="width: 33%"></div></div>
-            <h3 data-i18n="quiz.q1_title">1. ¿Cuál será el uso principal?</h3>
-            <div class="quiz-options">
-              <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="gaming">
-                <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.8 3.4a2.5 2.5 0 0 1-4.3 1.1L14.6 16H9.4l-2.2 2.4a2.5 2.5 0 0 1-4.3-1.1l-.8-3.4A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14.5h.01"/></svg></span>
-                <span class="opt-text" data-i18n="quiz.q1_opt1">Gaming y Uso Diario</span>
-              </button>
-              <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="work">
-                <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></span>
-                <span class="opt-text" data-i18n="quiz.q1_opt2">Trabajo Pro / Render / IA</span>
-              </button>
-              <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="mobile">
-                <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span>
-                <span class="opt-text" data-i18n="quiz.q1_opt3">Gaming en Portátil</span>
-              </button>
+          <dl class="page-stats">
+            <div class="page-stat">
+              <dt data-i18n="cpu.stat_models">Modelos</dt>
+              <dd data-gpu-stat="models">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="gpu.stat_vram">VRAM máx.</dt>
+              <dd data-gpu-stat="vram">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="gpu.stat_archs">Arquitecturas</dt>
+              <dd data-gpu-stat="archs">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="cpu.stat_reviewed">Revisión de datos</dt>
+              <dd data-gpu-stat="reviewed">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Ilustración hecha con CSS (sin imagen) -->
+        <div class="cpu-hero-art" aria-hidden="true">
+          <div class="gpu-art gpu-art-lg"><span class="gpu-art-fan"></span><span class="gpu-art-label">GPU</span><span class="gpu-art-fan"></span><span class="gpu-art-pcb"></span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CATEGORÍAS -->
+    <section id="categories" aria-labelledby="gpu-categories-title">
+      <div class="container">
+        <h2 class="visually-hidden" id="gpu-categories-title" data-i18n="footer.categories">Categorías</h2>
+        <div class="categories-grid">
+          <a class="cat-card" href="gaming.html">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.8 3.4a2.5 2.5 0 0 1-4.3 1.1L14.6 16H9.4l-2.2 2.4a2.5 2.5 0 0 1-4.3-1.1l-.8-3.4A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14.5h.01"/></svg></span>
+            <h3 data-i18n="categories.gaming_title">Gaming</h3>
+            <p data-i18n="categories.gaming_desc">De la GTX 460 a la RTX 5090</p>
+            <span class="cat-tag" data-i18n="categories.gaming_tag">Escritorio y portátil</span>
+          </a>
+          <a class="cat-card" href="workstation.html">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></span>
+            <h3 data-i18n="nav.workstation">Workstation</h3>
+            <p data-i18n="categories.work_desc">NVIDIA RTX PRO, Radeon PRO y Apple</p>
+            <span class="cat-tag" data-i18n="categories.work_tag">Profesional</span>
+          </a>
+          <a class="cat-card" href="server.html">
+            <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg></span>
+            <h3 data-i18n="nav.server">Servidor</h3>
+            <p data-i18n="categories.server_desc">Aceleradores de IA: Rubin, B200, MI355X y Gaudi 3</p>
+            <span class="cat-tag" data-i18n="categories.server_tag">Centro de datos</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIPOS DE MEMORIA GRÁFICA (calculados con el catálogo) -->
+    <section id="memory" class="mb-formats-section" aria-labelledby="gpu-mem-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="gpu.mem_label">Memoria</span>
+          <h2 id="gpu-mem-title"><span data-i18n="gpu.mem_title">Memoria gráfica:</span> <span class="gradient-text-blue" data-i18n="gpu.mem_title_hl">de GDDR5 a HBM4</span></h2>
+          <p data-i18n="gpu.mem_subtitle">Qué memoria llevan las GPU del catálogo. Las de juego y workstation usan chips GDDR en la placa, alrededor del chip gráfico; los aceleradores de IA, pilas HBM junto a él, con mucho más ancho de banda.</p>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table ram-gen-table gpu-mem-table" id="gpu-memory"></table>
+        </div>
+        <p class="tool-note"><span data-i18n="gpu.mem_note">Cifras calculadas con las GPU del catálogo (no es la fecha de estreno de cada memoria). La memoria unificada de Apple no cuenta.</span> <a href="https://en.wikipedia.org/wiki/GDDR_SDRAM" target="_blank" rel="noopener noreferrer" lang="en">Wikipedia — GDDR SDRAM</a> · <a href="https://en.wikipedia.org/wiki/High_Bandwidth_Memory" target="_blank" rel="noopener noreferrer" lang="en">Wikipedia — High Bandwidth Memory</a></p>
+      </div>
+    </section>
+
+    <!-- RECOMENDADOR «¿QUÉ GPU ELEGIR?» -->
+    <section id="gpu-quiz" class="reveal">
+      <div class="quiz-glow quiz-glow-1"></div>
+      <div class="quiz-glow quiz-glow-2"></div>
+      <div class="container">
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <span class="section-label" data-i18n="quiz.label">Recomendador</span>
+            <h2 data-i18n="quiz.title">¿Qué GPU elegir?</h2>
+            <p data-i18n="quiz.subtitle">Responde 3 preguntas y te proponemos hasta tres tarjetas gráficas.</p>
+          </div>
+
+          <div id="gpu-quiz-box" class="quiz-box">
+            <!-- Inicio -->
+            <div id="gpu-quiz-intro" class="quiz-step active">
+              <div class="quiz-visual-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h4M15 13.5h4M5 17v3M9 17v3"/></svg></div>
+              <h3 data-i18n="quiz.intro_title">Encuentra tu tarjeta gráfica</h3>
+              <p data-i18n="quiz.intro_desc">Solo se tienen en cuenta tarjetas con precio de lanzamiento verificado; las de portátil, por su gama.</p>
+              <button type="button" class="btn-quiz-start" data-quiz-start data-i18n="cpu_quiz.btn_start">Empezar</button>
+            </div>
+
+            <!-- Pregunta 1: uso -->
+            <div id="gpu-step-1" class="quiz-step">
+              <div class="quiz-progress"><div class="progress-fill" style="width: 33%"></div></div>
+              <h3 data-i18n="quiz.q1_title">1. ¿Cuál será el uso principal?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="gaming">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.8 3.4a2.5 2.5 0 0 1-4.3 1.1L14.6 16H9.4l-2.2 2.4a2.5 2.5 0 0 1-4.3-1.1l-.8-3.4A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14.5h.01"/></svg></span>
+                  <span class="opt-text" data-i18n="quiz.q1_opt1">Jugar en un PC de sobremesa</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="work">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
+                  <span class="opt-text" data-i18n="quiz.q1_opt2">Trabajo profesional: render, 3D e IA</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="use" data-quiz-value="mobile">
+                  <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span>
+                  <span class="opt-text" data-i18n="quiz.q1_opt3">Jugar en un portátil</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pregunta 2: presupuesto -->
+            <div id="gpu-step-2" class="quiz-step">
+              <div class="quiz-progress"><div class="progress-fill" style="width: 66%"></div></div>
+              <h3 data-i18n="quiz.q2_title">2. ¿Cuánto quieres gastar en la tarjeta gráfica?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-quiz-key="budget" data-quiz-value="low">
+                  <span class="opt-icon" aria-hidden="true">$</span>
+                  <span class="opt-text" data-i18n="quiz.q2_opt1">Hasta 400 $</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="budget" data-quiz-value="mid">
+                  <span class="opt-icon" aria-hidden="true">$$</span>
+                  <span class="opt-text" data-i18n="quiz.q2_opt2">De 400 a 900 $</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="budget" data-quiz-value="high">
+                  <span class="opt-icon" aria-hidden="true">$$$</span>
+                  <span class="opt-text" data-i18n="quiz.q2_opt3">Más de 900 $</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pregunta 3: resolución o carga de trabajo -->
+            <div id="gpu-step-3" class="quiz-step">
+              <div class="quiz-progress"><div class="progress-fill" style="width: 100%"></div></div>
+              <h3 data-i18n="quiz.q3_title">3. ¿Qué resolución o carga de trabajo buscas?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-quiz-key="perf" data-quiz-value="1080">
+                  <span class="opt-icon" aria-hidden="true">FHD</span>
+                  <span class="opt-text" data-i18n="quiz.q3_opt1">1080p o trabajo ligero</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="perf" data-quiz-value="1440">
+                  <span class="opt-icon" aria-hidden="true">QHD</span>
+                  <span class="opt-text" data-i18n="quiz.q3_opt2">1440p o trabajo moderado</span>
+                </button>
+                <button type="button" class="quiz-opt" data-quiz-key="perf" data-quiz-value="4k">
+                  <span class="opt-icon" aria-hidden="true">4K</span>
+                  <span class="opt-text" data-i18n="quiz.q3_opt3">4K, render pesado o IA</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Resultados -->
+            <div id="gpu-quiz-results" class="quiz-step">
+              <h3 data-i18n="cpu_quiz.results_title">Te recomendamos</h3>
+              <div id="gpu-quiz-recommendations" class="recommendations-grid"></div>
+              <button type="button" class="btn-quiz-reset" data-quiz-reset><span aria-hidden="true">↻</span> <span data-i18n="cpu_quiz.btn_reset">Volver a empezar</span></button>
             </div>
           </div>
-
-          <!-- Pregunta 2 -->
-          <div id="step-2" class="quiz-step">
-            <div class="quiz-progress"><div class="progress-fill" style="width: 66%"></div></div>
-            <h3 data-i18n="quiz.q2_title">2. ¿Cuál es tu presupuesto aproximado?</h3>
-            <div class="quiz-options">
-              <button type="button" class="quiz-opt" data-quiz-key="budget" data-quiz-value="low">
-                <span class="opt-icon" aria-hidden="true">$</span>
-                <span class="opt-text" data-i18n="quiz.q2_opt1">Económico (Menos de $400)</span>
-              </button>
-              <button type="button" class="quiz-opt" data-quiz-key="budget" data-quiz-value="mid">
-                <span class="opt-icon" aria-hidden="true">$$</span>
-                <span class="opt-text" data-i18n="quiz.q2_opt2">Medio ($400 - $900)</span>
-              </button>
-              <button type="button" class="quiz-opt" data-quiz-key="budget" data-quiz-value="high">
-                <span class="opt-icon" aria-hidden="true">$$$</span>
-                <span class="opt-text" data-i18n="quiz.q2_opt3">Alto / Premium (+$900)</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Pregunta 3 -->
-          <div id="step-3" class="quiz-step">
-            <div class="quiz-progress"><div class="progress-fill" style="width: 100%"></div></div>
-            <h3 data-i18n="quiz.q3_title">3. ¿Qué resolución o carga de trabajo buscas?</h3>
-            <div class="quiz-options">
-              <button type="button" class="quiz-opt" data-quiz-key="perf" data-quiz-value="1080">
-                <span class="opt-icon" aria-hidden="true">FHD</span>
-                <span class="opt-text" data-i18n="quiz.q3_opt1">1080p / Trabajo Ligero</span>
-              </button>
-              <button type="button" class="quiz-opt" data-quiz-key="perf" data-quiz-value="1440">
-                <span class="opt-icon" aria-hidden="true">QHD</span>
-                <span class="opt-text" data-i18n="quiz.q3_opt2">1440p / Trabajo Moderado</span>
-              </button>
-              <button type="button" class="quiz-opt" data-quiz-key="perf" data-quiz-value="4k">
-                <span class="opt-icon" aria-hidden="true">4K</span>
-                <span class="opt-text" data-i18n="quiz.q3_opt3">4K / Render Pesado / IA</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Resultados -->
-          <div id="quiz-results" class="quiz-step">
-            <h3 data-i18n="quiz.results_title">Nuestras recomendaciones</h3>
-            <div id="quiz-recommendations" class="recommendations-grid"></div>
-            <button type="button" class="btn-quiz-reset" data-quiz-reset data-i18n="quiz.btn_reset"><span aria-hidden="true">↻</span> Repetir Cuestionario</button>
-          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
   </main>
-
 
   <!-- shell:footer -->
   <footer id="footer">
@@ -406,7 +406,7 @@
   <script src="../js/progress.js"></script>
   <script src="../js/features.js"></script>
   <!-- /shell:scripts -->
-  <script src="../js/quiz.js"></script>
+  <script src="../js/gpu.js"></script>
 </body>
 
 </html>

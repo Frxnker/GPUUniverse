@@ -1171,7 +1171,8 @@ búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
 | 1 — CPU | ✅ commits `1637ebc` y `709c054` (barra al recargar) | Catálogos de escritorio, workstation y servidor con datos reales y fuentes; comparador; historia (cronología y Salón de la Fama); aprender (modelo 3D de CPU con el mismo visor); herramientas; recomendador «¿Qué CPU elegir?»; XP. | `js/data-cpu.js`, `js/cpu.js`, `js/learn-3d.js`, `js/progress.js`, `js/features.js`, `pages/cpu*.html`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Datos verificados (sin cifras inventadas), pruebas de datos y de páginas, revisión en 3 motores, XP sin romper el progreso guardado |
 | 2a — Búsqueda global | ✅ commit `2759850` | Ctrl+K busca en todos los componentes (GPU, CPU, placas y, desde la Fase 3, RAM), con los resultados agrupados por componente y su tipo visible. Registro: cada componente apunta su buscador desde su archivo de datos, sin tocar el buscador. | `js/features.js`, `js/data.js`, `js/data-cpu.js`, `scripts/shell.js`, `partials/nav.html`, pruebas | Encuentra todo desde cualquier página, teclado y lector de pantalla, rápida con todos los datos |
 | 2 — Placas base | ✅ commit `2759850` | Chipsets de AM5, AM4, LGA 1851, LGA 1700 y workstation (procesadores compatibles, memoria, PCIe, USB, SATA, overclocking, placas de ejemplo), formatos, comparador, historia, aprender (placa en 3D), herramientas (compatibilidad CPU ↔ placa) y recomendador. | `js/data-mb.js`, `js/mb.js`, `pages/mb*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem que la Fase 1 |
-| 3 — RAM | ✅ en local, sin commit | 37 kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial (DIMM, SO-DIMM y CUDIMM; velocidad, tiempos, latencia real, tensión, perfiles XMP/EXPO y arranque JEDEC), generaciones de SDRAM a DDR5, formatos (también CAMM2), comparador, historia, aprender (módulo en 3D), herramientas (cuánta RAM, velocidad oficial para tu CPU y tu placa con 2 o 4 módulos, latencia real) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
+| 3 — RAM | ✅ commit `bf36081` | 37 kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial (DIMM, SO-DIMM y CUDIMM; velocidad, tiempos, latencia real, tensión, perfiles XMP/EXPO y arranque JEDEC), generaciones de SDRAM a DDR5, formatos (también CAMM2), comparador, historia, aprender (módulo en 3D), herramientas (cuánta RAM, velocidad oficial para tu CPU y tu placa con 2 o 4 módulos, latencia real) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
+| 3b — Unificar las páginas de GPU | ✅ en local, sin commit | Las 8 páginas de GPU con el mismo diseño y estructura que las de CPU, placas y RAM: cabecera `page-hero` con cifras fijas y dibujo de GPU hecho con CSS (sin fotos generadas con IA), categorías como enlaces, tipos de memoria (de GDDR5 a HBM4) en el resumen, catálogos de workstation y servidor con los filtros, la tarjeta y la URL compartible de los de CPU, recomendador con el patrón de CPU, historia sin estilos en línea y Salón de la Fama dibujado. Mismas URL, ids de progreso y datos. | `js/gpu.js` (sustituye a `gaming.js` y `quiz.js`), `pages/gpu.html`, `gaming.html`, `workstation.html`, `server.html`, `compare.html`, `history.html`, `learn.html`, `tools.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Prueba de estructura de cabecera GPU = CPU, `npm test` en verde, revisión en 3 motores |
 | 4 — Almacenamiento | ⬜ | SSD NVMe/SATA y HDD (interfaz, formato, lectura/escritura, TBW, capacidad), comparador, historia, aprender (SSD y HDD en 3D), herramientas (cuánto espacio y qué interfaz) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, … | Ídem |
 | 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
 | 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
@@ -1207,7 +1208,10 @@ Las GPU ya tienen el consumo; para la Fase 7 hará falta añadirles el largo de 
   RAM lleva Corsair, G.Skill y Crucial.
 - **Velocidad oficial con 4 módulos en Intel:** solo consta la de Arrow Lake (tabla de Wikipedia); Intel no
   la da en la ficha de Alder Lake ni de Raptor Lake, y AMD no la da en la de algunos Ryzen 5000.
-- **Largo de las GPU** para «Monta tu PC» (Fase 7), con fuente.
+- **Largo de las GPU** para la compatibilidad con la caja (Fase 6) y «Monta tu PC» (Fase 7), con fuente.
+- **Campos de `js/data.js` que ya no usa nadie** desde la Fase 3b: `img` del Salón de la Fama (nombre de la foto
+  borrada) y `cssClass` de los aceleradores de servidor (color de la tarjeta antigua). Se dejan porque la Fase 3b
+  no podía tocar los datos; se pueden quitar en la Fase 8 (`tests/data.test.js` exige hoy `cssClass`).
 - **Precio actual** de los componentes (ver la decisión 4).
 
 ---
@@ -1524,7 +1528,7 @@ dibujadas con CSS. Cada uno cita su fuente.
 
 ---
 
-# Fase 3 — Memoria RAM ✅ (29/11/2026; en local, sin commit)
+# Fase 3 — Memoria RAM ✅ (29/11/2026; commit `bf36081`)
 
 **Páginas** (prefijo `ram-`, como `cpu-` y `mb-`):
 - `pages/ram.html`: resumen con cifras, categorías, generaciones de SDRAM a DDR5, formatos de módulo,
@@ -1768,3 +1772,129 @@ la Fama, con un módulo dibujado con CSS. Cada uno cita su fuente.
 - Kits de Kingston (web bloqueada) y de CAMM2 (sin ficha legible).
 - Velocidad oficial con 4 módulos en Intel.
 - Las placas de ejemplo de MSI, Gigabyte y ASRock: ver «Pendientes del plan».
+
+---
+
+# Fase 3b — Unificar las páginas de GPU ✅ (30/11/2026; en local, sin commit)
+
+Las páginas de GPU se hicieron antes que las de los demás componentes y no se parecían a ellas. Ahora tienen
+el mismo diseño y la misma estructura que las de CPU, placas y RAM. Las URL, los identificadores de página del
+progreso y los datos de `js/data.js` no cambian.
+
+**Diferencias que había** (comparadas página a página antes de tocar nada; capturas en
+`screenshots/fase-3b/antes/`, carpeta ignorada por git):
+- `gpu.html` frente a `cpu.html`, `mb.html` y `ram.html`:
+  - cabecera antigua `#hero` a pantalla completa: insignia, título en mayúsculas iniciales, foto generada con
+    IA con 4 chips flotantes, indicador «Scroll» y cifras que subían desde 0 (`hero-stats`); los demás usan
+    `page-hero` con miga de pan, cifras fijas (`page-stats`) y un dibujo hecho con CSS;
+  - fondo animado de circuitos (`particles-canvas`), que las páginas de CPU, placas y RAM no llevan;
+  - categorías como `div` con `data-href` y clic por JavaScript (no se llegaba con Tab);
+  - sin sección de generaciones o formatos;
+  - recomendador con ids sin prefijo, textos en mayúsculas iniciales y su propio script (`quiz.js`);
+  - sin `data-gpu-page` en `<body>`.
+- `gaming.html` frente a `cpu-desktop.html`: miga sin «Tarjetas gráficas», foto con su precarga AVIF, acento
+  verde y tarjetas con chip de gama de color y contactos dorados de adorno.
+- `workstation.html` y `server.html` frente a `cpu-workstation.html` y `cpu-server.html`: estructura antigua
+  entera (`<div style="height: 100px">`, sin miga, cifras ni dibujo; filtros sin plegar, sin año, sin
+  «Restablecer», sin contador ni URL compartible) y, en servidor, otra tarjeta (`server-card`).
+- `compare.html`: miga, acento y título distintos; el «rey del valor» con botones propios sin `type`.
+- `history.html`: `style="padding-top: 140px"` en línea, sin miga ni `aria-labelledby`, entradilla de cinco
+  líneas y Salón de la Fama con fotos generadas con IA.
+- `learn.html`: sin `data-model` ni atributo de página. `tools.html`: miga y acento.
+
+**Qué cambia para quien visita la web**
+- **Resumen** (`pages/gpu.html`): cabecera como la de CPU («Tarjetas gráficas del gaming a la IA»), dos
+  botones, cuatro cifras fijas (modelos, VRAM máxima, arquitecturas y revisión de datos) y una tarjeta gráfica
+  dibujada con CSS. Categorías como enlaces.
+- **Tipos de memoria** (sección nueva del resumen, el equivalente de las generaciones de RAM): de GDDR5 a
+  HBM4, con cuántos modelos del catálogo llevan cada una, la primera del catálogo, la de más ancho de banda y
+  la de más capacidad. Todo calculado con `js/data.js`; cada modelo abre su ficha. La memoria unificada de
+  Apple no cuenta. Enlaces a Wikipedia (GDDR SDRAM y High Bandwidth Memory) para la explicación.
+- **Gaming, workstation y servidor**: misma cabecera, cifras, filtros plegables con insignia, contador
+  «Mostrando X de Y», «Restablecer», URL compartible y tarjeta que los catálogos de CPU.
+  - Gaming conserva sus pestañas de escritorio y portátil y el índice gaming.
+  - Workstation: filtros de VRAM por rangos y de año; cifras con el número de fabricantes y la de más VRAM
+    dedicada.
+  - Servidor: la tarjeta a pantalla completa pasa a ser la del catálogo, con la cifra de IA (BF16), la
+    interconexión y las cargas de trabajo; se ordena por IA, VRAM, ancho de banda o año; filtros de VRAM, año y
+    carga de trabajo.
+  - La ficha lleva las etiquetas con el estilo de la de CPU.
+- **Recomendador**: mismo recorrido, ids con prefijo y botones que el de CPU («Empezar», «Te recomendamos»,
+  «Volver a empezar»); textos sin mayúsculas iniciales y presupuestos en dólares en los 6 idiomas (en francés,
+  alemán, italiano y ruso salían en euros o rublos, aunque los precios son en dólares).
+- **Comparador**: miga, acento y título como el de CPU («Comparador de tarjetas gráficas»). El rey del valor
+  usa el control segmentado del comparador (con flechas), su gráfica va en el mismo recuadro que «Cara a cara»
+  y el ranking es una lista ordenada cuyos nombres abren la ficha. El nombre más largo ya no sale cortado en la
+  gráfica.
+- **Historia**: clases de `cpu-history.html`, miga, `aria-labelledby` y entradilla de una línea. El Salón de la
+  Fama usa tarjetas gráficas dibujadas con CSS, como el de CPU, placas y RAM.
+- **Sin imágenes generadas con IA**: se han borrado las seis ilustraciones (30 archivos AVIF, WebP y JPG); la
+  web deja de descargarlas. `CREDITOS.md` explica lo que había.
+- Las páginas de GPU ya no llevan el fondo animado de circuitos (como las de los demás componentes). Lo
+  conservan la portada, Niveles y la 404.
+
+**Cómo está hecho**
+- **`js/gpu.js`** (nuevo, con el patrón de `js/cpu.js`): resumen, los tres catálogos (una sola función con la
+  configuración de cada uno), la tarjeta, los filtros y el orden (antes en `app.js` y `gaming.js`) y el
+  recomendador (antes `quiz.js`). Expone `window.GPUCatalog`, `window.GPUMemory` y `window.GPUQuiz` para las
+  pruebas. `js/gaming.js` y `js/quiz.js` se han borrado.
+- **Dibujo de GPU** (`.gpu-art` en `css/style.css`): carcasa con dos ventiladores, placa con el nombre, soporte
+  y contactos PCIe, con la paleta del chip de CPU, la placa y el módulo de RAM.
+- **Limpieza**: fuera de `app.js` la tarjeta de servidor, los contadores animados, el clic de las categorías
+  con `data-href` y el pintado de workstation y servidor; fuera de `css/style.css` unas 930 líneas del diseño
+  antiguo (cabecera `#hero`, chips flotantes, vitrina de servidores, foto de cabecera, notas de IA, botones del
+  rey del valor, buscador antiguo de workstation y servidor, `gradient-text-green`…). Lo comprueba la prueba de
+  CSS muerto.
+- **Textos** (`js/i18n.js`, 6 idiomas): espacio de nombres `gpu` nuevo; textos de categorías, secciones,
+  recomendador, rey del valor y etiquetas sin mayúsculas iniciales; fuera las claves que ya no usa nadie
+  (cabecera antigua, notas de IA, `ui.use_case`…).
+- **Corregido de paso**:
+  - una GPU sin año verificado (RTX 6000 Ada, M5 Ultra) entraba en el filtro de año «≤2024»; ahora, como en
+    los catálogos de CPU, no entra en ningún filtro de año;
+  - contraste AA (medido en los dos temas): los enlaces a las fuentes de las notas (`.tool-note a`) salían con
+    el azul del navegador, 2,1:1 en tema oscuro (ya pasaba en RAM), y las etiquetas de las categorías daban
+    4,3:1 en tema claro (también en CPU, placas y RAM). Ahora 12,5:1 y 6,1:1.
+- **Service worker**: `VERSION` `v9`, con `js/gpu.js` en lugar de `js/gaming.js` y `js/quiz.js`.
+
+**Cómo se ha comprobado**
+- **`npm test`: 330 de 331 en unos 57 s** (el criterio es menos de 60 s).
+  - La que falla es `site.test.js`, porque `js/gpu.js` no está añadido a git. Pasa al hacer `git add`.
+  - Antes de la fase: 321 pruebas (320 correctas y 1 omitida porque no había `news.json`).
+- **Pruebas nuevas** (`tests/gpu-pages.test.js`, 9):
+  - **estructura de cabecera**: el esqueleto (contenedor, acento, miga, etiqueta, partes del h1, entradilla,
+    botones, cifras, dibujo, imágenes y número de h1) de cada página de GPU es igual al de su equivalente de
+    CPU; contra las páginas del commit anterior falla;
+  - nada del diseño antiguo en las páginas ni archivos borrados enlazados; categorías como enlaces;
+  - resumen: cifras y tipos de memoria comprobados a mano con `js/data.js`;
+  - recomendador: recorrido, textos y botón de CPU, presupuestos en dólares y siempre con precio verificado;
+  - workstation y servidor: filtros desde la URL, orden, contador, insignia, restablecer, cifras, filtro de año
+    sin las GPU sin año y ficha; gaming: pestañas, tarjeta y ficha con índice;
+  - rey del valor con flechas; historia, herramientas y aprender; sin restos en español en otros idiomas.
+- **Pruebas adaptadas**: `logic.test.js` (filtros y orden desde `gpu.js`, también los de servidor),
+  `a11y.test.js` (ids del recomendador), `performance.test.js` (Salón de la Fama y cabeceras sin imágenes) y
+  `resilience.test.js` (el fondo de circuitos, en portada y Niveles; cifras fijas del resumen).
+- **Navegador real** (Chrome, Firefox y WebKit; 1440×900 y 390×844; tema claro y oscuro; español y alemán):
+  - la portada, la 404 y las 33 páginas: 912 comprobaciones, con los estados abiertos de GPU (recomendador
+    completo, ficha en los tres catálogos y el rey del valor con otra categoría);
+  - por cada una: errores de consola, scroll horizontal, que haya un solo h1 y textos que se salgan de su caja;
+  - resultado: sin errores de consola, sin scroll horizontal y un h1 en todas, y sin avisos. El de siempre de
+    Firefox móvil en Gaming (la precarga AVIF) ya no sale: la foto y su precarga ya no existen;
+  - lo único que salió era de antes y de CPU: en su Salón de la Fama, «Ryzen 7 5800X3D» (y en Firefox «Core
+    i7-2600K») no cabía en el chip dibujado. Corregido (chip algo mayor) y vuelto a revisar: 96 comprobaciones
+    de las cuatro historias en los 3 motores, sin avisos;
+  - contraste medido en los dos temas en lo nuevo (tabla de memoria, cifras, etiquetas, tarjeta de servidor y
+    ranking): todo AA tras los dos arreglos de arriba;
+  - para revisar las noticias se generó `news.json` en local (`npm run news`; no se versiona).
+- **Capturas de antes y después** de cada página de GPU junto a su equivalente de CPU, en escritorio y móvil:
+  `screenshots/fase-3b/` (abrir `comparacion.html`). Las de «antes» se hicieron con una copia del último commit
+  servida aparte, con el mismo script que las de «después».
+
+**Riesgos**
+- Las cifras de la tabla de memoria son las del catálogo, no las de cada estándar: «primera del catálogo» no es
+  la fecha de estreno de la memoria (la web lo dice debajo).
+- Quien tenga enlaces con filtros de workstation o servidor de antes no los pierde: esas páginas no guardaban
+  el estado en la URL.
+
+**Pendiente**
+- Los campos `img` y `cssClass` de `js/data.js` ya no se usan (ver «Pendientes del plan»).
+- La bandeja de comparación sigue siendo solo de GPU: la de cada componente es de la Fase 8.

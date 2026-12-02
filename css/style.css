@@ -272,8 +272,7 @@ section {
 }
 
 .gpu-card,
-.cat-card,
-.server-card {
+.cat-card {
   will-change: transform, opacity;
 }
 
@@ -302,13 +301,6 @@ section {
 /* ===== UTILIDADES DE GRADIENTE ===== */
 .gradient-text {
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 40%, var(--accent2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-green {
-  background: linear-gradient(135deg, #00ffaa, var(--accent2));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -440,16 +432,6 @@ section {
 }
 
 /* ===== HERO ===== */
-#hero {
-  min-height: 100vh;
-  min-height: 100svh;
-  position: relative;
-  display: flex;
-  align-items: center;
-  /* Abajo deja sitio al indicador de scroll (absoluto) para que no pise las estadísticas */
-  padding: 8rem 2rem 8rem;
-  overflow: hidden;
-}
 
 .hero-bg-grid {
   position: absolute;
@@ -497,12 +479,6 @@ section {
     opacity: 1;
     transform: scale(1.2);
   }
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 40rem;
 }
 
 .hero-badge {
@@ -574,201 +550,6 @@ section {
   background: rgba(var(--accent2-rgb), 0.07);
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(var(--accent2-rgb), 0.15);
-}
-
-.hero-stats {
-  display: flex;
-  align-items: center;
-  gap: 2.5rem;
-  animation: fade-up 0.8s 0.4s ease both;
-  padding: 1.5rem 2rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  display: inline-flex;
-}
-
-.stat-item {
-  text-align: center;
-}
-
-.stat-num {
-  font-size: 2.2rem;
-  font-weight: 900;
-  font-family: var(--font-mono);
-  background: linear-gradient(135deg, #fff, var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.stat-item span:nth-child(2) {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--accent2);
-  -webkit-text-fill-color: var(--accent2);
-}
-
-.stat-item small {
-  display: block;
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  margin-top: 0.2rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.stat-divider {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(to bottom, transparent, var(--border), transparent);
-}
-
-/* VISUAL DEL HERO */
-.hero-visual {
-  position: absolute;
-  right: 5%;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-}
-
-.gpu-card-3d {
-  position: relative;
-  width: 480px;
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0) rotateY(-8deg) rotateX(3deg);
-  }
-
-  50% {
-    transform: translateY(-20px) rotateY(-12deg) rotateX(5deg);
-  }
-}
-
-.gpu-card-inner {
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 50px 120px rgba(0, 0, 0, 0.9), 0 0 80px rgba(var(--accent-rgb), 0.35), 0 0 120px rgba(var(--accent2-rgb), 0.15);
-}
-
-.gpu-card-inner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.12) 0%, transparent 50%);
-  pointer-events: none;
-}
-
-.hero-gpu-img {
-  width: 100%;
-  /* El <img> lleva width/height (evita saltos al cargar); el alto sale de la proporción */
-  height: auto;
-  display: block;
-}
-
-.gpu-card-glow {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent2-rgb), 0.1));
-}
-
-.floating-chip {
-  position: absolute;
-  background: rgba(9, 16, 13, 0.92);
-  border: 1px solid rgba(var(--accent-rgb), 0.45);
-  color: var(--accent2);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.35rem 0.8rem;
-  backdrop-filter: blur(12px);
-  animation: chip-float 4s ease-in-out infinite;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 12px rgba(var(--accent-rgb), 0.2);
-  letter-spacing: 0.04em;
-}
-
-.chip-1 {
-  top: 10%;
-  left: -15%;
-  animation-delay: 0s;
-}
-
-.chip-2 {
-  top: 30%;
-  right: -15%;
-  animation-delay: 1s;
-}
-
-.chip-3 {
-  bottom: 30%;
-  left: -20%;
-  animation-delay: 2s;
-}
-
-.chip-4 {
-  bottom: 10%;
-  right: -12%;
-  animation-delay: 3s;
-}
-
-@keyframes chip-float {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-.scroll-indicator {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  z-index: 2;
-}
-
-.scroll-line {
-  width: 1px;
-  height: 50px;
-  background: linear-gradient(to bottom, var(--accent), transparent);
-  animation: scroll-anim 2s ease infinite;
-}
-
-@keyframes scroll-anim {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-
-  50% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-
-  51% {
-    transform: scaleY(1);
-    transform-origin: bottom;
-  }
-
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
 }
 
 /* ===== CATEGORÍAS ===== */
@@ -1163,28 +944,6 @@ section {
   border: 1px solid rgba(40, 170, 220, 0.25);
 }
 
-.gpu-tier {
-  padding: 0.2rem 0.5rem;
-}
-
-.tier-entry {
-  color: var(--green);
-}
-
-.tier-mid {
-  background: rgba(var(--accent2-rgb), 0.1);
-  color: var(--accent2);
-}
-
-.tier-high {
-  color: var(--accent-light);
-}
-
-.tier-ultra {
-  background: rgba(255, 215, 0, 0.1);
-  color: var(--gold);
-}
-
 .gpu-name {
   margin-bottom: 0.25rem;
   line-height: 1.2;
@@ -1453,140 +1212,6 @@ section {
   -webkit-text-fill-color: var(--text-muted);
 }
 
-/* ===== VITRINA DE SERVIDORES ===== */
-.server-showcase {
-  display: grid;
-  gap: 2rem;
-}
-
-.server-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 2.5rem;
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 3rem;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.server-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-}
-
-.server-card.nvidia-card::before {
-  background: linear-gradient(90deg, #76b900, #00ff88);
-}
-
-.server-card.amd-card::before {
-  background: linear-gradient(90deg, #ed1c24, #ff6a00);
-}
-
-.server-card.intel-card::before {
-  background: linear-gradient(90deg, #0070c0, var(--accent2));
-}
-
-.server-card:hover {
-  border-color: rgba(var(--accent-rgb), 0.4);
-  transform: translateY(-4px);
-}
-
-.server-badge {
-  display: inline-block;
-  margin-bottom: 1rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.3rem 0.8rem;
-}
-
-.server-card.nvidia-card .server-badge {
-  background: rgba(118, 185, 0, 0.15);
-  color: #76b900;
-}
-
-.server-card.amd-card .server-badge {
-  background: rgba(237, 28, 36, 0.15);
-  color: #ed1c24;
-}
-
-.server-card.intel-card .server-badge {
-  background: rgba(0, 112, 192, 0.15);
-  color: #0070c0;
-}
-
-.server-name {
-  font-size: 2rem;
-  font-weight: 900;
-  margin-bottom: 0.5rem;
-}
-
-.server-arch {
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  margin-bottom: 1.5rem;
-}
-
-.server-desc {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.server-specs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-}
-
-.server-spec {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border);
-  padding: 1rem;
-}
-
-.server-spec label {
-  display: block;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  margin-bottom: 0.4rem;
-}
-
-/* Tooltip dentro de la etiqueta de especificación del servidor */
-.server-spec label .has-tooltip {
-  display: inline-flex;
-  align-items: center;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.server-spec span {
-  font-size: 1.3rem;
-  font-weight: 800;
-  font-family: var(--font-mono);
-}
-
-.server-spec.highlight span {
-  color: var(--accent2);
-}
-
-.server-spec.highlight2 span {
-  color: var(--green);
-}
-
-.server-spec.highlight3 span {
-  color: var(--gold);
-}
-
 /* ===== GRÁFICA DE COMPARACIÓN ===== */
 .compare-chart-wrap {
   background: var(--surface);
@@ -1797,10 +1422,6 @@ section {
   justify-self: end;
 }
 
-.search-container {
-  position: relative;
-}
-
 #gpu-search,
 #cpu-search,
 #mb-search,
@@ -1833,28 +1454,6 @@ html[lang="ru"] .nav-links {
 
 html[lang="ru"] .nav-links a {
   font-size: 0.8rem;
-}
-
-.search-results {
-  position: absolute;
-  top: 110%;
-  left: 0;
-  right: 0;
-  background: var(--search-results-bg);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  max-height: 400px;
-  overflow-y: auto;
-  display: none;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-}
-
-.search-results.active {
-  display: flex;
 }
 
 /* ===== MODAL ===== */
@@ -1956,13 +1555,6 @@ html[lang="ru"] .nav-links a {
 
 /* ===== RESPONSIVO ===== */
 @media (max-width: 1100px) {
-  .hero-visual {
-    display: none;
-  }
-
-  .hero-content {
-    max-width: 100%;
-  }
 
   .categories-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1995,24 +1587,6 @@ html[lang="ru"] .nav-links a {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .server-card {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .hero-stats {
-    gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .hero-content {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
   .hero-subtitle {
     margin-left: auto;
     margin-right: auto;
@@ -2033,10 +1607,6 @@ html[lang="ru"] .nav-links a {
 
   section {
     padding: 4rem 0;
-  }
-
-  #hero {
-    padding: 7rem 1.5rem 3rem;
   }
 
   .modal-grid {
@@ -2089,10 +1659,6 @@ html[lang="ru"] .nav-links a {
     font-size: 2.2rem;
   }
 
-  .server-specs {
-    grid-template-columns: 1fr;
-  }
-
   .modal-content {
     padding: 1.5rem;
     width: 95%;
@@ -2101,22 +1667,6 @@ html[lang="ru"] .nav-links a {
   .gpu-specs {
     grid-template-columns: 1fr;
     gap: 0.5rem;
-  }
-
-  .hero-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    text-align: center;
-    gap: 2rem 1rem;
-    padding-bottom: 2rem;
-  }
-
-  .stat-divider {
-    display: none;
-  }
-
-  .scroll-indicator {
-    display: none;
   }
 
   .compare-chart-wrap {
@@ -2292,17 +1842,6 @@ html[lang="ru"] .nav-links a {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12), 0 0 50px rgba(var(--accent-rgb), 0.1);
 }
 
-[data-theme="light"] .server-card:hover {
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.1);
-}
-
-[data-theme="light"] .floating-chip {
-  background: var(--floating-chip-bg);
-  color: var(--accent);
-  border-color: rgba(var(--accent-rgb), 0.45);
-  box-shadow: 0 4px 14px rgba(11, 26, 21, 0.08), 0 0 12px rgba(var(--accent-rgb), 0.15);
-}
-
 [data-theme="light"] .modal-content {
   background: var(--bg2);
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.2), 0 0 60px rgba(var(--accent-rgb), 0.1);
@@ -2332,17 +1871,6 @@ html[lang="ru"] .nav-links a {
   color: var(--accent);
 }
 
-[data-theme="light"] .stat-num {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-[data-theme="light"] .stat-divider {
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.1), transparent);
-}
-
 [data-theme="light"] #navbar.scrolled {
   border-bottom-color: var(--border);
 }
@@ -2352,15 +1880,12 @@ body,
 #navbar,
 .gpu-card,
 .cat-card,
-.server-card,
 .modal-content,
-.search-results,
 .lang-dropdown,
 .timeline-item,
 #footer,
 .footer-inner,
 .section-label,
-.server-spec,
 .modal-item,
 .hero-badge {
   transition: background 0.35s ease, color 0.35s ease,
@@ -3093,45 +2618,6 @@ body,
 }
 
 /* ===== RENDIMIENTO POR PRECIO (VALUE KING) ===== */
-.value-filters {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.value-filter-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  padding: 0.5rem 1.25rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.value-filter-btn:hover {
-  background: rgba(var(--accent-rgb), 0.1);
-  border-color: var(--accent);
-  color: var(--text);
-}
-
-.value-filter-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.3);
-}
-
-.value-chart-wrapper {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  margin-bottom: 3rem;
-  overflow-x: auto;
-}
 
 .value-ranking-list {
   display: grid;
@@ -3352,17 +2838,6 @@ body,
   width: 100%;
   height: 240px;
   overflow: hidden;
-}
-
-.hof-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s ease;
-}
-
-.hof-card:hover .hof-img {
-  transform: scale(1.05);
 }
 
 .hof-year {
@@ -4308,39 +3783,6 @@ html:has(> body.modal-open) {
   overflow-wrap: anywhere;
 }
 
-.page-hero-visual {
-  position: relative;
-  justify-self: end;
-  width: 100%;
-  max-width: 460px;
-  aspect-ratio: 1;
-}
-
-.page-hero-visual::before {
-  content: '';
-  position: absolute;
-  inset: 12%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 255, 170, 0.28), transparent 70%);
-  filter: blur(40px);
-}
-
-.page-hero-visual img {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--radius-xl);
-  /* closest-side: el degradado llega a transparente justo en los bordes */
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  animation: hero-float 7s ease-in-out infinite;
-}
-
-@keyframes hero-float {
-  50% { transform: translateY(-10px); }
-}
-
 /* ===== PÁGINA GAMING: CATÁLOGO ===== */
 #catalog {
   padding-top: 0.5rem;
@@ -4568,10 +4010,6 @@ html:has(> body.modal-open) {
   color: var(--text-muted);
 }
 
-.page-gaming #news-feed {
-  padding-top: 4rem;
-}
-
 /* ===== VOLVER ARRIBA ===== */
 .back-to-top {
   position: fixed;
@@ -4607,10 +4045,6 @@ html:has(> body.modal-open) {
 @media (max-width: 960px) {
   .page-hero-inner {
     grid-template-columns: 1fr;
-  }
-
-  .page-hero-visual {
-    display: none;
   }
 }
 
@@ -4800,76 +4234,9 @@ html:has(> body.modal-open) {
   max-width: var(--shell);
 }
 
-/* La cabecera de inicio se alinea con el menú en cualquier ancho */
-@media (min-width: 769px) {
-  #hero {
-    padding-left: calc(2rem + max(0px, (100% - 4rem - var(--shell)) / 2));
-    padding-right: calc(2rem + max(0px, (100% - 4rem - var(--shell)) / 2));
-  }
-}
-
-/* 4.5rem: margen para los chips flotantes, que sobresalen de la imagen */
-.hero-visual {
-  right: calc(4.5rem + max(0px, (100% - 4rem - var(--shell)) / 2));
-}
-
-/* Los retoques del modal y de la etiqueta de TFLOPS/TDP también en la vitrina de servidores */
-.server-spec label .has-tooltip {
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-}
-
-.server-spec label .info-icon {
-  font-family: inherit;
-  font-size: 9px;
-  font-weight: 800;
-}
-
-.server-spec label .tooltip-box {
-  font-size: 0.8rem;
-}
-
-/* Las celdas de la rejilla pueden encoger (antes el texto largo empujaba la tarjeta) */
-.server-card > * {
-  min-width: 0;
-}
-
-.server-spec span {
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-
-/* Buscador de las páginas Workstation y Servidor (antes con ancho fijo en línea) */
-.filter-bar:not(.catalog-filters) #gpu-search,
-.filter-bar:not(.catalog-filters) #cpu-search,
-.filter-bar:not(.catalog-filters) #mb-search,
-.filter-bar:not(.catalog-filters) #ram-search,
-.filter-bar:not(.catalog-filters) #gpu-search:focus,
-.filter-bar:not(.catalog-filters) #cpu-search:focus,
-.filter-bar:not(.catalog-filters) #mb-search:focus,
-.filter-bar:not(.catalog-filters) #ram-search:focus {
-  width: 240px;
-}
-
 /* ---------- Portátil pequeño / tablet horizontal ---------- */
-@media (max-width: 1440px) {
-  .gpu-card-3d {
-    width: 400px;
-  }
-}
 
 @media (max-width: 1240px) {
-  /* Sin sitio para la imagen sin pisar el texto: se oculta y se centra la cabecera */
-  .hero-visual {
-    display: none;
-  }
-
-  .hero-content {
-    max-width: 42.5rem;
-    margin: 0 auto;
-    text-align: center;
-  }
 
   .hero-subtitle {
     margin-left: auto;
@@ -4928,27 +4295,6 @@ html:has(> body.modal-open) {
     text-align: center;
   }
 
-  .filter-bar:not(.catalog-filters) .search-container,
-  .filter-bar:not(.catalog-filters) #gpu-search,
-  .filter-bar:not(.catalog-filters) #cpu-search,
-  .filter-bar:not(.catalog-filters) #mb-search,
-  .filter-bar:not(.catalog-filters) #ram-search,
-  .filter-bar:not(.catalog-filters) #gpu-search:focus,
-  .filter-bar:not(.catalog-filters) #cpu-search:focus,
-  .filter-bar:not(.catalog-filters) #mb-search:focus,
-  .filter-bar:not(.catalog-filters) #ram-search:focus {
-    width: 100%;
-  }
-
-  .server-card {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.75rem;
-  }
-
-  .server-name {
-    font-size: 1.6rem;
-  }
-
   #gpu-quiz,
   #cpu-quiz,
   #mb-quiz,
@@ -4964,10 +4310,6 @@ html:has(> body.modal-open) {
   .quiz-visual-icon {
     font-size: 3.5rem;
     margin-bottom: 1.25rem;
-  }
-
-  .value-chart-wrapper {
-    padding: 1rem;
   }
 
   .compare-chart-wrap {
@@ -5042,10 +4384,6 @@ html:has(> body.modal-open) {
     justify-content: center;
   }
 
-  #hero {
-    padding: 6.5rem 1rem 2.5rem;
-  }
-
   .gpu-card {
     padding: 1.35rem;
   }
@@ -5074,24 +4412,6 @@ html:has(> body.modal-open) {
 
   .rec-card {
     padding: 1.5rem;
-  }
-
-  /* Vitrina de servidores: dos columnas compactas en lugar de una muy larga */
-  .server-card {
-    padding: 1.25rem;
-  }
-
-  .server-specs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
-  }
-
-  .server-spec {
-    padding: 0.75rem;
-  }
-
-  .server-spec span {
-    font-size: 1rem;
   }
 
   .value-item {
@@ -5136,15 +4456,6 @@ html:has(> body.modal-open) {
     display: none;
   }
 
-  .hero-stats {
-    gap: 1.25rem 0.5rem;
-    padding: 1.25rem 1rem;
-  }
-
-  .stat-num {
-    font-size: 1.8rem;
-  }
-
   .page-stat {
     padding: 0.75rem 0.6rem;
   }
@@ -5156,15 +4467,6 @@ html:has(> body.modal-open) {
 
 /* ---------- Pantallas bajas en horizontal (móviles girados) ---------- */
 @media (max-height: 500px) and (orientation: landscape) {
-  #hero {
-    min-height: auto;
-    padding-top: 6rem;
-    padding-bottom: 3rem;
-  }
-
-  .scroll-indicator {
-    display: none;
-  }
 
   .page-hero {
     padding-top: 6rem;
@@ -5234,10 +4536,6 @@ html:has(> body.modal-open) {
   .gpu-grid {
     max-width: none;
   }
-
-  .gpu-card-3d {
-    width: 540px;
-  }
 }
 
 @media (min-width: 2300px) {
@@ -5252,16 +4550,11 @@ html:has(> body.modal-open) {
   .container {
     max-width: 1720px;
   }
-
-  .gpu-card-3d {
-    width: 620px;
-  }
 }
 
 /* ---------- Pantallas táctiles ---------- */
 @media (pointer: coarse) {
   .filter-btn,
-  .value-filter-btn,
   .btn-reset,
   .layer-btn {
     min-height: 40px;
@@ -5308,7 +4601,6 @@ html:has(> body.modal-open) {
   .cat-card:hover,
   .news-card:hover,
   .hof-card:hover,
-  .server-card:hover,
   .value-item:hover,
   .rec-card:hover,
   .quiz-opt:hover,
@@ -5319,8 +4611,7 @@ html:has(> body.modal-open) {
 }
 
 /* Los lienzos de las gráficas son en bloque (sin hueco de línea base) y nunca más anchos que su caja */
-.compare-chart-wrap canvas,
-.value-chart-wrapper canvas {
+.compare-chart-wrap canvas {
   display: block;
   max-width: 100%;
 }
@@ -5357,7 +4648,6 @@ h4,
 .hero-title,
 .gpu-name,
 .modal-title,
-.server-name,
 .rec-name,
 .value-name,
 .arch-node-name,
@@ -5379,11 +4669,9 @@ h4,
 /* Etiquetas técnicas en monoespaciada, como la serigrafía de una placa */
 .spec-item label,
 .modal-item label,
-.server-spec label,
 .filter-group > label,
 .filter-group-label,
 .page-stat dt,
-.stat-item small,
 .perf-label,
 .footer-links h2,
 .modal-similar h3,
@@ -5398,17 +4686,12 @@ h4,
 .cat-tag,
 .rec-tag,
 .gpu-brand,
-.gpu-tier,
-.server-badge,
-.floating-chip,
 .catalog-note,
 .load-more-count {
   font-family: var(--font-mono);
 }
 
 .gpu-brand,
-.gpu-tier,
-.server-badge,
 .cat-tag,
 .rec-tag {
   border-radius: 3px;
@@ -5416,18 +4699,9 @@ h4,
   text-transform: uppercase;
 }
 
-.gpu-tier {
-  font-size: 0.66rem;
-  font-weight: 700;
-}
-
 /* Tintas de texto degradado de la nueva paleta */
 .gradient-text {
   background-image: linear-gradient(115deg, var(--accent) 0%, var(--accent2) 100%);
-}
-
-.gradient-text-green {
-  background-image: linear-gradient(115deg, var(--green) 0%, var(--accent) 100%);
 }
 
 .gradient-text-blue {
@@ -5485,6 +4759,8 @@ h4,
 /* Texto pequeño en color de acento sobre fondos teñidos: se usa el tono oscuro del acento
    (cada color de LED desbloqueable define el suyo) */
 [data-theme="light"] .arch-year,
+[data-theme="light"] .cat-tag,
+[data-theme="light"] .tool-note a,
 [data-theme="light"] .xp-chip,
 [data-theme="light"] .spec-table td.is-best {
   color: var(--accent-deep);
@@ -5660,22 +4936,19 @@ h4,
   box-shadow: 0 10px 30px rgba(11, 26, 21, 0.06);
 }
 
-.filter-btn,
-.value-filter-btn {
+.filter-btn {
   border-radius: 6px;
   background: var(--surface);
   font-size: 0.8rem;
 }
 
-.filter-btn:hover,
-.value-filter-btn:hover {
+.filter-btn:hover {
   background: rgba(var(--accent-rgb), 0.08);
   border-color: rgba(var(--accent-rgb), 0.5);
   color: var(--text);
 }
 
-.filter-btn.active,
-.value-filter-btn.active {
+.filter-btn.active {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
@@ -5731,15 +5004,7 @@ h4,
 .search-field #gpu-search:focus,
 .search-field #cpu-search:focus,
 .search-field #mb-search:focus,
-.search-field #ram-search:focus,
-.filter-bar:not(.catalog-filters) #gpu-search,
-.filter-bar:not(.catalog-filters) #cpu-search,
-.filter-bar:not(.catalog-filters) #mb-search,
-.filter-bar:not(.catalog-filters) #ram-search,
-.filter-bar:not(.catalog-filters) #gpu-search:focus,
-.filter-bar:not(.catalog-filters) #cpu-search:focus,
-.filter-bar:not(.catalog-filters) #mb-search:focus,
-.filter-bar:not(.catalog-filters) #ram-search:focus {
+.search-field #ram-search:focus {
   border-radius: 8px;
 }
 
@@ -5779,23 +5044,6 @@ h4,
   background-image: linear-gradient(135deg, var(--gold), var(--copper));
 }
 
-/* Contactos dorados del conector PCIe, con la muesca de la llave */
-.gpu-card-fingers {
-  height: 9px;
-  margin: 1.3rem 14% calc(-1 * var(--card-pad));
-  border-radius: 2px 2px 0 0;
-  background:
-    linear-gradient(90deg, transparent 0 27%, var(--panel) 27% 31%, transparent 31%),
-    repeating-linear-gradient(90deg, rgba(var(--gold-rgb), 0.85) 0 6px, transparent 6px 10px);
-  opacity: 0.55;
-  transition: opacity 0.3s, box-shadow 0.3s;
-}
-
-.gpu-card:hover .gpu-card-fingers {
-  opacity: 0.95;
-  box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.3);
-}
-
 /* Medidor segmentado tipo LED */
 .gpu-perf-bar {
   height: 8px;
@@ -5816,27 +5064,6 @@ h4,
 .modal-perf .gpu-perf-bar,
 .modal-perf .gpu-perf-fill {
   border-radius: 0;
-}
-
-/* Gamas: colores distinguibles entre sí dentro de la paleta */
-.tier-entry {
-  background: rgba(61, 255, 154, 0.1);
-  color: var(--green);
-}
-
-.tier-mid {
-  background: rgba(var(--accent2-rgb), 0.12);
-  color: var(--accent2);
-}
-
-.tier-high {
-  background: rgba(179, 155, 255, 0.14);
-  color: var(--tier-high);
-}
-
-.tier-ultra {
-  background: rgba(var(--gold-rgb), 0.13);
-  color: var(--gold);
 }
 
 .fill-green {
@@ -5861,10 +5088,8 @@ h4,
 
 /* ---------- Paneles genéricos (componentes sobre la placa) ---------- */
 .cat-card,
-.server-card,
 .quiz-box,
 .compare-chart-wrap,
-.value-chart-wrapper,
 .modal-content {
   background: var(--ticks), var(--panel);
   backdrop-filter: none;
@@ -5876,7 +5101,6 @@ h4,
 .value-item,
 .rec-card,
 .page-stat,
-.hero-stats,
 .learn-panel {
   background-color: var(--panel);
   backdrop-filter: none;
@@ -5885,9 +5109,7 @@ h4,
 .news-card,
 .hof-card,
 .cat-card,
-.server-card,
-.compare-chart-wrap,
-.value-chart-wrapper {
+.compare-chart-wrap {
   border-radius: var(--radius-lg);
 }
 
@@ -5895,9 +5117,7 @@ h4,
 .arch-node,
 .rec-card,
 .page-stat,
-.hero-stats,
 .quiz-opt,
-.server-spec,
 .modal-item,
 .similar-item,
 .modal-perf,
@@ -5945,26 +5165,6 @@ h4,
 
 [data-theme="light"] .hero-bg-grid {
   background-image: radial-gradient(rgba(var(--accent-rgb), 0.25) 1px, transparent 1.3px);
-}
-
-.hero-stats {
-  border-color: var(--border);
-  border-radius: var(--radius-lg);
-}
-
-.stat-num {
-  background-image: linear-gradient(135deg, var(--text), var(--accent));
-}
-
-.gpu-card-inner {
-  border-radius: 14px;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--accent-rgb), 0.25), 0 0 80px rgba(var(--accent-rgb), 0.18);
-}
-
-.floating-chip {
-  border-radius: 4px;
-  border-color: rgba(var(--accent-rgb), 0.45);
-  color: var(--accent);
 }
 
 /* Iconos de categorías (SVG de línea en lugar de emojis) */
@@ -6215,12 +5415,6 @@ h4,
   background-color: var(--panel2);
 }
 
-/* ---------- Vitrina de servidores ---------- */
-.server-card:hover {
-  border-color: rgba(var(--accent-rgb), 0.4);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-}
-
 /* ---------- Página gaming ---------- */
 .catalog-note {
   display: flex;
@@ -6244,10 +5438,6 @@ h4,
   color: var(--copper);
   font-size: 0.7rem;
   font-weight: 800;
-}
-
-.page-hero-visual::before {
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.28), transparent 70%);
 }
 
 /* ---------- Vista 3D ---------- */
@@ -6448,13 +5638,6 @@ h4,
   }
 }
 
-/* Las imágenes con <picture> se comportan como si el <img> estuviera solo */
-.gpu-card-inner picture,
-.page-hero-visual picture,
-.hof-img-wrapper picture {
-  display: contents;
-}
-
 /* ---------- Tooltips y detalles ---------- */
 .tooltip-box {
   border-color: var(--border-strong);
@@ -6538,10 +5721,6 @@ h4,
   color: #005f86;
 }
 
-[data-theme="light"] .gpu-card-inner {
-  box-shadow: 0 30px 70px rgba(11, 26, 21, 0.25), 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 0 80px rgba(var(--accent-rgb), 0.22);
-}
-
 /* ---------- Paridad tema claro / oscuro ---------- */
 /* Los brillos decorativos de sección van detrás del contenido (antes teñían las tarjetas) */
 .section-bg-accent {
@@ -6556,51 +5735,8 @@ h4,
   background: radial-gradient(ellipse at 80% 50%, rgba(var(--accent-rgb), 0.07) 0%, transparent 60%);
 }
 
-[data-theme="light"] .server-card.nvidia-card .server-badge {
-  color: #3f6900;
-  background: rgba(63, 105, 0, 0.1);
-}
-
-[data-theme="light"] .server-card.amd-card .server-badge {
-  color: #c8102e;
-  background: rgba(200, 16, 46, 0.08);
-}
-
-[data-theme="light"] .server-card.intel-card .server-badge {
-  color: #0060a8;
-  background: rgba(0, 96, 168, 0.08);
-}
-
-[data-theme="light"] .server-card:hover {
-  box-shadow: 0 24px 60px rgba(11, 26, 21, 0.1), 0 0 30px rgba(var(--accent-rgb), 0.1);
-}
-
 [data-theme="light"] .hof-card:hover {
   box-shadow: 0 20px 50px rgba(11, 26, 21, 0.1), 0 0 34px rgba(var(--copper-rgb), 0.14);
-}
-
-/* Tema claro: la foto tiene fondo negro y sobre la página clara el fundido dejaría una mancha gris.
-   Se monta en un "escaparate" oscuro donde se difumina igual que en el tema oscuro
-   (bordes fundidos, halo LED y flotación), con las marcas de esquina de los componentes. */
-[data-theme="light"] .page-hero-visual {
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  background:
-    linear-gradient(rgba(25, 230, 180, 0.55), rgba(25, 230, 180, 0.55)) left 9px top 9px / 12px 1px no-repeat,
-    linear-gradient(rgba(25, 230, 180, 0.55), rgba(25, 230, 180, 0.55)) left 9px top 9px / 1px 12px no-repeat,
-    linear-gradient(rgba(25, 230, 180, 0.55), rgba(25, 230, 180, 0.55)) right 9px bottom 9px / 12px 1px no-repeat,
-    linear-gradient(rgba(25, 230, 180, 0.55), rgba(25, 230, 180, 0.55)) right 9px bottom 9px / 1px 12px no-repeat,
-    radial-gradient(rgba(25, 230, 180, 0.16) 1px, transparent 1.4px) 0 0 / 22px 22px,
-    radial-gradient(circle at 50% 45%, #0c1714 0%, #050807 72%);
-  box-shadow: 0 30px 70px rgba(11, 26, 21, 0.25), 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 0 60px rgba(var(--accent-rgb), 0.18);
-}
-
-[data-theme="light"] .page-hero-visual::before {
-  background: radial-gradient(circle, rgba(25, 230, 180, 0.3), transparent 70%);
-}
-
-[data-theme="light"] .page-hero-visual img {
-  border-radius: 0;
 }
 
 /* =====================================================================
@@ -7235,24 +6371,6 @@ button.btn-primary {
 
 @keyframes heart-pop {
   50% { transform: scale(1.25); }
-}
-
-/* Tarjetas de servidor: insignia + botones y enlace al detalle */
-.server-meta-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.server-meta-top .server-badge {
-  margin-bottom: 0;
-}
-
-.server-card-more {
-  margin-top: 1rem;
-  padding-left: 0;
 }
 
 /* Recomendaciones del cuestionario: botones que abren el detalle */
@@ -8393,36 +7511,6 @@ body.has-tray #footer {
 }
 
 /* ---------- Avisos legales: ilustraciones generadas con IA y marcas ---------- */
-/* Sobre la imagen, con fondo oscuro fijo para que se lea igual en ambos temas */
-.ai-note {
-  position: absolute;
-  z-index: 2;
-  left: 0.75rem;
-  bottom: 0.75rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  background: rgba(5, 8, 7, 0.72);
-  color: #e6f1ec;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-  pointer-events: none;
-}
-
-/* Salón de la fama: arriba, que abajo a la derecha está el año */
-.hof-img-wrapper .ai-note {
-  top: 0.75rem;
-  bottom: auto;
-}
-
-/* Gaming: la imagen se difumina hacia los bordes, así que la nota va centrada */
-.page-hero-visual .ai-note {
-  left: 50%;
-  bottom: 8%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
 
 /* El aviso va en su propia línea bajo el copyright */
 .footer-bottom {
@@ -9287,6 +8375,12 @@ body.has-tray #footer {
   color: var(--text-muted);
   font-size: 0.78rem;
   line-height: 1.5;
+}
+
+/* Enlaces a las fuentes en las notas (sin esto salían con el azul del navegador, ilegible en tema oscuro) */
+.tool-note a {
+  color: var(--accent);
+  text-underline-offset: 2px;
 }
 
 .tool-stats {
@@ -11118,6 +10212,17 @@ a.cat-card .cat-icon svg {
   background: radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb), 0.18), transparent 70%), var(--surface2);
 }
 
+/* Salón de la Fama de CPU: chip algo mayor para que quepan nombres como «Ryzen 7 5800X3D» sin salirse ni
+   partirse, y un poco más arriba para que el año no lo pise */
+.hof-chip-wrap .cpu-chip {
+  --chip: 10rem;
+  margin-bottom: 2.5rem;
+}
+
+.hof-chip-wrap .cpu-chip-die {
+  font-size: 0.85rem;
+}
+
 @media (max-width: 960px) {
   .cpu-hero-art {
     display: none;
@@ -11856,4 +10961,162 @@ a.similar-item {
   .ram-lat-track span {
     transition: width 0.3s ease;
   }
+}
+
+/* =====================================================================
+   TARJETAS GRÁFICAS (Fase 3b): mismo diseño que CPU, placas y RAM
+   ===================================================================== */
+
+/* ---------- Tarjeta gráfica dibujada con CSS (cabeceras y Salón de la Fama) ---------- */
+/* De frente: carcasa con dos ventiladores y una placa metálica con el nombre en medio, el soporte a la
+   izquierda y, debajo, el borde de la placa con los contactos dorados del conector PCIe */
+.gpu-art {
+  --len: 11rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4%;
+  width: var(--len);
+  aspect-ratio: 2.5;
+  margin: 0 0 calc(var(--len) * 0.07) calc(var(--len) * 0.05);
+  padding: 0 5%;
+  border-radius: calc(var(--len) * 0.05);
+  background:
+    linear-gradient(90deg, transparent 8%, rgba(120, 220, 170, 0.45) 8% 92%, transparent 92%) 0 0 / 100% 3px no-repeat,
+    linear-gradient(160deg, #2c3238, #15181c);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Soporte metálico de la ranura */
+.gpu-art::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--len) * -0.05);
+  top: -6%;
+  bottom: calc(var(--len) * -0.09);
+  width: calc(var(--len) * 0.035);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8a9098, #e3e6ea 50%, #8a9098);
+}
+
+.gpu-art > span {
+  position: relative;
+}
+
+/* Ventiladores: buje plateado y aspas */
+.gpu-art-fan {
+  flex: 0 0 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #9ca3ab 0 13%, #1b1e22 14% 19%, transparent 20%),
+    repeating-conic-gradient(from 8deg, #2c5c43 0 16deg, #0f1d16 16deg 40deg);
+  box-shadow: inset 0 0 0 3px #0c0e10, 0 0 0 2px rgba(255, 255, 255, 0.07);
+}
+
+/* Placa con el nombre, como el chip de la CPU */
+.gpu-art-label {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-width: 0;
+  min-height: 36%;
+  padding: 0.2rem;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #e3e6ea, #9ca3ab);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 10px rgba(0, 0, 0, 0.35);
+  color: #2b3036;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Borde de la placa con los contactos PCIe (asoma por debajo de la carcasa) */
+.gpu-art > .gpu-art-pcb {
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  right: 3%;
+  bottom: calc(var(--len) * -0.07);
+  height: calc(var(--len) * 0.09);
+  border-radius: 0 0 3px 3px;
+  background:
+    repeating-linear-gradient(90deg, #d9ad4f 0 3px, transparent 3px 5px) 24% 100% / 52% 55% no-repeat,
+    linear-gradient(#1a4a33, #0f2d1f);
+}
+
+.gpu-art-lg {
+  --len: clamp(14rem, 26vw, 20rem);
+}
+
+.gpu-art-lg .gpu-art-label {
+  font-size: 1.05rem;
+}
+
+/* Salón de la Fama: más grande, con el nombre del modelo y un poco más arriba para que el año no la pise */
+.hof-chip-wrap .gpu-art {
+  --len: 14rem;
+  margin-bottom: 3.5rem;
+}
+
+.hof-chip-wrap .gpu-art-label {
+  font-size: 0.72rem;
+}
+
+/* ---------- Resumen: tipos de memoria ---------- */
+/* El tipo con su grafía real («HBM3e», no «HBM3E») */
+.gpu-mem-table th[scope="row"] {
+  text-transform: none;
+}
+
+/* Modelo de cada dato: botón que abre su ficha, debajo de la cifra */
+.gpu-mem-table .cell-sub .spec-gpu-name {
+  display: inline;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--accent-rgb), 0.4);
+  text-underline-offset: 2px;
+}
+
+.gpu-mem-table .cell-sub .spec-gpu-name:hover {
+  color: var(--accent);
+}
+
+/* ---------- Catálogos: noticias debajo del catálogo ---------- */
+#catalog + #news-feed {
+  padding-top: 4rem;
+}
+
+/* ---------- Comparador: rey del valor (gráfica en el mismo recuadro que «Cara a cara») ---------- */
+.value-chart-wrap {
+  margin-bottom: 2rem;
+}
+
+.value-ranking-list {
+  list-style: none;
+}
+
+/* Nombre de la GPU: botón que abre su ficha */
+.value-name {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  text-align: left;
+  cursor: pointer;
+}
+
+.value-name:hover {
+  color: var(--accent);
 }

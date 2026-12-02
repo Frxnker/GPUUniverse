@@ -1,11 +1,11 @@
-// Lógica pura: precios, VRAM, filtros y ordenación del catálogo (js/app.js)
+// Lógica pura: precios y VRAM (js/app.js) y filtros y ordenación de los catálogos de GPU (js/gpu.js)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadScripts } = require('./helpers/env');
 
 let win;
 test.before(async () => {
-  ({ window: win } = await loadScripts(['js/i18n.js', 'js/data.js', 'js/app.js'], { lang: 'es' }));
+  ({ window: win } = await loadScripts(['js/i18n.js', 'js/data.js', 'js/app.js', 'js/gpu.js'], { lang: 'es' }));
 });
 test.after(() => win.close());
 
@@ -46,17 +46,18 @@ test('priceInfo explica por qué falta el precio', () => {
   assert.equal(win.priceInfo({ msrp: null }).value, win.tr('ui.price_pending'));
 });
 
-test('matchesRange acepta rangos "min-max"', () => {
-  assert.equal(win.matchesRange(10, '10-12'), true);
-  assert.equal(win.matchesRange(12, '10-12'), true);
-  assert.equal(win.matchesRange(13, '10-12'), false);
-  assert.equal(win.matchesRange(2025, '2024-9999'), true);
-});
-
 function filter(list, filters) {
   Object.assign(win.activeFilters, { brand: 'all', vram: 'all', era: 'all', use: 'all', search: '' }, filters);
-  return Array.from(win.applyGpuFilters(list), g => g.name);
+  return Array.from(win.GPUCatalog.applyFilters(list), g => g.name);
 }
+
+test('los filtros de VRAM y año son rangos «min-max» con los dos extremos incluidos', () => {
+  const list = [gpu('10', { vram: '10 GB GDDR6' }), gpu('12', { vram: '12 GB GDDR6' }), gpu('13', { vram: '13 GB GDDR6' })];
+  assert.deepEqual(filter(list, { vram: '10-12' }), ['10', '12']);
+  assert.deepEqual(filter([gpu('Nueva', { year: 2025 })], { era: '2024-9999' }), ['Nueva']);
+  // Sin año verificado no entra en ningún filtro de año (como en los catálogos de CPU)
+  assert.deepEqual(filter([gpu('Sin año', { year: undefined })], { era: '0-2015' }), []);
+});
 
 test('filtro de búsqueda ignora espacios y mayúsculas', () => {
   const list = [gpu('RTX 4070 Ti'), gpu('RTX 4070'), gpu('Radeon RX 7900 XT', { brand: 'amd' })];
@@ -75,7 +76,6 @@ test('filtros de marca, VRAM y año', () => {
   assert.deepEqual(filter(list, { vram: '8-8' }), ['A']);
   assert.deepEqual(filter(list, { vram: '10-12' }), ['B']);
   assert.deepEqual(filter(list, { vram: '17-9999' }), ['C']);
-  assert.deepEqual(filter(list, { vram: '24' }), ['C']);
   assert.deepEqual(filter(list, { era: '2020-2023' }), ['B']);
   assert.deepEqual(filter(list, { era: '0-2015' }), []);
 });
@@ -99,13 +99,29 @@ test('ordenación por rendimiento, precio y valor; los que no tienen dato van al
     gpu('Sin datos', { perf: 0, msrp: null }),
     gpu('Media', { perf: 30, msrp: 300 })
   ];
-  const names = (sort, dir) => Array.from(win.sortGpus(list, sort, dir), g => g.name);
+  const names = (sort, dir) => Array.from(win.GPUCatalog.sort(list, sort, dir), g => g.name);
   assert.deepEqual(names('perf', 'desc'), ['Rápida', 'Media', 'Lenta', 'Sin datos']);
   assert.deepEqual(names('perf', 'asc'), ['Lenta', 'Media', 'Rápida', 'Sin datos']);
   assert.deepEqual(names('price', 'asc'), ['Lenta', 'Media', 'Rápida', 'Sin datos']);
   assert.deepEqual(names('value', 'desc'), ['Lenta', 'Media', 'Rápida', 'Sin datos']);
   // No modifica la lista original
   assert.equal(list[0].name, 'Lenta');
+});
+
+test('servidor: filtros por carga de trabajo y VRAM, y orden por IA (BF16) y ancho de banda', () => {
+  const acc = (name, extra) => gpu(name, { perf: undefined, msrp: null, ...extra });
+  const list = [
+    acc('Entrena', { vram: '80 GB HBM3', ai: 989.5, bandwidth: '3350 GB/s', workloads: ['training', 'inference', 'hpc'] }),
+    acc('Infiere', { vram: '192 GB HBM3', ai: 1307.4, bandwidth: '5300 GB/s', workloads: ['inference'] }),
+    acc('Grande', { vram: '288 GB HBM3e', ai: 2500, bandwidth: '8000 GB/s', workloads: ['training', 'inference'] })
+  ];
+  assert.deepEqual(filter(list, { use: 'ia' }), ['Entrena', 'Grande']);
+  assert.deepEqual(filter(list, { use: 'hpc' }), ['Entrena']);
+  assert.deepEqual(filter(list, { vram: '129-192' }), ['Infiere']);
+  assert.deepEqual(filter(list, { vram: '193-9999' }), ['Grande']);
+  const names = (sort, dir) => Array.from(win.GPUCatalog.sort(list, sort, dir), g => g.name);
+  assert.deepEqual(names('ai', 'desc'), ['Grande', 'Infiere', 'Entrena']);
+  assert.deepEqual(names('bw', 'asc'), ['Entrena', 'Infiere', 'Grande']);
 });
 
 test('getAllGpus fusiona el mismo modelo presente en varias listas', () => {

@@ -58,20 +58,22 @@ test('no quedan imágenes PNG/JPEG pesadas en assets (se sirven AVIF/WebP con re
   assert.deepEqual(heavy, []);
 });
 
-test('Salón de la Fama: imágenes diferidas, con tamaño y en AVIF/WebP', async () => {
+// Fase 3b: como en CPU, placas y RAM, las tarjetas del Salón de la Fama y de las cabeceras de GPU se
+// dibujan con CSS: no hay imágenes que descargar
+test('páginas de GPU: Salón de la Fama y cabeceras dibujados con CSS, sin imágenes', async () => {
   const { document, close } = await loadPage('pages/history.html', { lang: 'es' });
-  const imgs = [...document.querySelectorAll('#hof-grid img')];
-  const sources = [...document.querySelectorAll('#hof-grid source')].map(s => s.getAttribute('type'));
-  const files = [...document.querySelectorAll('#hof-grid source, #hof-grid img')]
-    .flatMap(el => (el.getAttribute('srcset') || el.getAttribute('src')).split(',').map(p => p.trim().split(/\s+/)[0]));
+  const cards = document.querySelectorAll('#hof-grid .hof-card').length;
+  const drawn = document.querySelectorAll('#hof-grid .hof-card .gpu-art').length;
+  const imgs = document.querySelectorAll('#hof-grid img, #hof-grid picture').length;
   close();
-  assert.ok(imgs.length > 0);
-  imgs.forEach(img => {
-    assert.equal(img.getAttribute('loading'), 'lazy');
-    assert.ok(img.getAttribute('width') && img.getAttribute('height'));
-  });
-  assert.ok(sources.includes('image/avif') && sources.includes('image/webp'));
-  files.forEach(f => assert.ok(fs.existsSync(path.join(ROOT, 'pages', f)), f));
+  assert.ok(cards > 0);
+  assert.equal(drawn, cards, 'cada tarjeta lleva su dibujo');
+  assert.equal(imgs, 0);
+  for (const page of ['gpu', 'gaming', 'workstation', 'server']) {
+    const html = read(`pages/${page}.html`);
+    assert.match(html, /class="gpu-art gpu-art-lg"/, page);
+    assert.doesNotMatch(html, /<picture|rel="preload" as="image"/, page);
+  }
 });
 
 test('Aprender sin WebGL: aviso claro y las piezas se pueden leer (en ruso)', async () => {

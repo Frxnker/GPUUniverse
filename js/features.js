@@ -571,7 +571,7 @@
     if (focusedAction) actions.querySelector(`[data-modal-action="${focusedAction}"]`)?.focus({ preventScroll: true });
   }
 
-  // Índice gaming, puesto y alternativas en el detalle (gaming.js usaba su propia copia)
+  // Índice gaming, puesto y alternativas en el detalle de cualquier GPU
   function defaultModalExtras(gpu) {
     const pools = window.getGpuPools();
     const tab = pools.desktop.some(g => g.name === gpu.name) ? 'desktop'
@@ -781,7 +781,8 @@
   let tray = null;
   function renderTray() {
     const names = Store.get('compare');
-    // Solo lleva GPUs: en las páginas de otros componentes (body[data-cpu-page], [data-mb-page], [data-ram-page]) no se muestra
+    // Solo lleva GPUs: en las páginas de otros componentes (body[data-cpu-page], [data-mb-page], [data-ram-page]) no se
+    // muestra; en las de GPU (body[data-gpu-page]), sí
     const show = names.length > 0 && PAGE_ID !== 'compare' && !document.body.matches('[data-cpu-page], [data-mb-page], [data-ram-page]');
     if (!tray) {
       if (!show) return;
@@ -1285,7 +1286,7 @@
     if (layer) Progress.track('layer', layer.dataset.layer);
   });
 
-  // Enlace directo a una GPU (?gpu=RTX%205090). Se lee ya: gaming.js reescribe la URL al renderizar
+  // Enlace directo a una GPU (?gpu=RTX%205090). Se lee ya: el catálogo (gpu.js) reescribe la URL al renderizar
   const deepLinkGpu = new URLSearchParams(window.location.search).get('gpu');
 
   document.addEventListener('DOMContentLoaded', () => {
