@@ -975,6 +975,12 @@ section {
   border: 1px solid rgba(224, 111, 174, 0.25);
 }
 
+.brand-kioxia {
+  background: rgba(240, 140, 60, 0.12);
+  color: #f5b27a;
+  border: 1px solid rgba(240, 140, 60, 0.25);
+}
+
 .gpu-name {
   margin-bottom: 0.25rem;
   line-height: 1.2;
@@ -5846,6 +5852,12 @@ h4,
   color: #8f2262;
 }
 
+[data-theme="light"] .gpu-brand.brand-kioxia {
+  background: rgba(150, 72, 10, 0.08);
+  border-color: rgba(150, 72, 10, 0.28);
+  color: #8a4208;
+}
+
 /* ---------- Paridad tema claro / oscuro ---------- */
 /* Los brillos decorativos de sección van detrás del contenido (antes teñían las tarjetas) */
 .section-bg-accent {
@@ -6026,6 +6038,11 @@ h4,
 .brand-line-transcend,
 .brand-top-transcend {
   --brand: #e06fae;
+}
+
+.brand-line-kioxia,
+.brand-top-kioxia {
+  --brand: #f08c3c;
 }
 
 [data-theme="light"] .brand-line-nvidia,
@@ -11481,4 +11498,623 @@ a.similar-item {
 
 .value-name:hover {
   color: var(--accent);
+}
+
+/* =====================================================================
+   MI PC (Fase M): pages/my-pc.html y tarjeta destacada de la portada
+   ===================================================================== */
+
+/* ---------- Portada: tarjeta destacada «Mi PC» (ocupa toda la fila, encima de los componentes) ---------- */
+.comp-card-featured {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.4rem;
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.12), transparent 60%), var(--surface);
+}
+
+.comp-card-featured .comp-card-icon {
+  margin-bottom: 0;
+}
+
+.comp-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.comp-card-featured .comp-card-go {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .comp-card-featured {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .comp-card-featured .comp-card-go {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Cabecera: torre dibujada con CSS ---------- */
+.mypc-art {
+  position: relative;
+  width: 11rem;
+  aspect-ratio: 230 / 466;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.08), transparent 55%), var(--surface2);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+}
+
+.mypc-art > span {
+  position: absolute;
+  border-radius: 3px;
+}
+
+.mypc-art-rad {
+  top: 4%;
+  left: 12%;
+  right: 12%;
+  height: 6%;
+  background: repeating-linear-gradient(90deg, var(--surface3) 0 3px, transparent 3px 6px);
+}
+
+.mypc-art-board {
+  top: 14%;
+  left: 10%;
+  width: 62%;
+  height: 52%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.mypc-art-ram {
+  top: 18%;
+  left: 48%;
+  width: 14%;
+  height: 20%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 2px, transparent 2px 6px);
+  opacity: 0.85;
+}
+
+.mypc-art-gpu {
+  top: 45%;
+  left: 6%;
+  width: 70%;
+  height: 9%;
+  background: linear-gradient(90deg, var(--surface3), rgba(var(--accent-rgb), 0.35));
+}
+
+.mypc-art-psu {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  border-radius: 0 0 6px 6px;
+  border-top: 2px solid var(--border-strong);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Secciones ---------- */
+.mypc-section {
+  position: relative;
+  z-index: 2;
+  padding: 1rem 0 4.5rem;
+}
+
+.mypc-share svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Visor: escena a la izquierda y controles a la derecha (debajo en móvil) ---------- */
+.mypc-viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+#learn-section.mypc-stage {
+  height: min(74vh, 760px);
+  min-height: 440px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* Ficha de la pieza: dentro de la escena, arriba a la derecha (no a pantalla completa) */
+#learn-section.mypc-stage #part-info-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  width: min(20rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1.25rem;
+  transform: translateX(calc(100% + 2rem));
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+#learn-section.mypc-stage #part-info-panel.visible {
+  transform: none;
+}
+
+#learn-section.mypc-stage .part-title {
+  padding-right: 2rem;
+  font-size: 1.25rem;
+}
+
+.mypc-panel-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mypc-panel-close:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.mypc-panel-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.mypc-part-link {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mypc-part-link:hover {
+  text-decoration: underline;
+}
+
+.mypc-part-sources a {
+  color: var(--text-muted);
+}
+
+/* Controles */
+.mypc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-height: min(74vh, 760px);
+  padding: 1.1rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.mypc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mypc-group-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mypc-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mypc-btn,
+.mypc-show {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.mypc-btn:hover:not(:disabled),
+.mypc-show:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.mypc-btn[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.mypc-btn:disabled,
+.mypc-show:disabled,
+.mypc-swatch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mypc-controls.is-running [data-mypc="disassemble"],
+.mypc-controls.is-running [data-mypc="assemble"] {
+  border-style: dashed;
+}
+
+.mypc-swatches {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: 0.2rem;
+}
+
+.mypc-swatch {
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.mypc-swatch[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.mypc-swatch.is-accent { background: var(--accent); }
+.mypc-swatch.is-white { background: #f2f4f7; }
+.mypc-swatch.is-red { background: #ff2d3d; }
+.mypc-swatch.is-green { background: #2dff7a; }
+.mypc-swatch.is-blue { background: #2d7bff; }
+.mypc-swatch.is-purple { background: #a34dff; }
+
+.mypc-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: var(--radius);
+  background: rgba(var(--accent-rgb), 0.05);
+}
+
+.mypc-stepper[hidden] {
+  display: none;
+}
+
+.mypc-stepper-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mypc-step-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.mypc-step-title {
+  font-weight: 800;
+}
+
+.mypc-step-text {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.mypc-part-list {
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.mypc-nogl {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 960px) {
+  .mypc-viewer {
+    grid-template-columns: 1fr;
+  }
+
+  .mypc-controls {
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  #learn-section.mypc-stage {
+    height: 68vh;
+    min-height: 380px;
+  }
+
+  /* En móvil, la ficha sube desde abajo dentro de la escena (no fija en la pantalla) */
+  #learn-section.mypc-stage #part-info-panel {
+    position: absolute;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 62%;
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+    padding-top: 1.75rem;
+  }
+
+  #learn-section.mypc-stage #part-info-panel.visible {
+    transform: none;
+  }
+
+  .mypc-part-list {
+    flex-wrap: wrap;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* ---------- Ficha resumen ---------- */
+.mypc-sheet td small,
+.mypc-sheet td strong {
+  display: block;
+}
+
+.mypc-sheet td small {
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.mypc-sheet td small + small,
+.mypc-sheet td strong + small {
+  display: inline;
+}
+
+.mypc-sheet-links {
+  white-space: nowrap;
+}
+
+.mypc-sheet-links a {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.mypc-show {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+/* ---------- Compatibilidad ---------- */
+.mypc-compat .mb-checks {
+  grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+}
+
+/* ---------- Consumo ---------- */
+.mypc-power {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.mypc-meter span {
+  background: var(--accent);
+}
+
+.mypc-bars {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.mypc-bar {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.88rem;
+}
+
+.mypc-bar-track {
+  height: 0.6rem;
+  border-radius: 3px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.mypc-bar-track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+}
+
+.mypc-bar-value {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.mypc-bar.is-unknown {
+  color: var(--text-muted);
+}
+
+.mypc-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+
+.mypc-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.mypc-facts dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.mypc-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .mypc-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .mypc-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ---------- Holguras ---------- */
+.mypc-ok {
+  display: inline-grid;
+  vertical-align: -0.15em;
+  color: var(--green);
+}
+
+.mypc-ok svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ---------- Almacenamiento ---------- */
+.mypc-drive .mypc-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mypc-drive-role {
+  align-self: flex-start;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* ---------- Mejoras ---------- */
+.mypc-upgrades {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.mypc-upgrade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.mypc-upgrade span {
+  color: var(--text-muted);
+}
+
+/* ---------- Guía de montaje ---------- */
+.mypc-guide {
+  display: grid;
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.mypc-guide-step {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mypc-guide-step h3 {
+  margin-bottom: 0.3rem;
+  font-size: 1.05rem;
+}
+
+.mypc-guide-step p {
+  margin-bottom: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.mypc-guide-num {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* ---------- Notas y fuentes ---------- */
+.mypc-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: 1.25rem;
+}
+
+.mypc-note-list {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.mypc-sources a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
 }

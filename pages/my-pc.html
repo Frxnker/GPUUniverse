@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- shell:head -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Política de seguridad de contenido: todo del propio sitio, sin excepciones de otros dominios (las
+       noticias son news.json, del mismo origen); el script de pre-pintado va por su hash, que calcula
+       npm run shell -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bUxpk4rCT0xuG+CdZ+MISLlUWolCEo9YrUb+mJ51Y5E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="theme-color" content="#050807" />
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/exo-2-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <!-- Antes que ningún otro script:
+       1. Migración de las claves del nombre anterior del sitio (gpu-universe-* y gpu_lang) a siliconhub-*:
+          si existe la antigua y no la nueva, se copia; después la antigua se borra. Cada clave va por
+          separado y solo se borra si su copia ha ido bien; si falla (p. ej. sin espacio), esa clave se
+          reintenta en la siguiente carga.
+       2. Tema, color de acento e idioma antes de pintar (evita destellos); solo acepta valores válidos.
+       3. Barra opaca («scrolled») desde el primer fotograma al recargar a media página: mientras la página
+          carga, el navegador restaura el scroll antes de que exista app.js (y Chrome no vuelve a avisar),
+          así que se comprueba en cada fotograma y en cada scroll hasta 'load'; después sigue app.js. -->
+  <script>(function(d){var s,k=['theme','accent','progress','favorites','compare','recent','mygpu','welcome','drawer-seen','lang'],i,o,n;try{s=localStorage;}catch(e){}for(i=0;s&&i<k.length;i++){try{o=k[i]==='lang'?'gpu_lang':'gpu-universe-'+k[i];n='siliconhub-'+k[i];if(s.getItem(o)!==null){if(s.getItem(n)===null)s.setItem(n,s.getItem(o));s.removeItem(o);}}catch(e){}}try{var t=s.getItem('siliconhub-theme'),a=s.getItem('siliconhub-accent'),l=s.getItem('siliconhub-lang');d.setAttribute('data-theme',t==='light'?'light':'dark');if(/^[a-z]{3,12}$/.test(a||''))d.setAttribute('data-accent',a);if(/^(es|en|fr|de|it|ru)$/.test(l||''))d.lang=l;}catch(e){d.setAttribute('data-theme','dark');}var w=window,b=function(){var n=document.getElementById('navbar');if(n)n.classList.toggle('scrolled',w.scrollY>60);},f=function(){b();if(document.readyState!=='complete')w.requestAnimationFrame(f);};if(w.requestAnimationFrame){w.requestAnimationFrame(f);w.addEventListener('scroll',b,{passive:true});w.addEventListener('load',function(){w.removeEventListener('scroll',b);});}})(document.documentElement);</script>
+  <!-- /shell:head -->
+  <!-- shell:meta -->
+  <title data-i18n="meta.my_pc_title">Mi PC en 3D: montaje, compatibilidad y consumo | SiliconHub</title>
+  <meta name="description" content="Un PC real pieza a pieza: Core i5-14600KF, RTX 5070, B760 y Corsair 4000D en 3D, con su montaje paso a paso, compatibilidad, consumo y holguras." data-i18n-content="meta.my_pc_desc" />
+  <link rel="canonical" href="https://frxnker.github.io/SiliconHUB/pages/my-pc.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SiliconHub" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Mi PC en 3D: montaje, compatibilidad y consumo | SiliconHub" />
+  <meta property="og:description" content="Un PC real pieza a pieza: Core i5-14600KF, RTX 5070, B760 y Corsair 4000D en 3D, con su montaje paso a paso, compatibilidad, consumo y holguras." />
+  <meta property="og:url" content="https://frxnker.github.io/SiliconHUB/pages/my-pc.html" />
+  <meta property="og:image" content="https://frxnker.github.io/SiliconHUB/assets/icons/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SiliconHub" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- /shell:meta -->
+</head>
+<body data-mypc-page>
+
+  <!-- shell:nav -->
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
+  <nav id="navbar" aria-label="Navegación principal" data-i18n-aria="a11y.nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo" aria-label="SiliconHub, inicio" data-i18n-aria="a11y.home">
+        <span class="logo-icon" aria-hidden="true">⬡</span>
+        <span class="logo-text">Silicon<strong>Hub</strong></span>
+      </a>
+
+      <div class="nav-menu-wrapper">
+        <ul class="nav-links" id="nav-links">
+          <li class="mobile-only-header">
+            <div class="menu-tools">
+              <button type="button" class="theme-toggle" aria-label="Cambiar a tema claro">
+                <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+                <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+              </button>
+              <div class="lang-switcher">
+                <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu-mobile">
+                  <img src="../assets/flags/es.svg" class="current-flag" alt="" width="20" height="15">
+                  <span class="visually-hidden" data-i18n="a11y.language">Idioma</span>
+                  <span class="current-lang-text">ES</span>
+                  <span class="chevron" aria-hidden="true">▾</span>
+                </button>
+                <ul class="lang-dropdown" id="lang-menu-mobile" role="menu" aria-label="Idioma" data-i18n-aria="a11y.language">
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="true" tabindex="-1" data-value="es" lang="es"><img src="../assets/flags/es.svg" alt="" width="20" height="15"> Español</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="en" lang="en"><img src="../assets/flags/us.svg" alt="" width="20" height="15"> English</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="fr" lang="fr"><img src="../assets/flags/fr.svg" alt="" width="20" height="15"> Français</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="de" lang="de"><img src="../assets/flags/de.svg" alt="" width="20" height="15"> Deutsch</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="it" lang="it"><img src="../assets/flags/it.svg" alt="" width="20" height="15"> Italiano</button></li>
+                  <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="ru" lang="ru"><img src="../assets/flags/ru.svg" alt="" width="20" height="15"> Русский</button></li>
+                </ul>
+              </div>
+              <button type="button" class="close-menu-btn" id="close-menu-btn" aria-label="Cerrar menú" data-i18n-aria="a11y.menu_close">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          </li>
+          <!-- Selector de componente (GPU, CPU…) y, a continuación, las secciones del componente actual.
+               Lo genera npm run shell a partir del registro COMPONENTS de scripts/shell.js -->
+          <li class="nav-comp">
+            <button type="button" class="comp-btn" id="comp-btn" aria-expanded="false" aria-controls="comp-menu">
+              <span class="comp-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+              <span class="visually-hidden" data-i18n="comp.switch">Componente:</span>
+              <span class="comp-btn-label" data-i18n="comp.menu">Componentes</span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <ul class="comp-menu" id="comp-menu" hidden>
+              <li><a class="comp-link" href="gpu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h4M15 13.5h4M5 17v3M9 17v3"/></svg><span data-i18n="comp.gpu">Tarjetas gráficas</span></a></li>
+              <li><a class="comp-link" href="cpu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-i18n="comp.cpu">Procesadores</span></a></li>
+              <li><a class="comp-link" href="mb.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx=".5"/><path d="M16.5 6.5v11M7 16.5h6M3 10h2M3 14h2"/></svg><span data-i18n="comp.motherboard">Placas base</span></a></li>
+              <li><a class="comp-link" href="ram.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v2M19 16v2M11 16v2M13 16v2"/></svg><span data-i18n="comp.ram">Memoria RAM</span></a></li>
+              <li><a class="comp-link" href="storage.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h7M7 14h4"/><circle cx="17" cy="12" r="1.6"/></svg><span data-i18n="comp.storage">Almacenamiento</span></a></li>
+              <li><span class="comp-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M6 6h.01M18 6h.01"/></svg><span data-i18n="comp.psu">Fuente, caja y refrigeración</span> <small data-i18n="comp.soon">Próximamente</small></span></li>
+              <li class="comp-menu-all"><a class="comp-link" href="../index.html" data-i18n="comp.all">Todos los componentes</a></li>
+            </ul>
+          </li>
+          <li><a href="my-pc.html" class="active" aria-current="page" data-i18n="nav.mypc">Mi PC</a></li>
+          <li><a href="levels.html" data-i18n="nav.levels">Niveles</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-actions">
+        <!-- data-search-data: datos de cada componente para la búsqueda global (registro COMPONENTS) -->
+        <button type="button" class="nav-search" id="nav-search" aria-label="Buscar" data-search-data="../js/data.js ../js/data-cpu.js ../js/data-mb.js ../js/data-ram.js ../js/data-storage.js">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="nav-search-text" data-i18n="nav.search">Buscar</span>
+          <kbd class="nav-search-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+        <button type="button" class="level-chip" id="level-chip">
+          <span class="level-chip-num" aria-hidden="true">1</span>
+          <span class="level-chip-body" aria-hidden="true">
+            <span class="level-chip-label">Nv. 1</span>
+            <span class="level-chip-bar"><span></span></span>
+          </span>
+        </button>
+        <button type="button" class="theme-toggle desktop-only" aria-label="Cambiar a tema claro">
+          <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+          <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+        </button>
+        <div class="lang-switcher desktop-only">
+          <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu-desktop">
+            <img src="../assets/flags/es.svg" class="current-flag" alt="" width="20" height="15">
+            <span class="visually-hidden" data-i18n="a11y.language">Idioma</span>
+            <span class="current-lang-text">ES</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <ul class="lang-dropdown" id="lang-menu-desktop" role="menu" aria-label="Idioma" data-i18n-aria="a11y.language">
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="true" tabindex="-1" data-value="es" lang="es"><img src="../assets/flags/es.svg" alt="" width="20" height="15"> Español</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="en" lang="en"><img src="../assets/flags/us.svg" alt="" width="20" height="15"> English</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="fr" lang="fr"><img src="../assets/flags/fr.svg" alt="" width="20" height="15"> Français</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="de" lang="de"><img src="../assets/flags/de.svg" alt="" width="20" height="15"> Deutsch</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="it" lang="it"><img src="../assets/flags/it.svg" alt="" width="20" height="15"> Italiano</button></li>
+            <li role="none"><button type="button" class="lang-option" role="menuitemradio" aria-checked="false" tabindex="-1" data-value="ru" lang="ru"><img src="../assets/flags/ru.svg" alt="" width="20" height="15"> Русский</button></li>
+          </ul>
+        </div>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú" data-i18n-aria="a11y.menu_open" aria-expanded="false" aria-controls="nav-links">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- /shell:nav -->
+
+  <main id="main">
+    <!-- CABECERA: el PC de casa en cifras -->
+    <header class="page-hero">
+      <div class="section-bg-accent"></div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-text">
+          <nav class="breadcrumb" aria-label="Ruta de navegación" data-i18n-aria="a11y.breadcrumb">
+            <a href="../index.html" data-i18n="gaming_page.home">Inicio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" data-i18n="nav.mypc">Mi PC</span>
+          </nav>
+          <span class="section-label" data-i18n="mypc.hero_label">Mi PC</span>
+          <h1><span data-i18n="mypc.hero_title">Mi PC,</span> <span class="gradient-text" data-i18n="mypc.hero_title_hl">pieza a pieza y en 3D</span></h1>
+          <p class="page-hero-lead" data-i18n="mypc.hero_lead">Un PC real montado en una Corsair 4000D AIRFLOW: desmóntalo en orden, mira dónde va cada pieza y comprueba con los datos de los fabricantes que todo encaja.</p>
+          <div class="hero-actions cpu-hub-actions">
+            <a href="#viewer" class="btn-primary" data-i18n="mypc.btn_viewer">Ver en 3D</a>
+            <button type="button" class="btn-ghost mypc-share" id="mypc-share">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span data-i18n="mypc.share">Compartir</span>
+            </button>
+          </div>
+
+          <dl class="page-stats">
+            <div class="page-stat">
+              <dt data-i18n="mypc.stat_parts">Componentes</dt>
+              <dd data-mypc-stat="parts">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="mypc.stat_storage">Almacenamiento</dt>
+              <dd data-mypc-stat="storage">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="mypc.stat_power">Consumo máximo estimado</dt>
+              <dd data-mypc-stat="power">—</dd>
+            </div>
+            <div class="page-stat">
+              <dt data-i18n="cpu.stat_reviewed">Revisión de datos</dt>
+              <dd data-mypc-stat="reviewed">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Ilustración hecha con CSS (sin imagen): torre con cristal, gráfica, memoria y fuente -->
+        <div class="cpu-hero-art" aria-hidden="true">
+          <div class="mypc-art"><span class="mypc-art-rad"></span><span class="mypc-art-board"></span><span class="mypc-art-ram"></span><span class="mypc-art-gpu"></span><span class="mypc-art-psu"></span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VISOR 3D: el mismo de las páginas «Aprender» (js/learn-3d.js) con el modelo de js/mypc-3d.js -->
+    <section id="viewer" class="mypc-section" aria-labelledby="mypc-viewer-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.viewer_label">En 3D</span>
+          <h2 id="mypc-viewer-title"><span data-i18n="mypc.viewer_title">La torre,</span> <span class="gradient-text-blue" data-i18n="mypc.viewer_title_hl">a escala real</span></h2>
+          <p data-i18n="mypc.viewer_subtitle">Toca o haz clic en una pieza para ver su ficha. Desmonta el PC en el orden real, sigue el montaje paso a paso o sepáralo todo en la vista explosionada.</p>
+        </div>
+
+        <div class="mypc-viewer">
+          <section id="learn-section" data-model="pc" class="mypc-stage" aria-label="Modelo 3D del PC" data-i18n-aria="mypc.stage_label">
+            <div id="canvas-container"></div>
+            <div class="learn-panel" id="part-info-panel" aria-live="polite">
+              <button type="button" class="mypc-panel-close" id="mypc-panel-close" aria-label="Cerrar la ficha" data-i18n-aria="mypc.close_part">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+              <h3 class="part-title" id="part-title" data-i18n="learn.panel_title">Explorador 3D</h3>
+              <p class="part-desc" id="part-desc" data-i18n="learn.part_hint">Haz clic en una pieza del modelo 3D para ver su descripción.</p>
+              <div class="part-stats" id="part-stats"></div>
+            </div>
+            <div class="instructions-overlay">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg> <span data-i18n="learn.instructions">Arrastra para girar · Rueda o pellizca para acercar</span>
+            </div>
+          </section>
+
+          <!-- Controles del visor (se activan cuando el modelo está listo; sin WebGL quedan desactivados) -->
+          <div class="mypc-controls" id="mypc-controls">
+            <div class="mypc-group" role="group" aria-labelledby="mypc-g-build">
+              <h3 class="mypc-group-title" id="mypc-g-build" data-i18n="mypc.g_build">Montaje</h3>
+              <div class="mypc-btns">
+                <button type="button" class="mypc-btn" data-mypc="disassemble" data-i18n="mypc.c_disassemble">Desmontar</button>
+                <button type="button" class="mypc-btn" data-mypc="assemble" data-i18n="mypc.c_assemble">Montar</button>
+                <button type="button" class="mypc-btn" data-mypc="steps" aria-pressed="false" aria-controls="mypc-stepper" data-i18n="mypc.c_steps">Paso a paso</button>
+                <button type="button" class="mypc-btn" data-mypc="exploded" aria-pressed="false" data-i18n="mypc.c_exploded">Vista explosionada</button>
+              </div>
+              <div class="mypc-stepper" id="mypc-stepper" hidden>
+                <div class="mypc-stepper-nav">
+                  <button type="button" class="mypc-btn" data-mypc="prev"><span aria-hidden="true">←</span> <span data-i18n="mypc.c_prev">Anterior</span></button>
+                  <span class="mypc-step-label" id="mypc-step-label">—</span>
+                  <button type="button" class="mypc-btn" data-mypc="next"><span data-i18n="mypc.c_next">Siguiente</span> <span aria-hidden="true">→</span></button>
+                </div>
+                <p class="mypc-step-title" id="mypc-step-title"></p>
+                <p class="mypc-step-text" id="mypc-step-text" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="mypc-group" role="group" aria-labelledby="mypc-g-case">
+              <h3 class="mypc-group-title" id="mypc-g-case" data-i18n="mypc.g_case">Caja</h3>
+              <div class="mypc-btns">
+                <button type="button" class="mypc-btn" data-mypc="glass" aria-pressed="false" data-i18n="mypc.c_glass">Quitar el cristal</button>
+                <button type="button" class="mypc-btn" data-mypc="front" aria-pressed="false" data-i18n="mypc.c_front">Quitar el frontal</button>
+                <button type="button" class="mypc-btn" data-mypc="xray" aria-pressed="false" data-i18n="mypc.c_xray">Caja transparente</button>
+                <button type="button" class="mypc-btn" data-mypc="cables" aria-pressed="true" data-i18n="mypc.c_cables">Cables</button>
+                <button type="button" class="mypc-btn" data-mypc="airflow" aria-pressed="false" data-i18n="mypc.c_airflow">Flujo de aire</button>
+              </div>
+            </div>
+
+            <div class="mypc-group" role="group" aria-labelledby="mypc-g-rgb">
+              <h3 class="mypc-group-title" id="mypc-g-rgb" data-i18n="mypc.g_rgb">Iluminación RGB</h3>
+              <div class="mypc-btns">
+                <button type="button" class="mypc-btn" data-mypc="rgb" aria-pressed="true" data-i18n="mypc.c_rgb">Encendida</button>
+                <span class="mypc-swatches" role="group" aria-label="Color" data-i18n-aria="mypc.rgb_color">
+                  <button type="button" class="mypc-swatch is-accent" data-mypc-color="accent" aria-pressed="true" aria-label="Color de la web" data-i18n-aria="mypc.color_accent"></button>
+                  <button type="button" class="mypc-swatch is-white" data-mypc-color="white" aria-pressed="false" aria-label="Blanco" data-i18n-aria="mypc.color_white"></button>
+                  <button type="button" class="mypc-swatch is-red" data-mypc-color="red" aria-pressed="false" aria-label="Rojo" data-i18n-aria="mypc.color_red"></button>
+                  <button type="button" class="mypc-swatch is-green" data-mypc-color="green" aria-pressed="false" aria-label="Verde" data-i18n-aria="mypc.color_green"></button>
+                  <button type="button" class="mypc-swatch is-blue" data-mypc-color="blue" aria-pressed="false" aria-label="Azul" data-i18n-aria="mypc.color_blue"></button>
+                  <button type="button" class="mypc-swatch is-purple" data-mypc-color="purple" aria-pressed="false" aria-label="Morado" data-i18n-aria="mypc.color_purple"></button>
+                </span>
+              </div>
+            </div>
+
+            <div class="mypc-group" role="group" aria-labelledby="mypc-g-camera">
+              <h3 class="mypc-group-title" id="mypc-g-camera" data-i18n="mypc.g_camera">Cámara</h3>
+              <div class="mypc-btns">
+                <button type="button" class="mypc-btn" data-mypc-view="home" data-i18n="mypc.cam_home">Inicio</button>
+                <button type="button" class="mypc-btn" data-mypc-view="front" data-i18n="mypc.cam_front">Frontal</button>
+                <button type="button" class="mypc-btn" data-mypc-view="side" data-i18n="mypc.cam_side">Lateral</button>
+                <button type="button" class="mypc-btn" data-mypc-view="back" data-i18n="mypc.cam_back">Trasera</button>
+                <button type="button" class="mypc-btn" data-mypc-view="top" data-i18n="mypc.cam_top">Cenital</button>
+                <button type="button" class="mypc-btn" data-mypc-view="inside" data-i18n="mypc.cam_inside">Dentro</button>
+              </div>
+            </div>
+
+            <div class="mypc-group">
+              <h3 class="mypc-group-title" data-i18n="learn.parts_label">Piezas</h3>
+              <ul class="part-list mypc-part-list" id="part-list"></ul>
+            </div>
+          </div>
+        </div>
+        <p class="tool-note mypc-nogl" id="mypc-nogl" role="status" hidden data-i18n="mypc.no_webgl_note">Tu navegador no puede mostrar el modelo 3D: elige una pieza de la lista para ver su ficha. El resto de la página funciona igual.</p>
+        <p class="tool-note" data-i18n="mypc.viewer_note">Medidas de los fabricantes; la posición de cada pieza dentro de la caja es aproximada. Formas y colores parecidos, sin logotipos.</p>
+      </div>
+    </section>
+
+    <!-- FICHA RESUMEN -->
+    <section id="sheet" class="mypc-section" aria-labelledby="mypc-sheet-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.sheet_label">Ficha</span>
+          <h2 id="mypc-sheet-title"><span data-i18n="mypc.sheet_title">Ficha</span> <span class="gradient-text-blue" data-i18n="mypc.sheet_title_hl">resumen</span></h2>
+          <p data-i18n="mypc.sheet_subtitle">Cada pieza con su referencia y lo más importante. Las que ya están en el catálogo enlazan a su ficha completa.</p>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table mypc-sheet" id="mypc-sheet"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPATIBILIDAD -->
+    <section id="compat" class="mypc-section" aria-labelledby="mypc-compat-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.compat_label">Compatibilidad</span>
+          <h2 id="mypc-compat-title"><span data-i18n="mypc.compat_title">¿Encaja</span> <span class="gradient-text-blue" data-i18n="mypc.compat_title_hl">todo?</span></h2>
+          <p data-i18n="mypc.compat_subtitle">Las mismas comprobaciones de las herramientas de procesadores, placas, memoria y almacenamiento, más las propias de este PC: ranuras, cables, refrigeración y espacio.</p>
+        </div>
+        <div class="mypc-compat" id="mypc-compat"></div>
+      </div>
+    </section>
+
+    <!-- CONSUMO Y FUENTE -->
+    <section id="power" class="mypc-section" aria-labelledby="mypc-power-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.power_label">Consumo</span>
+          <h2 id="mypc-power-title"><span data-i18n="mypc.power_title">Consumo</span> <span class="gradient-text-blue" data-i18n="mypc.power_title_hl">y margen de la fuente</span></h2>
+          <p data-i18n="mypc.power_subtitle">La potencia máxima que publica cada fabricante, frente a los 750 W de la fuente.</p>
+        </div>
+        <div class="mypc-power" id="mypc-power"></div>
+      </div>
+    </section>
+
+    <!-- HOLGURAS -->
+    <section id="clearance" class="mypc-section" aria-labelledby="mypc-clearance-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.clearance_label">Espacio</span>
+          <h2 id="mypc-clearance-title"><span data-i18n="mypc.clearance_title">Holguras</span> <span class="gradient-text-blue" data-i18n="mypc.clearance_title_hl">dentro de la caja</span></h2>
+          <p data-i18n="mypc.clearance_subtitle">Medidas de cada pieza frente al máximo que admite la caja, según Corsair.</p>
+        </div>
+        <div class="spec-table-wrap">
+          <table class="spec-table mypc-clearance" id="mypc-clearance"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALMACENAMIENTO -->
+    <section id="storage" class="mypc-section" aria-labelledby="mypc-storage-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.storage_label">Almacenamiento</span>
+          <h2 id="mypc-storage-title"><span id="mypc-storage-total">—</span> <span class="gradient-text-blue" data-i18n="mypc.storage_title_hl">en tres unidades</span></h2>
+          <p data-i18n="mypc.storage_subtitle">De la más rápida a la más lenta, con un uso propuesto para cada una.</p>
+        </div>
+        <div class="mb-formats mypc-drives" id="mypc-storage"></div>
+      </div>
+    </section>
+
+    <!-- MEJORAS POSIBLES -->
+    <section id="upgrades" class="mypc-section" aria-labelledby="mypc-upgrades-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.upgrades_label">Mejoras</span>
+          <h2 id="mypc-upgrades-title"><span data-i18n="mypc.upgrades_title">Mejoras</span> <span class="gradient-text-blue" data-i18n="mypc.upgrades_title_hl">posibles</span></h2>
+          <p data-i18n="mypc.upgrades_subtitle">Lo que queda libre en la placa, la caja y la fuente, con sus datos reales.</p>
+        </div>
+        <ul class="mypc-upgrades" id="mypc-upgrades"></ul>
+      </div>
+    </section>
+
+    <!-- GUÍA DE MONTAJE -->
+    <section id="guide" class="mypc-section" aria-labelledby="mypc-guide-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.guide_label">Montaje</span>
+          <h2 id="mypc-guide-title"><span data-i18n="mypc.guide_title">El montaje,</span> <span class="gradient-text-blue" data-i18n="mypc.guide_title_hl">paso a paso</span></h2>
+          <p data-i18n="mypc.guide_subtitle">El orden real de montaje de este PC. Para desmontarlo, el mismo orden al revés.</p>
+        </div>
+        <ol class="mypc-guide" id="mypc-guide"></ol>
+      </div>
+    </section>
+
+    <!-- NOTAS Y FUENTES -->
+    <section id="notes" class="mypc-section" aria-labelledby="mypc-notes-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label" data-i18n="mypc.notes_label">Fuentes</span>
+          <h2 id="mypc-notes-title"><span data-i18n="mypc.notes_title">De dónde salen</span> <span class="gradient-text-blue" data-i18n="mypc.notes_title_hl">los datos</span></h2>
+          <p data-i18n="mypc.notes_subtitle">Webs, fichas y manuales de los fabricantes, leídos el 3 de diciembre de 2026.</p>
+        </div>
+        <div class="mypc-notes">
+          <article class="mb-format">
+            <h3 data-i18n="mypc.notes_missing_title">Lo que no se ha podido comprobar («—»)</h3>
+            <ul class="mypc-note-list">
+              <li data-i18n="mypc.note_gpu">La web de GIGABYTE no dejó abrir la ficha de la gráfica: su reloj, su conector de corriente y la fuente que recomienda.</li>
+              <li data-i18n="mypc.note_power">El consumo de la placa, la memoria y los ventiladores de la caja, que sus fabricantes no publican.</li>
+              <li data-i18n="mypc.note_aio">Las revoluciones de los ventiladores del AIO y el calor que puede disipar (TDP).</li>
+              <li data-i18n="mypc.note_dram">Si el KIOXIA EXCERIA PLUS G3 lleva DRAM propia: su web solo nombra HMB.</li>
+              <li data-i18n="mypc.note_layout">La posición de las piezas dentro de la caja: la placa sigue el plano del manual de MSI; lo demás es aproximado.</li>
+              <li data-i18n="mypc.note_slots">En qué ranura M.2 va cada SSD: se supone el más rápido en la del procesador (M2_1).</li>
+            </ul>
+          </article>
+          <article class="mb-format">
+            <h3 data-i18n="mypc.notes_sources_title">Fuentes</h3>
+            <ul class="mypc-note-list mypc-sources" id="mypc-sources"></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- shell:footer -->
+  <footer id="footer">
+    <div class="footer-glow"></div>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-icon" aria-hidden="true">⬡</span>
+          <span>Silicon<strong>Hub</strong></span>
+          <p data-i18n="footer.tagline">La guía del hardware de PC 2026</p>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="comp.menu">Componentes</h2>
+          <a href="gpu.html" data-i18n="comp.gpu">Tarjetas gráficas</a>
+          <a href="cpu.html" data-i18n="comp.cpu">Procesadores</a>
+          <a href="mb.html" data-i18n="comp.motherboard">Placas base</a>
+          <a href="ram.html" data-i18n="comp.ram">Memoria RAM</a>
+          <a href="storage.html" data-i18n="comp.storage">Almacenamiento</a>
+          <a href="../index.html" data-i18n="comp.all">Todos los componentes</a>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="footer.explore">Explora</h2>
+          <a href="compare.html" data-i18n="comp.cmp_gpu">Comparar GPUs</a>
+          <a href="cpu-compare.html" data-i18n="comp.cmp_cpu">Comparar CPUs</a>
+          <a href="mb-compare.html" data-i18n="comp.cmp_mb">Comparar placas base</a>
+          <a href="ram-compare.html" data-i18n="comp.cmp_ram">Comparar memoria RAM</a>
+          <a href="storage-compare.html" data-i18n="comp.cmp_storage">Comparar almacenamiento</a>
+          <a href="history.html" data-i18n="comp.history_gpu">Historia de las GPUs</a>
+          <a href="cpu-history.html" data-i18n="comp.history_cpu">Historia de las CPUs</a>
+          <a href="mb-history.html" data-i18n="comp.history_mb">Historia de las placas base</a>
+          <a href="ram-history.html" data-i18n="comp.history_ram">Historia de la memoria RAM</a>
+          <a href="storage-history.html" data-i18n="comp.history_storage">Historia del almacenamiento</a>
+          <a href="levels.html" data-i18n="nav.levels">Niveles</a>
+        </div>
+        <div class="footer-links">
+          <h2 data-i18n="footer.brands">Marcas</h2>
+          <a href="https://www.nvidia.com" target="_blank" rel="noopener noreferrer">NVIDIA</a>
+          <a href="https://www.amd.com" target="_blank" rel="noopener noreferrer">AMD</a>
+          <a href="https://www.intel.com/content/www/us/en/products/details/discrete-gpus.html" target="_blank" rel="noopener noreferrer">Intel Arc</a>
+          <a href="https://www.apple.com/mac/" target="_blank" rel="noopener noreferrer">Apple</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="footer.bottom">© 2026 SiliconHub — Información actualizada sobre hardware gráfico</p>
+        <p class="footer-legal">
+          <span data-i18n="footer.trademarks">NVIDIA, AMD, Intel, Apple, ASUS, MSI, GIGABYTE, Corsair, G.Skill, Crucial, Samsung, SanDisk, Western Digital, Seagate, Toshiba, Transcend, KIOXIA y los nombres de sus productos son marcas de sus propietarios. SiliconHub es un proyecto independiente, sin relación con ellos.</span>
+          <a href="https://github.com/Frxnker/SiliconHUB/blob/main/CREDITOS.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.credits">Créditos y licencias</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+  <!-- /shell:footer -->
+
+  <!-- shell:modal -->
+  <div id="gpu-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Cerrar">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <!-- /shell:modal -->
+
+  <!-- shell:scripts -->
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/progress.js"></script>
+  <script src="../js/features.js"></script>
+  <!-- /shell:scripts -->
+  <!-- Catálogos (las fichas y las comprobaciones de compatibilidad salen de ellos), datos del PC, página y visor -->
+  <script src="../js/data-cpu.js"></script>
+  <script src="../js/data-mb.js"></script>
+  <script src="../js/data-ram.js"></script>
+  <script src="../js/data-storage.js"></script>
+  <script src="../js/data-mypc.js"></script>
+  <script src="../js/mypc.js"></script>
+  <script src="../js/mypc-3d.js"></script>
+  <script src="../js/learn-3d.js"></script>
+</body>
+</html>

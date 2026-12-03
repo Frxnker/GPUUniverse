@@ -30,12 +30,13 @@
 // No hay precios: el chipset no se vende suelto y el precio de una placa depende del modelo.
 
 const MB_DATA_META = {
-  reviewed: '2026-11-29'
+  reviewed: '2026-12-03'
 };
 
 // AMD publica su tabla oficial de chipsets AM5 y la de compatibilidad AM4 (leídas en su web). Wikipedia
 // cita esas mismas tablas y añade lo que AMD no publica (líneas PCIe y puertos USB de cada chipset).
-// Las placas de ejemplo salen de las fichas técnicas de ASUS (cada una con su enlace en `boards`).
+// Las placas de ejemplo salen de las fichas técnicas de ASUS (cada una con su enlace en `boards`) y, la de
+// «Mi PC» (Fase M), del manual de MSI.
 const MB_SOURCES = {
   amdAm5: { name: 'AMD — Socket AM5 Chipsets', url: 'https://www.amd.com/en/products/processors/chipsets/am5.html' },
   amdAm4: { name: 'AMD — Socket AM4 Chipsets: Specs & CPU Compatibility', url: 'https://www.amd.com/en/products/processors/chipsets/am4.html' },
@@ -105,6 +106,9 @@ const LGA1851_800 = [['Arrow Lake (Core Ultra 200S)', 'yes']];
 
 // Placas de ejemplo: datos de la ficha técnica de ASUS. form: atx, matx, itx, eatx, ceb o eeb; size en
 // mm (ancho × fondo) tal como la da la ficha; m2: null cuando la ficha no da el total de ranuras M.2.
+// La MSI B760 GAMING PLUS WIFI DDR4 (la placa de «Mi PC», Fase M) sale de su manual en inglés: «ATX Form
+// Factor, 9.6 in. x 12 in. (244 mm x 304 mm)», 4 DIMM DDR4 y 2 ranuras M.2; va en el mismo orden que las demás.
+const MSI_MANUAL = file => `https://download-2.msi.com/archive/mnu_exe/mb/${file}`;
 const ROG = path => `https://rog.asus.com/motherboards/${path}/spec/`;
 const ASUS = path => `https://www.asus.com/motherboards-components/motherboards/${path}/techspec/`;
 const board = (name, form, size, dimms, mem, m2, url) => ({ name, form, size, dimms, mem, m2, url });
@@ -323,7 +327,8 @@ const MB_CHIPSETS = [
     boards: [
       board('ROG STRIX B760-F GAMING WIFI', 'atx', [305, 244], 4, 'DDR5', 3, ROG('rog-strix/rog-strix-b760-f-gaming-wifi-model')),
       board('ROG STRIX B760-G GAMING WIFI D4', 'matx', [244, 244], 4, 'DDR4', 2, ROG('rog-strix/rog-strix-b760-g-gaming-wifi-d4-model')),
-      board('ROG STRIX B760-I GAMING WIFI', 'itx', [170, 170], 2, 'DDR5', 2, ROG('rog-strix/rog-strix-b760-i-gaming-wifi-model'))
+      board('ROG STRIX B760-I GAMING WIFI', 'itx', [170, 170], 2, 'DDR5', 2, ROG('rog-strix/rog-strix-b760-i-gaming-wifi-model')),
+      board('MSI B760 GAMING PLUS WIFI DDR4', 'atx', [304, 244], 4, 'DDR4', 2, MSI_MANUAL('B760GAMINGPLUSWIFIDDR4_EN.pdf'))
     ],
     src: ['wikiLga1700'] },
   { brand: 'intel', name: 'Z690', socket: 'LGA 1700', segment: 'desktop', year: 2021, launch: null, quarter: 4, support: LGA1700_600,

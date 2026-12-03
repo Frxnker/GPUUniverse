@@ -4,12 +4,16 @@
 // Three.js (módulo ES local en vendor/three). Sin WebGL, las piezas se pueden leer igualmente.
 // El modelo sale de data-model en #learn-section: "gpu" (por defecto), "cpu", "mb", "ram" o "storage". Todos
 // comparten la escena, las capas, la selección de piezas, el encuadre de la cámara y los ajustes de rendimiento.
+// Otro archivo puede traer su propio modelo en window.LEARN_MODELS[data-model] (se carga antes que este): así
+// lo hace «Mi PC» (js/mypc-3d.js), que solo se descarga en su página. Ver «Modelos externos» más abajo.
 (function () {
   const section = document.getElementById('learn-section');
   const container = document.getElementById('canvas-container');
   if (!section || !container) return;
 
-  const MODEL = ['cpu', 'mb', 'ram', 'storage'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
+  // Modelo externo: { ui, scene, layers, base, layerOf, fades, overlays, build(ctx) } (ver js/mypc-3d.js)
+  const EXT = (window.LEARN_MODELS || {})[section.dataset.model] || null;
+  const MODEL = EXT ? 'ext' : ['cpu', 'mb', 'ram', 'storage'].includes(section.dataset.model) ? section.dataset.model : 'gpu';
   const T = key => window.tr(key, '');
   const THREE_URL = new URL('../vendor/three/three-viewer.min.js', document.currentScript.src).href;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,7 +118,7 @@
 
   // Lo que cambia entre modelos en los paneles: piezas, capas y claves de texto. Las claves se
   // escriben enteras (sin prefijo variable) para que las pruebas de traducciones las encuentren.
-  const UI = MODEL === 'cpu'
+  const UI = EXT ? EXT.ui : MODEL === 'cpu'
     ? {
       parts: CPU_PARTS, examples: RYZEN_9950X_EXAMPLES, partLayer: CPU_PART_LAYER,
       firstLayer: 'cpu-full', partDefault: 'cpu-no-ihs',
@@ -182,13 +186,16 @@
     }
     els.title.textContent = UI.title(selectedId);
     els.desc.textContent = UI.desc(selectedId);
-    const rows = UI.parts[selectedId].map(([label, value]) => `
+    // Un modelo externo puede dar las filas ya traducidas (rows) y un pie con enlaces (extra, HTML escapado)
+    const pairs = UI.rows ? UI.rows(selectedId)
+      : UI.parts[selectedId].map(([label, value]) => [UI.stat(label), typeof value === 'object' ? UI.val(value.v) : value]);
+    const rows = pairs.map(([label, value]) => `
       <div class="part-stat">
-        <span class="part-stat-label">${esc(UI.stat(label))}</span>
-        <span class="part-stat-value">${esc(typeof value === 'object' ? UI.val(value.v) : value)}</span>
+        <span class="part-stat-label">${esc(label)}</span>
+        <span class="part-stat-value">${esc(value)}</span>
       </div>`).join('');
     const note = UI.examples.includes(selectedId) ? `<p class="part-note">${esc(UI.note())}</p>` : '';
-    els.stats.innerHTML = rows + note;
+    els.stats.innerHTML = rows + note + (UI.extra ? UI.extra(selectedId) : '');
   }
 
   function renderList() {
@@ -203,6 +210,8 @@
     renderList();
     els.panel.classList.toggle('visible', !!id);
     if (viewer && !fromModel) viewer.highlight(id);
+    // La página puede seguir la pieza elegida (p. ej. «Mi PC», para su ficha)
+    section.dispatchEvent(new CustomEvent('learn3d:select', { detail: { id } }));
   }
 
   let currentLayer = UI.firstLayer;
@@ -229,8 +238,10 @@
       const id = btn.dataset.part;
       if (id === selectedId) return selectPart(null);
       // Muestra la capa en la que se ve la pieza: en la GPU, las de la placa quedan tapadas por el
-      // disipador y la carcasa, y el disipador por la carcasa; en la CPU, los chips por la tapa
-      setLayer(UI.partLayer[id] || UI.partDefault);
+      // disipador y la carcasa, y el disipador por la carcasa; en la CPU, los chips por la tapa. Un modelo
+      // externo sin capas no cambia nada
+      const layer = UI.partLayer[id] || UI.partDefault;
+      if (layer) setLayer(layer);
       selectPart(id);
     });
   }
@@ -244,6 +255,7 @@
         <strong>${esc(T('learn.no_webgl_title'))}</strong>
         <p>${esc(T('learn.no_webgl'))}</p>
       </div>`;
+    section.dispatchEvent(new CustomEvent('learn3d:fallback'));
   }
 
   function hasWebGL() {
@@ -274,6 +286,9 @@
         // Lo que se haya elegido mientras se montaba el modelo (la capa, sin animar)
         viewer.setLayer(currentLayer, true);
         if (selectedId) viewer.highlight(selectedId);
+        // La página que lo necesite (p. ej. «Mi PC», con sus controles) recibe el visor ya listo
+        section.learnViewer = api;
+        section.dispatchEvent(new CustomEvent('learn3d:ready', { detail: api }));
       })
       .catch(err => {
         console.warn('No se pudo iniciar el visor 3D:', err);
@@ -324,7 +339,7 @@
     // pantallas verticales (la tarjeta mide 16 × 8; la CPU, con su trozo de placa base, 10 × 10; la placa
     // base, 12,2 × 15,25; el módulo de memoria, 13,3 × 3,1, de pie en su ranura sobre un trozo de placa de 16 × 6;
     // el disco duro y el SSD, juntos, 12,5 × 10,9)
-    const SCENE = MODEL === 'cpu'
+    const SCENE = EXT ? EXT.scene : MODEL === 'cpu'
       ? { cameraHome: [9.5, 9.5, 11.5], radius: 7.8, groupY: -0.5, floorY: -0.66, portrait: 0.9, portraitMax: 1.8 }
       : MODEL === 'mb'
         ? { cameraHome: [12, 15.5, 16.5], radius: 10.4, groupY: -0.4, floorY: -0.52, portrait: 1.0, portraitMax: 2.2 }
@@ -441,13 +456,13 @@
     // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista). En el
     // módulo de memoria, «mod» es el módulo (sale de la ranura) y «hs», su disipador, que va dentro. En el
     // almacenamiento, «hs» y «chips» son del SSD, y «cover», «body» (caja y motor), «disk» y «arm», del disco duro.
-    const LAYER_OF = MODEL === 'cpu'
+    const LAYER_OF = EXT ? EXT.layerOf : MODEL === 'cpu'
       ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
       : MODEL === 'mb' ? { heatsink: 'hs' }
         : MODEL === 'ram' ? { heatsink: 'hs', pcb: 'mod', chips: 'mod', pmic: 'mod', spd: 'mod', notch: 'mod', contacts: 'mod' }
         : MODEL === 'storage' ? { heatsink: 'hs', ctrl: 'chips', nand: 'chips', dram: 'chips', cover: 'cover', platter: 'disk', head: 'arm', arm: 'arm', motor: 'body' }
           : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
-    const FADES = MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : MODEL === 'storage' ? ['heatsink', 'cover'] : ['heatsink', 'shroud', 'fan'];
+    const FADES = EXT ? EXT.fades : MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : MODEL === 'storage' ? ['heatsink', 'cover'] : ['heatsink', 'shroud', 'fan'];
     const partMats = {};
     const accentMats = [];
     const accent = new THREE.Color();
@@ -469,7 +484,8 @@
     // procesador (que sale del zócalo) y su tapa, que va dentro del procesador; en la placa base, la
     // placa, sus disipadores y los componentes montados
     const modelGroup = new THREE.Group();
-    const layers = MODEL === 'cpu'
+    // Modelo externo: un grupo por capa; layers dice dentro de qué capa va cada una (null: en el modelo)
+    const layers = EXT ? Object.fromEntries(Object.keys(EXT.layers).map(key => [key, new THREE.Group()])) : MODEL === 'cpu'
       ? { base: new THREE.Group(), pkg: new THREE.Group(), ihs: new THREE.Group() }
       : MODEL === 'mb'
         ? { base: new THREE.Group(), hs: new THREE.Group(), build: new THREE.Group() }
@@ -478,8 +494,10 @@
         : MODEL === 'storage'
           ? { base: new THREE.Group(), hs: new THREE.Group(), chips: new THREE.Group(), cover: new THREE.Group(), body: new THREE.Group(), disk: new THREE.Group(), arm: new THREE.Group() }
           : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
-    const BASE_LAYER = MODEL === 'gpu' ? 'pcb' : 'base';
-    if (MODEL === 'cpu') {
+    const BASE_LAYER = EXT ? EXT.base : MODEL === 'gpu' ? 'pcb' : 'base';
+    if (EXT) {
+      Object.entries(EXT.layers).forEach(([key, parent]) => (parent ? layers[parent] : modelGroup).add(layers[key]));
+    } else if (MODEL === 'cpu') {
       layers.pkg.add(layers.ihs);
       modelGroup.add(layers.base, layers.pkg);
     } else if (MODEL === 'mb') {
@@ -1936,7 +1954,16 @@
       };
     }
 
-    const model = MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : MODEL === 'ram' ? await buildRam() : MODEL === 'storage' ? await buildStorage() : await buildGpu();
+    // ----- Modelos externos -----
+    // Reciben las mismas herramientas que los modelos de aquí (materiales, capas, geometrías, InstancedMesh)
+    // y devuelven lo mismo: { anim, targets, shown, focusDir, animate }. Sus capas pueden traer apply(e, ease)
+    // (mueven y desvanecen ellas mismas su grupo, con e fuera de 0…1 si lo necesitan) y ms (duración).
+    const ctx = {
+      THREE, mat, accentMat, add, addStatic, instances, box, rbox, cyl, roundRect, circle, slab, rand, layers,
+      partMats, meshesByPart, Q, lowPower, reduceMotion, yieldToMain, renderer, requestRender: () => requestRender(),
+      look: () => look, accent, isLight
+    };
+    const model = EXT ? await EXT.build(ctx) : MODEL === 'cpu' ? await buildCpu() : MODEL === 'mb' ? await buildMb() : MODEL === 'ram' ? await buildRam() : MODEL === 'storage' ? await buildStorage() : await buildGpu();
 
     // Caja de cada pieza en reposo y en coordenadas del modelo: con ella se encuadra la cámara
     modelGroup.updateMatrixWorld(true);
@@ -1957,6 +1984,7 @@
     const LAYER_MS = 700;
     const easeInOut = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
     function applyLayer(s) {
+      if (s.apply) return s.apply(s.e, easeInOut);
       const k = easeInOut(s.e);
       if (s.lift) s.group.position.y = k * s.lift;
       if (s.tilt) s.group.rotation.x = -k * s.tilt;
@@ -1975,7 +2003,8 @@
       let moving = false;
       Object.values(layerAnim).forEach(s => {
         if (s.e === s.to) return;
-        s.e = s.to > s.e ? Math.min(s.to, s.e + (delta * 1000) / LAYER_MS) : Math.max(s.to, s.e - (delta * 1000) / LAYER_MS);
+        const step = (delta * 1000) / (s.ms || LAYER_MS);
+        s.e = s.to > s.e ? Math.min(s.to, s.e + step) : Math.max(s.to, s.e - step);
         applyLayer(s);
         moving = true;
       });
@@ -1989,7 +2018,7 @@
     const movedBox = {};
     const movedBy = {};
     const inside = (obj, group) => { for (let o = obj; o; o = o.parent) if (o === group) return true; return false; };
-    Object.values(layerAnim).filter(s => !s.fade).forEach(s => {
+    Object.values(layerAnim).filter(s => !s.fade && !s.apply).forEach(s => {
       s.e = 1;
       applyLayer(s);
       modelGroup.updateMatrixWorld(true);
@@ -2019,7 +2048,7 @@
     // ----- Encuadre: la cámara va a la pieza elegida y vuelve a CAMERA_HOME al deseleccionar -----
     // El modelo se centra en el hueco que dejan la barra y los paneles (sin contar sus transformaciones
     // de entrada y salida), desplazando la proyección con setViewOffset.
-    const overlays = ['navbar', 'controls-panel', 'part-info-panel'].map(id => document.getElementById(id)).filter(Boolean);
+    const overlays = ((EXT && EXT.overlays) || ['navbar', 'controls-panel', 'part-info-panel']).map(id => document.getElementById(id)).filter(Boolean);
     function freeArea() {
       const area = container.getBoundingClientRect();
       let left = 0, right = area.width, top = 0, bottom = area.height;
@@ -2051,8 +2080,21 @@
     }
     // Desde dónde se mira cada pieza (model.focusDir, en coordenadas del modelo); las demás, desde CAMERA_HOME
     const FOCUS_DIR = model.focusDir;
+    // Caja de una pieza donde acaba la animación en curso (modelos externos: cualquier capa puede moverla)
+    function targetBox(id) {
+      const all = Object.values(layerAnim);
+      const saved = all.map(s => s.e);
+      all.forEach(s => { s.e = s.to; applyLayer(s); });
+      modelGroup.updateMatrixWorld(true);
+      const b = new THREE.Box3();
+      meshesByPart[id].forEach(m => b.expandByObject(m));
+      b.applyMatrix4(modelGroup.matrixWorld.clone().invert());
+      all.forEach((s, i) => { s.e = saved[i]; applyLayer(s); });
+      modelGroup.updateMatrixWorld(true);
+      return b;
+    }
     function focusView(id) {
-      const b = movedBy[id] && movedBy[id].to === 1 ? movedBox[id] : partBox[id];
+      const b = EXT ? targetBox(id) : movedBy[id] && movedBy[id].to === 1 ? movedBox[id] : partBox[id];
       const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 1.5);
       modelGroup.updateMatrixWorld();
       const target = modelGroup.localToWorld(b.getCenter(new THREE.Vector3()));
@@ -2062,7 +2104,17 @@
       const dist = clamp(radius * h / (0.55 * Math.tan(degToRad(camera.fov / 2)) * Math.min(area.w, area.h)), controls.minDistance, controls.maxDistance);
       return { pos: target.clone().addScaledVector(dir, dist), target, offset: area.offset };
     }
-    const currentView = () => (highlighted ? focusView(highlighted) : homeView());
+    // Vista fija elegida por la página (modelos externos): { dir, target, radius } en coordenadas del modelo
+    let preset = null;
+    function presetView(v) {
+      modelGroup.updateMatrixWorld();
+      const target = modelGroup.localToWorld(new THREE.Vector3(...v.target));
+      const dir = new THREE.Vector3(...v.dir).normalize().applyQuaternion(modelGroup.quaternion);
+      const area = freeArea();
+      const dist = v.dist || clamp(v.radius * h / (0.55 * Math.tan(degToRad(camera.fov / 2)) * Math.min(area.w, area.h)), controls.minDistance, controls.maxDistance);
+      return { pos: target.clone().addScaledVector(dir, dist), target, offset: area.offset };
+    }
+    const currentView = () => (highlighted ? focusView(highlighted) : preset ? presetView(preset) : homeView());
 
     let offset = [0, 0];
     function setOffset([x, y]) {
@@ -2110,7 +2162,7 @@
     }
     function highlight(id) {
       if (highlighted) restoreGlow(highlighted);
-      highlighted = id && meshesByPart[id] ? id : null;
+      highlighted = id && meshesByPart[id] && isVisible(id) ? id : null;
       if (highlighted) {
         partMats[highlighted].forEach(m => m.emissive.copy(accent));
         glow(performance.now());
@@ -2129,6 +2181,8 @@
       if (!isLight()) rimLight.color.lerp(accent, 0.45);
       floorMat.opacity = look.shadow;
       accentMats.forEach(m => { m.userData.emissive.copy(accent); m.userData.glow = look.glow; });
+      // Un modelo externo puede ajustar sus brillos propios (p. ej. el RGB de «Mi PC») antes de restaurarlos
+      if (model.onLighting) model.onLighting(accent, look);
       Object.keys(partMats).forEach(id => { if (id !== highlighted) restoreGlow(id); });
       if (highlighted) {
         partMats[highlighted].forEach(m => m.emissive.copy(accent));
@@ -2174,7 +2228,7 @@
       if (anim) {
         if (model.animate) model.animate(delta);
         // Con una pieza elegida el modelo se queda quieto, para que no se salga del encuadre
-        if (!dragging && !highlighted && !tween) modelGroup.rotation.y += delta * 0.1;
+        if (!dragging && !highlighted && !tween && SCENE.spin !== false) modelGroup.rotation.y += delta * 0.1;
         measure(delta);
       }
       const layersMoving = stepLayers(delta);
@@ -2189,7 +2243,7 @@
       if (ready && !frame) frame = requestAnimationFrame(draw);
     }
 
-    controls.addEventListener('start', () => { dragging = true; tween = null; requestRender(); });
+    controls.addEventListener('start', () => { dragging = true; tween = null; preset = null; requestRender(); });
     controls.addEventListener('end', () => { dragging = false; });
     controls.addEventListener('change', requestRender);
     document.addEventListener('visibilitychange', () => { last = 0; requestRender(); });
@@ -2209,7 +2263,10 @@
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(interactable.filter(m => isVisible(m.userData.part)), false)[0];
+      const hits = raycaster.intersectObjects(interactable.filter(m => isVisible(m.userData.part)), false);
+      // Un modelo externo puede dejar pasar el clic por algunas piezas (p. ej. el cristal de la caja)
+      const through = model.pickThrough ? model.pickThrough() : [];
+      const hit = hits.find(x => !through.includes(x.object.userData.part)) || hits[0];
       return hit ? hit.object.userData.part : null;
     }
     let downAt = null;
@@ -2276,6 +2333,25 @@
     section.classList.add('has-webgl');
     updateLighting();
     requestRender();
-    return { highlight, setLayer, isVisible };
+    // Para modelos externos: fijar a la vez el destino de varias capas (key → e) y elegir una vista fija
+    function setTargets(to, instant) {
+      Object.keys(to).forEach(key => { if (layerAnim[key]) layerAnim[key].to = to[key]; });
+      if (instant || reduceMotion.matches) Object.values(layerAnim).forEach(s => { if (s.e !== s.to) { s.e = s.to; applyLayer(s); } });
+      // Primero el panel: el encuadre tiene en cuenta el hueco que deja
+      if (highlighted && !isVisible(highlighted)) { selectPart(null, true); highlight(null); }
+      requestRender();
+    }
+    function view(v, instant) {
+      preset = v || null;
+      if (highlighted) {
+        restoreGlow(highlighted);
+        highlighted = null;
+        selectPart(null, true);
+      }
+      goTo(currentView(), instant);
+    }
+    const moving = () => Object.values(layerAnim).some(s => s.e !== s.to);
+    if (model.connect) model.connect({ setTargets, view, requestRender, moving, relight: updateLighting });
+    return { highlight, setLayer, isVisible, setTargets, view, moving, requestRender, model };
   }
 })();

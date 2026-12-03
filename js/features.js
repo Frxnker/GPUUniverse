@@ -141,10 +141,10 @@
     return results.sort((a, b) => b[0] - a[0]).slice(0, limit).map(r => r[1]);
   };
 
-  // Marcas de GPU, CPU y placas, las de los kits de memoria (Fase 3) y las de almacenamiento (Fase 4)
+  // Marcas de GPU, CPU y placas, las de los kits de memoria (Fase 3) y las de almacenamiento (Fase 4 y KIOXIA, Fase M)
   const BRAND = {
     nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple', corsair: 'Corsair', gskill: 'G.Skill', crucial: 'Crucial',
-    samsung: 'Samsung', wd: 'WD', seagate: 'Seagate', toshiba: 'Toshiba', transcend: 'Transcend'
+    samsung: 'Samsung', wd: 'WD', seagate: 'Seagate', toshiba: 'Toshiba', transcend: 'Transcend', kioxia: 'KIOXIA'
   };
   window.brandBadge = gpu => `<span class="gpu-brand brand-${gpu.brand}">${BRAND[gpu.brand] || esc(gpu.brand)}</span>`;
 
@@ -851,7 +851,8 @@
   // Páginas de toda la web, fuera de un componente (las de cada uno vienen con su buscador)
   const PAGES = [
     { id: 'home', key: 'fx.page_home', icon: 'home' },
-    { id: 'levels', key: 'nav.levels', icon: 'trophy' }
+    { id: 'levels', key: 'nav.levels', icon: 'trophy' },
+    { id: 'my-pc', key: 'nav.mypc', icon: 'monitor' }
   ];
   const searchProviders = () => [...(window.SEARCH_PROVIDERS || [])].sort((a, b) => (a.order || 99) - (b.order || 99));
 

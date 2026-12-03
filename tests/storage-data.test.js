@@ -21,7 +21,8 @@ const SITES = {
   seagate: /^https:\/\/(www\.)?seagate\.com\//,
   toshiba: /^https:\/\/(www\.toshiba-storage|toshiba\.semicon-storage)\.com\//,
   corsair: /^https:\/\/www\.corsair\.com\//,
-  transcend: /^https:\/\/([a-z]+\.)?transcend-info\.com\//
+  transcend: /^https:\/\/([a-z]+\.)?transcend-info\.com\//,
+  kioxia: /^https:\/\/europe\.kioxia\.com\//
 };
 const statusOf = (r, id) => (r.checks.find(c => c.id === id) || {}).status;
 const check = (id, name) => st.storageCheckCompat(find(id), chipset(name));
@@ -34,7 +35,7 @@ test('almacenamiento: metadatos con fecha de revisión, fuentes con nombre y URL
   assert.ok(kinds('nvme').length >= 20, 'SSD NVMe');
   assert.ok(kinds('sata').length >= 8, 'SSD SATA');
   assert.ok(kinds('hdd').length >= 12, 'discos duros');
-  assert.deepEqual([...new Set(DRIVES.map(d => d.brand))].sort(), ['corsair', 'samsung', 'seagate', 'toshiba', 'transcend', 'wd']);
+  assert.deepEqual([...new Set(DRIVES.map(d => d.brand))].sort(), ['corsair', 'kioxia', 'samsung', 'seagate', 'toshiba', 'transcend', 'wd']);
   assert.deepEqual([...new Set(kinds('nvme').map(d => d.pcie))].sort(), [3, 4, 5]);
   assert.deepEqual([...new Set(DRIVES.map(d => d.form))].sort(), ['2230', '2242', '2280', '25', '35']);
 });

@@ -105,8 +105,10 @@ const COMPONENTS = [
 ];
 // Asistente de montaje (Fase 7): de momento, solo en la portada como «Próximamente»
 const BUILD_ICON = ICON('<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="15" r="3"/><path d="M9 6h6M9 9h6"/>');
+// «Mi PC» (Fase M): tarjeta destacada al principio de la portada y enlace en la barra de todas las páginas
+const MYPC_ICON = ICON('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 9h5"/><circle cx="12" cy="15.5" r="2.5"/><path d="M12 13v.01"/>');
 // Secciones de toda la web, fuera de un componente
-const GLOBAL_SECTIONS = [['levels', 'nav.levels']];
+const GLOBAL_SECTIONS = [['my-pc', 'nav.mypc'], ['levels', 'nav.levels']];
 
 // Componente al que pertenece una página (su resumen o una de sus secciones); null en las globales
 function componentOf(page) {
@@ -200,7 +202,19 @@ function compGrid(page, ctx) {
       ? `<li><a class="comp-card" href="${href}">${body}</a></li>`
       : `<li><div class="comp-card is-soon">${body}</div></li>`;
   };
+  const featured = [
+    '<li class="comp-grid-wide">',
+    `<a class="comp-card comp-card-featured" href="${ctx.pages}my-pc.html">`,
+    `<span class="comp-card-icon">${MYPC_ICON}</span>`,
+    '<span class="comp-card-body">',
+    `<span class="comp-card-title" data-i18n="comp.mypc">${spanishText('comp.mypc', page)}</span>`,
+    `<span class="comp-card-desc" data-i18n="comp.mypc_desc">${spanishText('comp.mypc_desc', page)}</span>`,
+    '</span>',
+    `<span class="comp-card-go"><span data-i18n="comp.mypc_go">${spanishText('comp.mypc_go', page)}</span> <span aria-hidden="true">→</span></span>`,
+    '</a></li>'
+  ].join('');
   return [
+    featured,
     ...COMPONENTS.map(c => card(c, c.hub ? `${ctx.pages}${c.hub}.html` : null)),
     card({ id: 'build', icon: BUILD_ICON }, null).replace('<li>', '<li class="comp-grid-wide">')
   ];

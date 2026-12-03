@@ -6,8 +6,8 @@
 
 Guía del hardware de PC: tarjetas gráficas, procesadores, placas base, memoria RAM y almacenamiento,
 cada uno con catálogo, comparador, historia, un visor 3D de sus piezas, calculadoras y recomendador.
-Está en 6 idiomas, funciona sin conexión y no necesita compilar nada. Fuentes, refrigeración y cajas
-llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
+Además, «Mi PC»: un PC real en 3D, pieza a pieza. Está en 6 idiomas, funciona sin conexión y no necesita
+compilar nada. Fuentes, refrigeración y cajas llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 
 **Web publicada:** <https://frxnker.github.io/SiliconHUB/>
 
@@ -86,9 +86,9 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 - **Resumen** (`pages/storage.html`) con las interfaces (de SATA a PCIe 5.0), los formatos (M.2 2280, 2242 y
   2230, 2,5″ y 3,5″), qué son TLC, QLC, DRAM, HMB, TBW, CMR y SMR, y el recomendador «¿Qué almacenamiento
   elegir?» (uso, ranura y capacidad).
-- **Catálogo** de 45 modelos con sus capacidades y la ficha de su fabricante: SSD NVMe (`storage-nvme.html`),
+- **Catálogo** de 46 modelos con sus capacidades y la ficha de su fabricante: SSD NVMe (`storage-nvme.html`),
   SSD SATA (`storage-sata.html`) y discos duros (`storage-hdd.html`), de Samsung, WD, Seagate, Toshiba,
-  Corsair y Transcend. Ficha (`?drive=`) con lectura, escritura, IOPS, TBW, garantía, NAND y DRAM (en los
+  Corsair, Transcend y KIOXIA. Ficha (`?drive=`) con lectura, escritura, IOPS, TBW, garantía, NAND y DRAM (en los
   discos duros: velocidad sostenida, rpm, caché, grabación y carga de trabajo) y la tabla por capacidad.
 - **Comparador** de hasta 4 unidades (`?drives=`), a la capacidad que se elija, con su propia lista guardada.
 - **Historia**: cronología del primer disco duro comercial (1956) a HAMR y Salón de la Fama.
@@ -96,6 +96,20 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
   (tapa, platos, cabezal, brazo, motor y placa), cerrados, abiertos o por piezas.
 - **Herramientas**: cuánto espacio necesitas, qué M.2 y cuántos SATA admite tu placa (y si una unidad va a su
   velocidad) y cuánto tarda una copia.
+
+### Mi PC
+
+- **Un PC real** (`pages/my-pc.html`, destacado en la portada y en la barra): Intel Core i5-14600KF, MSI B760
+  GAMING PLUS WIFI DDR4, 4 × 8 GB Corsair Vengeance RGB PRO DDR4-3200, GIGABYTE RTX 5070 WINDFORCE OC SFF,
+  KIOXIA EXCERIA PLUS G3 1 TB, Samsung 980 500 GB, Seagate BarraCuda 1 TB, MSI MAG CORELIQUID A13 240,
+  Corsair RM750 y Corsair 4000D AIRFLOW. Cada pieza enlaza a su ficha del catálogo o a la web del fabricante.
+- **Torre en 3D a escala real** (medidas de los fabricantes, sin logotipos): clic en una pieza o lista con
+  teclado, desmontar y montar en el orden real, paso a paso con la explicación de cada paso, vista
+  explosionada, sin cristal o sin frontal, caja transparente, cables, flujo de aire, RGB con color y cinco
+  cámaras. Sin WebGL, la lista de piezas y sus fichas siguen funcionando.
+- **Con los datos**: ficha resumen, compatibilidad (las comprobaciones de placa, memoria y almacenamiento de
+  la web y las propias de este PC), consumo estimado y margen de la fuente, holguras dentro de la caja,
+  2,5 TB con el uso propuesto de cada unidad, mejoras posibles y botón de compartir.
 
 ### Para toda la web
 
@@ -133,6 +147,10 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 - **Almacenamiento:** cada modelo enlaza a su ficha (`STORAGE_DATA_META` y `STORAGE_SOURCES` de
   `js/data-storage.js`). Las velocidades son las «hasta» del fabricante; si solo las da para el modelo, no se
   reparten por capacidad. Sin precios. Crucial y Kingston no están porque sus webs bloquean la descarga.
+- **Mi PC:** las piezas con catálogo se leen de él; la fuente, la refrigeración y la caja están en
+  `js/data-mypc.js` (`MYPC_SOURCES`, con las fichas y manuales de Intel, MSI, Corsair, NVIDIA, KIOXIA, Samsung y
+  Seagate) hasta que tengan su fase. Lo que no se ha podido comprobar (p. ej., el reloj y el conector de la
+  gráfica: la web de GIGABYTE no dejó leer su ficha) sale como «—».
 
 ## Tecnología
 
@@ -159,7 +177,7 @@ llegarán por fases (plan en [`docs/PROGRESO.md`](docs/PROGRESO.md)).
 ├── pages/                      gpu.html y las secciones de GPU (gaming.html, compare.html…, con sus
 │                               URL de siempre), cpu*.html (procesadores), mb*.html (placas
 │                               base), ram*.html (memoria), storage*.html
-│                               (almacenamiento) y levels.html
+│                               (almacenamiento), my-pc.html (Mi PC) y levels.html
 ├── partials/                   Bloques comunes (cabecera, barra, pie, modal, noticias, metadatos)
 ├── css/style.css               Estilos (índice de secciones al principio)
 ├── js/                         i18n, datos, lógica común y un script por página
@@ -227,8 +245,8 @@ GitHub Actions las ejecuta en cada push y pull request, y antes de cada publicac
   - El título y la descripción de cada página están en `meta.*`.
   - `npm run shell` los usa también para el HTML y los metadatos para compartir.
 - **Datos:** GPUs en `js/data.js`, CPUs en `js/data-cpu.js`, chipsets de placa base en
-  `js/data-mb.js`, kits de memoria en `js/data-ram.js` y unidades de almacenamiento en
-  `js/data-storage.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en
+  `js/data-mb.js`, kits de memoria en `js/data-ram.js`, unidades de almacenamiento en
+  `js/data-storage.js` y el PC de «Mi PC» en `js/data-mypc.js`, cada uno con su fuente (`src`). Si no se puede verificar un dato, se deja en
   `null` (se muestra como pendiente).
 - **Componentes de la barra y de la portada:** en el registro `COMPONENTS` de `scripts/shell.js`
   (resumen, secciones, archivo de datos e icono). Un componente sin páginas sale como «Próximamente»;

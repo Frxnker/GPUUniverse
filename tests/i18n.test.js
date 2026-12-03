@@ -16,7 +16,7 @@ const DYNAMIC = {
   'ui.tier_*': ['entry', 'mid', 'high', 'ultra'],
   'fx.cat_*': ['desktop', 'laptop', 'workstation', 'server'],
   'fx.empty_*': ['favorites', 'recent', 'compare'],
-  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView', 'ramView', 'storageView'],
+  'fx.reason_*': ['view', 'page', 'favorite', 'compare', 'quiz', 'layer', 'tool', 'daily', 'share', 'achievement', 'dailyChallenge', 'game', 'cpuView', 'mbView', 'ramView', 'storageView', 'mypc'],
   'levels.titles.l*': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
   'levels.g_*': ['daily', 'hl', 'year', 'arch', 'time', 'expert'],
   'levels.g_*_desc': ['daily', 'hl', 'year', 'arch', 'time'],
@@ -74,8 +74,19 @@ const DYNAMIC = {
   'storage_tools.verdict_*': ['ok', 'warn', 'fail'],
   'storage_tools.check_*_label': ['slot', 'link', 'form', 'm2sata', 'sata', 'bay'],
   'storage_tools.cp_ref_*': ['hdd', 'sata', 'pcie3', 'pcie4', 'pcie5'],
-  'storage_tools.cp_limit_*': ['read', 'write', 'both']
+  'storage_tools.cp_limit_*': ['read', 'write', 'both'],
+  // Mi PC (Fase M): piezas del visor 3D y pasos del montaje de js/data-mypc.js
+  'mypc.parts.*.title': MYPC_DATA().parts,
+  'mypc.parts.*.desc': MYPC_DATA().parts,
+  'mypc.steps.*.title': MYPC_DATA().steps,
+  'mypc.steps.*.text': MYPC_DATA().steps
 };
+
+// Piezas del visor y pasos del montaje de «Mi PC» (js/data-mypc.js)
+function MYPC_DATA() {
+  const { MYPC_VIEW_PARTS, MYPC_STEPS } = loadData('data-mypc.js');
+  return { parts: Array.from(MYPC_VIEW_PARTS), steps: Array.from(MYPC_STEPS).map(s => s.id) };
+}
 
 // Formatos, usos y valores que se traducen de js/data-storage.js
 function STORAGE_DATA() {

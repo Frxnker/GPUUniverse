@@ -32,7 +32,7 @@ test('tabla de niveles: XP acumulada por nivel', async () => {
 
 test('XP por acción', async () => {
   const { P, close } = await engine();
-  assert.deepEqual(plain(P.XP), { view: 5, page: 15, favorite: 5, compare: 10, quiz: 30, layer: 20, tool: 20, daily: 10, share: 10, achievement: 25, dailyChallenge: 50 });
+  assert.deepEqual(plain(P.XP), { view: 5, page: 15, favorite: 5, compare: 10, quiz: 30, layer: 20, tool: 20, daily: 10, share: 10, achievement: 25, dailyChallenge: 50, mypc: 50 });
   close();
 });
 

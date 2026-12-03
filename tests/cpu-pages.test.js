@@ -76,9 +76,12 @@ test('portada: una tarjeta con enlace por componente disponible y «Próximament
   const cards = document.querySelectorAll('.comp-card').length;
   const badge = soon[0].querySelector('.comp-card-badge').textContent;
   const h1 = document.querySelectorAll('h1').length;
+  const feat = document.querySelector('.comp-card-featured');
+  const featured = [feat.getAttribute('href'), feat.querySelector('.comp-card-title').textContent];
   close();
   assert.deepEqual(errors, []);
-  assert.deepEqual(links, ['pages/gpu.html', 'pages/cpu.html', 'pages/mb.html', 'pages/ram.html', 'pages/storage.html']);
+  assert.deepEqual(links, ['pages/my-pc.html', 'pages/gpu.html', 'pages/cpu.html', 'pages/mb.html', 'pages/ram.html', 'pages/storage.html']);
+  assert.deepEqual(featured, ['pages/my-pc.html', 'Mein PC'], 'Mi PC va primero y destacado');
   assert.equal(soon.length, 2, 'fuente/caja/refrigeración y Monta tu PC');
   assert.equal(soonLinks, 0);
   assert.equal(icons, cards, 'cada tarjeta lleva su icono');

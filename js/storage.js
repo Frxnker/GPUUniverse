@@ -24,7 +24,7 @@
   // ---------- Datos ----------
   const ALL = STORAGE_DRIVES;
   const findDrive = id => ALL.find(d => d.id === id) || null;
-  const BRAND = { samsung: 'Samsung', wd: 'WD', seagate: 'Seagate', toshiba: 'Toshiba', corsair: 'Corsair', transcend: 'Transcend', amd: 'AMD', intel: 'Intel' };
+  const BRAND = { samsung: 'Samsung', wd: 'WD', seagate: 'Seagate', toshiba: 'Toshiba', corsair: 'Corsair', transcend: 'Transcend', kioxia: 'KIOXIA', amd: 'AMD', intel: 'Intel' };
   // Marca y nombre, sin repetir la marca cuando ya va en el nombre («WD Red Pro»)
   const fullName = d => (BRAND[d.brand] && d.name.startsWith(BRAND[d.brand]) ? d.name : `${BRAND[d.brand] || ''} ${d.name}`.trim());
   const CHIPSETS = typeof MB_CHIPSETS === 'undefined' ? [] : MB_CHIPSETS;
@@ -805,7 +805,7 @@
     }
 
     // Gráfica de barras de la métrica elegida (mismo dibujo que los comparadores de CPU y placas)
-    const BRAND_COLORS = { samsung: '70,130,235', wd: '150,110,230', seagate: '110,190,60', toshiba: '235,70,70', corsair: '232,190,0', transcend: '40,170,190' };
+    const BRAND_COLORS = { samsung: '70,130,235', wd: '150,110,230', seagate: '110,190,60', toshiba: '235,70,70', corsair: '232,190,0', transcend: '40,170,190', kioxia: '240,140,60' };
     function renderChart() {
       const drives = selected();
       if (!els.canvas || drives.length < 2 || els.results.hidden) return;

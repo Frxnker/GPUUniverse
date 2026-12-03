@@ -16,7 +16,7 @@
 // «Monta tu PC» (comprobaciones de compatibilidad).
 
 const CPU_DATA_META = {
-  reviewed: '2026-11-29'
+  reviewed: '2026-12-03'
 };
 
 // Tablas de Wikipedia, que citan las fichas de AMD e Intel. Se leyeron en su wikitexto (con las celdas
@@ -39,7 +39,9 @@ const CPU_SOURCES = {
   // Fichas de Intel: «Memory Types: Up to DDR5 5600 MT/s, Up to DDR4 3200 MT/s»
   arkI914900K: { name: 'Intel — Core i9-14900K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html' },
   arkI714700K: { name: 'Intel — Core i7-14700K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236783/intel-core-i7-processor-14700k-33m-cache-up-to-5-60-ghz/specifications.html' },
-  arkI514600K: { name: 'Intel — Core i5-14600K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236799/intel-core-i5-processor-14600k-24m-cache-up-to-5-30-ghz/specifications.html' }
+  arkI514600K: { name: 'Intel — Core i5-14600K (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236799/intel-core-i5-processor-14600k-24m-cache-up-to-5-30-ghz/specifications.html' },
+  // Fase M («Mi PC»): sin gráficos integrados en la ficha; precio recomendado 294 $ (bandeja) y 304 $ (caja)
+  arkI514600KF: { name: 'Intel — Core i5-14600KF (specifications)', url: 'https://www.intel.com/content/www/us/en/products/sku/236778/intel-core-i5-processor-14600kf-24m-cache-up-to-5-30-ghz/specifications.html' }
 };
 
 // Plataformas: el tipo de memoria que admite cada zócalo (para la compatibilidad CPU, placa y RAM).
@@ -104,6 +106,7 @@ const DESKTOP_CPUS = [
   { brand: 'intel', name: 'Core i9-14900K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 24, threads: 32, p: 8, e: 16, base: 3.2, boost: 6.0, l3: 36, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiRaptorLake', 'arkI914900K'] },
   { brand: 'intel', name: 'Core i7-14700K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 20, threads: 28, p: 8, e: 12, base: 3.4, boost: 5.6, l3: 33, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 409, src: ['wikiRaptorLake', 'arkI714700K'] },
   { brand: 'intel', name: 'Core i5-14600K', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 14, threads: 20, p: 6, e: 8, base: 3.5, boost: 5.3, l3: 24, tdp: 125, maxPower: 181, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: null, msrp: 319, src: ['wikiRaptorLake', 'arkI514600K'] },
+  { brand: 'intel', name: 'Core i5-14600KF', arch: 'Raptor Lake Refresh', year: 2023, launch: '2023-10', cores: 14, threads: 20, p: 6, e: 8, base: 3.5, boost: 5.3, l3: 24, tdp: 125, maxPower: 181, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'none', msrp: 294, src: ['wikiRaptorLake', 'arkI514600KF'] },
   { brand: 'intel', name: 'Core i5-14400', arch: 'Raptor Lake Refresh', year: 2024, launch: '2024-01', cores: 10, threads: 16, p: 6, e: 4, base: 2.5, boost: 4.7, l3: 20, tdp: 65, maxPower: 148, socket: 'LGA 1700', mem: ['DDR5-4800', 'DDR4-3200'], memCh: 2, igpu: 'UHD 730', msrp: 221, src: ['wikiRaptorLake'] },
   // Intel 13.ª generación (Raptor Lake, LGA 1700)
   { brand: 'intel', name: 'Core i9-13900K', arch: 'Raptor Lake', year: 2022, launch: '2022-10', cores: 24, threads: 32, p: 8, e: 16, base: 3.0, boost: 5.8, l3: 36, tdp: 125, maxPower: 253, socket: 'LGA 1700', mem: ['DDR5-5600', 'DDR4-3200'], memCh: 2, igpu: 'UHD 770', msrp: 589, src: ['wikiRaptorLake'] },

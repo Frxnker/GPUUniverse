@@ -30,7 +30,9 @@
   // XP de cada acción (las que se repiten tienen tope: una vez por GPU, por día, etc.)
   const XP = {
     view: 5, page: 15, favorite: 5, compare: 10, quiz: 30, layer: 20,
-    tool: 20, daily: 10, share: 10, achievement: 25, dailyChallenge: 50
+    tool: 20, daily: 10, share: 10, achievement: 25, dailyChallenge: 50,
+    // «Mi PC» (Fase M): desmontar el PC entero por primera vez
+    mypc: 50
   };
 
   // Secciones que cuentan para el logro "Explorador"
@@ -309,6 +311,11 @@
         award('compare', XP.compare, `storagecmp:${[...names].sort().join('|')}`);
         break;
       }
+      // «Mi PC» (Fase M): XP una sola vez, la primera vez que se desmonta el PC entero. Usa una clave de «una
+      // sola vez» (once), así que el formato guardado no cambia
+      case 'mypc':
+        if (payload === 'disassembled') award('mypc', XP.mypc, 'mypc:disassembled');
+        break;
       case 'lang':
         addUnique(state.langs, payload);
         break;

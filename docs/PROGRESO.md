@@ -1174,7 +1174,8 @@ búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
 | 3 — RAM | ✅ commit `bf36081` | 37 kits DDR5, DDR4 y DDR3 de Corsair, G.Skill y Crucial (DIMM, SO-DIMM y CUDIMM; velocidad, tiempos, latencia real, tensión, perfiles XMP/EXPO y arranque JEDEC), generaciones de SDRAM a DDR5, formatos (también CAMM2), comparador, historia, aprender (módulo en 3D), herramientas (cuánta RAM, velocidad oficial para tu CPU y tu placa con 2 o 4 módulos, latencia real) y recomendador. | `js/data-ram.js`, `js/ram.js`, `pages/ram*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
 | 3b — Unificar las páginas de GPU | ✅ commit `0f19830` | Las 8 páginas de GPU con el mismo diseño y estructura que las de CPU, placas y RAM: cabecera `page-hero` con cifras fijas y dibujo de GPU hecho con CSS (sin fotos generadas con IA), categorías como enlaces, tipos de memoria (de GDDR5 a HBM4) en el resumen, catálogos de workstation y servidor con los filtros, la tarjeta y la URL compartible de los de CPU, recomendador con el patrón de CPU, historia sin estilos en línea y Salón de la Fama dibujado. Mismas URL, ids de progreso y datos. | `js/gpu.js` (sustituye a `gaming.js` y `quiz.js`), `pages/gpu.html`, `gaming.html`, `workstation.html`, `server.html`, `compare.html`, `history.html`, `learn.html`, `tools.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Prueba de estructura de cabecera GPU = CPU, `npm test` en verde, revisión en 3 motores |
 | A — Repaso de la GPU y URL `/SiliconHUB/` | ✅ commit `9722c36` | Últimas diferencias entre las páginas de GPU y las de CPU (cifras en el formato del idioma, tarjeta, ficha, comparador, recomendador, rey del valor, mapa de arquitecturas y Salón de la Fama). Campos sin uso de `js/data.js` borrados. Web y repositorio con el nombre `SiliconHUB`. | `js/app.js`, `js/gpu.js`, `js/compare.js`, `js/tools.js`, `js/features.js`, `js/data.js`, `js/i18n.js`, `css/style.css`, `package.json`, `sw.js`, `scripts/serve.js`, `.vscode/launch.json`, README, todas las páginas (`npm run shell`), pruebas | Sin diferencias con CPU salvo lo propio de la GPU, nombre anterior solo en este historial, `npm test` en verde, revisión en 3 motores |
-| 4 — Almacenamiento | ✅ en local, sin commit | 45 modelos (229 capacidades) de SSD NVMe PCIe 5.0, 4.0 y 3.0, SSD SATA y discos duros de Samsung, WD, Seagate, Toshiba, Corsair y Transcend (interfaz, formato, lectura/escritura, IOPS, TBW, garantía, NAND y DRAM; en HDD, velocidad sostenida, rpm, caché, grabación y carga de trabajo), interfaces de SATA a PCIe 5.0, formatos, comparador a la capacidad elegida, historia, aprender (SSD M.2 y HDD en 3D), herramientas (cuánto espacio, qué admite tu placa y tiempo de copia) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
+| 4 — Almacenamiento | ✅ commit `2b22efc` | 45 modelos (229 capacidades) de SSD NVMe PCIe 5.0, 4.0 y 3.0, SSD SATA y discos duros de Samsung, WD, Seagate, Toshiba, Corsair y Transcend (interfaz, formato, lectura/escritura, IOPS, TBW, garantía, NAND y DRAM; en HDD, velocidad sostenida, rpm, caché, grabación y carga de trabajo), interfaces de SATA a PCIe 5.0, formatos, comparador a la capacidad elegida, historia, aprender (SSD M.2 y HDD en 3D), herramientas (cuánto espacio, qué admite tu placa y tiempo de copia) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
+| M — Mi PC | ✅ en local, sin commit | Página `my-pc.html` con un PC real: torre en 3D a escala con el visor de Aprender (desmontar y montar en el orden real, paso a paso, explosionada, caja, RGB, flujo de aire y cámaras) y, con los datos de los catálogos, ficha, compatibilidad, consumo, holguras, almacenamiento, mejoras y compartir. Piezas nuevas en los catálogos: i5-14600KF, MSI B760 GAMING PLUS WIFI DDR4, kit Corsair de 2 × 8 GB DDR4-3200 y KIOXIA EXCERIA PLUS G3. | `js/data-mypc.js`, `js/mypc.js`, `js/mypc-3d.js`, `pages/my-pc.html`, `js/learn-3d.js`, `vendor/three/`, … | Ídem |
 | 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
 | 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
 | 7 — «Monta tu PC» | ⬜ | Asistente: uso (gaming, edición, programación, IA, ofimática, streaming…), resolución u objetivo y presupuesto. Propone una configuración completa con reparto del presupuesto, alternativas más baratas y más caras y comprobaciones de compatibilidad (socket CPU/placa con `mbCheckCompat` de la Fase 2, tipo de RAM, potencia de la fuente con margen, largo de la GPU y altura del disipador en la caja). | `js/build.js`, `pages/build.html`, `js/i18n.js`, pruebas | Cada propuesta pasa todas las comprobaciones (pruebas con muchos presupuestos y usos) |
@@ -1202,8 +1203,9 @@ Las GPU ya tienen el consumo; para la Fase 7 hará falta añadirles el largo de 
    cuando lo publique), con fuente y fecha. Se decidirá más adelante.
 
 **Pendientes del plan** (lo que falta por datos que no se han podido leer o por decidir):
-- **Placas de ejemplo de las placas base: solo de ASUS.** Faltan MSI, Gigabyte y ASRock: sus webs bloquean
-  la descarga automática de las fichas (Fase 2). Sin ellas, los formatos que se muestran de cada chipset
+- **Placas de ejemplo de las placas base: casi todas de ASUS.** Faltan Gigabyte y ASRock y, de MSI, solo está la
+  placa de «Mi PC» (su manual en PDF sí se lee; la web de la placa, no): sus webs bloquean la descarga automática
+  de las fichas (Fase 2). Sin ellas, los formatos que se muestran de cada chipset
   son los de las placas de ASUS, y A520, A320, B350 y X370 no tienen ninguna.
 - **Kits de memoria de Kingston:** su web también bloquea la descarga automática (Fase 3). El catálogo de
   RAM lleva Corsair, G.Skill y Crucial.
@@ -1987,7 +1989,7 @@ GitHub Pages distingue mayúsculas. El nombre visible sigue siendo «SiliconHub�
 
 ---
 
-# Fase 4 — Almacenamiento ✅ (02/12/2026; en local, sin commit)
+# Fase 4 — Almacenamiento ✅ (02/12/2026; commit `2b22efc`)
 
 **Páginas** (prefijo `storage-`):
 - `pages/storage.html`: resumen con cifras, categorías, interfaces de SATA a PCIe 5.0, formatos, qué son TLC/QLC,
@@ -2080,3 +2082,86 @@ gráfica pisadas en móvil; tabla de capacidades de la ficha cortada; títulos d
   actualizaciones.
 
 **Pendiente:** Crucial, Kingston y los datos con «—»: ver «Pendientes del plan».
+
+---
+
+# Fase M — Mi PC ✅ (03/12/2026; en local, sin commit)
+
+Una página aparte, antes de seguir con la Fase 5: el PC de casa, pieza a pieza, en 3D y con los datos de la web.
+
+**Página** (`pages/my-pc.html`): destacada en la portada (tarjeta ancha, la primera) y en la barra de todas las páginas
+(junto a «Niveles»), y en el buscador. Mismo diseño que las demás (`page-hero` con cifras y dibujo CSS, tarjetas,
+6 idiomas, dos temas). Secciones: visor 3D, ficha resumen, compatibilidad, consumo, holguras, almacenamiento,
+mejoras, el montaje paso a paso y de dónde salen los datos (con lo que no se ha podido comprobar).
+
+**Piezas y fuentes** (todas comprobadas en la web del fabricante el 03/12/2026; lo que no, a `null` → «—»):
+
+| Pieza | Dónde está | Fuente |
+|---|---|---|
+| Intel Core i5-14600KF | Catálogo de CPU (nueva) | Intel ARK y su artículo 000102331 (Vmin Shift) |
+| MSI B760 GAMING PLUS WIFI DDR4 | Placa de ejemplo del chipset B760 (nueva) y `MYPC_BOARD` (plano, ranuras, cabezales) | Manual en inglés y ficha PDF de MSI |
+| 4 × 8 GB Corsair Vengeance RGB PRO DDR4-3200 CL16 (2 kits CMW16GX4M2C3200C16) | Catálogo de RAM (nuevo) | Ficha de Corsair |
+| GIGABYTE RTX 5070 WINDFORCE OC SFF 12G | Chip en el catálogo de GPU; la tarjeta en `MYPC_GPU` | NVIDIA (RTX 5070 y lista SFF-Ready, con las medidas); gigabyte.com da error 403 |
+| KIOXIA EXCERIA PLUS G3 1 TB | Catálogo de almacenamiento (nuevo, marca nueva) | Web de KIOXIA Europa |
+| Samsung 980 500 GB y Seagate BarraCuda ST1000DM010 | Catálogo de almacenamiento (ya estaban) | Ficha PDF de Samsung y de Seagate |
+| MSI MAG CORELIQUID A13 240 (arriba, sacando aire) | `MYPC_COOLER` (hasta la Fase 5) | Fichas PDF de MSI |
+| Corsair RM750 (CP-9020234-EU) | `MYPC_PSU` (hasta la Fase 5) | Web de Corsair y guía rápida de la serie RM |
+| Corsair 4000D AIRFLOW | `MYPC_CASE` (hasta la Fase 6) | Web de Corsair, guía rápida y su artículo de las cajas 4000/5000/7000 |
+
+**Datos** (`js/data-mypc.js`, solo datos y funciones puras): piezas (`MYPC_PARTS`, con el enlace a su catálogo), piezas del
+visor y de quién es cada una, orden real de montaje (11 pasos: CPU, RAM y los dos M.2 en la placa fuera de la caja,
+fuente, placa, AIO, disco duro, gráfica, cables y cristal) y las funciones `mypcStorage`, `mypcPower`, `mypcClearance`,
+`mypcChecks` y `mypcUpgrades`. Fuente, refrigeración y caja llevan ya los campos de su futuro catálogo.
+
+**Con los datos** (`js/mypc.js`):
+- **Compatibilidad:** `mbCheckCompat` (CPU ↔ placa), `ramCheckCompat` (memoria con 4 módulos), `storageCheckCompat` (cada
+  unidad) y las propias (memoria en la placa, ranuras M.2, SATA, ranura de la gráfica, zócalo del AIO, cables de la
+  fuente, cabezales, consumo, holguras y flujo de aire). Resultado: compatible, con avisos.
+- **Consumo:** 453 W como mínimo con las cifras publicadas (CPU 181 W de turbo máximo, GPU 250 W, unidades, bomba y
+  ventiladores del AIO); placa, memoria y ventiladores de la caja no publican la suya y no se suman. Sobran 297 W
+  (60 % de carga); NVIDIA pide 650 W para la RTX 5070.
+- **Holguras:** gráfica 282 de 360 mm, fuente 160 de 180 mm (con la jaula de discos), radiador de 240 arriba (lo
+  admite con cualquier memoria de Corsair), placa ATX en caja E-ATX y la gráfica de 50 mm tapa PCI_E2.
+- **Almacenamiento:** 2,5 TB; KIOXIA (5000 MB/s) para sistema y juegos, Samsung 980 (3100 MB/s) para programas y
+  proyectos, BarraCuda para copias y archivos.
+- **Mejoras:** PCI_E3 (PCIe 4.0 ×4), PCI_E4 y PCI_E5 libres; 0 de 2 M.2 y 3 de 4 SATA libres; memoria hasta 128 GB
+  (placa) cambiando los módulos; 297 W de margen; 2 ventiladores más delante.
+- **Compartir:** en móvil, el menú del sistema; si no, copia el enlace. **XP:** 50 la primera vez que se desmonta
+  entero (clave `mypc:disassembled`); no cambia el formato guardado.
+
+**Visor 3D** (`js/mypc-3d.js`, modelo externo de `js/learn-3d.js`): torre procedimental a escala con las medidas de las
+fichas y el plano del manual de la placa, sin logotipos. Clic en una pieza o lista con teclado (resalta y abre su ficha,
+con enlace al catálogo), desmontar y montar animado en el orden real, paso a paso con Anterior/Siguiente y el texto de
+cada paso, explosionada, sin cristal, sin frontal, caja transparente, cables, flujo de aire (flechas animadas) y RGB
+(encendido, color de la web por defecto y 5 más). Cámaras: frontal, lateral, trasera, cenital y dentro. Rendimiento:
+se dibuja solo cuando algo cambia, `InstancedMesh` en lo repetido, menos calidad en móvil y sin sombras en lo pequeño;
+con «reducir movimiento», todo va de golpe; sin WebGL, aviso y la lista de piezas con sus fichas.
+- `js/learn-3d.js`: los modelos externos reciben `connect` (vista, objetivos y volver a pintar) para que la página mande.
+- `vendor/three/`: el paquete no traía `Quaternion`, `Matrix4`, `Euler`, `ConeGeometry`, `MeshBasicMaterial`, `DoubleSide` ni
+  `RepeatWrapping` (el visor no arrancaba en un navegador real). Añadidos a `entry.js` y recompilado con los pasos del
+  README (antes, se comprobó que esos pasos dan el archivo actual byte a byte): 480 bytes más.
+
+**Otros cambios:** marcas MSI, GIGABYTE y KIOXIA en el pie (6 idiomas), README y `CREDITOS.md`; plurales de «años»
+(`trPlural`) en los 6 idiomas; `VERSION` del service worker `v12` con la página y los 3 scripts nuevos; sitemap con 41 URL.
+
+**Cómo se ha comprobado**
+- **`npm test`: ver el informe de la sesión.** Falla solo `site.test.js` mientras los 4 archivos nuevos no estén en git.
+- **Pruebas nuevas:** `tests/mypc-data.test.js` (9: fuentes, piezas y catálogo, visor y orden de montaje, almacenamiento,
+  consumo, holguras, compatibilidad, mejoras y datos a `null`) y `tests/mypc-pages.test.js` (7: carga en es y de, sin
+  WebGL, enlaces que abren la ficha en cada catálogo, controles con la API del modelo, «reducir movimiento», XP una
+  sola vez sin tocar lo guardado y compartir, y el enlace en la barra). Actualizadas las de portada, progreso,
+  almacenamiento e i18n.
+- **Navegador real** (Chrome, Firefox y WebKit; 1440×900 y 390×844; claro y oscuro; español y alemán): errores de consola,
+  desbordes y el visor entero (desmontar, montar, explosionada, paso a paso, caja, RGB, cámaras y pieza), con capturas.
+
+**Para revisar o decidir**
+- **Discrepancias con lo que se dio:** el i5-14600KF llega a 5,3 GHz (no 5,4) y la placa trae Wi-Fi 6E.
+- **Avisos del propio PC:** BIOS con el microcódigo 0x12F o posterior (Vmin Shift); el B760 no deja subir el
+  procesador K (sí la memoria); dos kits de 2 × 8 GB no son un kit probado de 4 (Corsair garantiza cada kit) y su lista de
+  compatibilidad llega a la serie 600 de Intel; la gráfica PCIe 5.0 va a PCIe 4.0 ×16; la fuente no trae cable 12V-2x6;
+  presión de aire negativa (entra 1 ventilador y salen 3).
+- **Sin comprobar («—»):** reloj, conector y fuente recomendada de la gráfica (403 en gigabyte.com), DRAM del KIOXIA,
+  rpm de los ventiladores y TDP del AIO, consumo de placa, memoria y ventiladores de la caja, y el color de la caja (se
+  dibuja negra).
+- **Supuestos del modelo 3D:** el KIOXIA en M2_1 y el Samsung en M2_2 (los dos van a PCIe 4.0 ×4 en cualquiera), el disco
+  duro en la bandeja de abajo y en SATA5, y la posición exacta de algunas piezas en la caja (las guías de Corsair no dan cotas).

@@ -23,7 +23,7 @@
 // docs/PROGRESO.md). La latencia real se calcula: ns = CL × 2000 / MT/s.
 
 const RAM_DATA_META = {
-  reviewed: '2026-11-29'
+  reviewed: '2026-12-03'
 };
 
 const RAM_SOURCES = {
@@ -162,6 +162,8 @@ const RAM_KITS = [
   { brand: 'corsair', series: 'Vengeance LPX', name: 'Vengeance LPX DDR4-3200 CL16 32 GB', part: 'CMK32GX4M2E3200C16', type: 'DDR4', form: 'dimm', modules: 2, moduleGb: 16, speed: 3200, cl: 16, timings: null, voltage: 1.35, xmp: '2.0', expo: false, spd: spd(2133, 15, 1.2), rgb: false, url: CORSAIR('cmk32gx4m2e3200c16/vengeance-lpx-32gb-2-x-16gb-ddr4-dram-3200mhz-c16-memory-kit-black-cmk32gx4m2e3200c16'), src: ['corsair'] },
   { brand: 'corsair', series: 'Vengeance LPX', name: 'Vengeance LPX DDR4-3600 CL18 32 GB', part: 'CMK32GX4M2D3600C18', type: 'DDR4', form: 'dimm', modules: 2, moduleGb: 16, speed: 3600, cl: 18, timings: null, voltage: 1.35, xmp: '2.0', expo: false, spd: spd(2133, 15, 1.2), rgb: false, url: CORSAIR('cmk32gx4m2d3600c18/vengeancea-lpx-32gb-2-x-16gb-ddr4-dram-3600mhz-c18-memory-kit-black-cmk32gx4m2d3600c18'), src: ['corsair'] },
   { brand: 'corsair', series: 'Vengeance RGB PRO', name: 'Vengeance RGB PRO DDR4-3200 CL16 32 GB', part: 'CMW32GX4M2E3200C16', type: 'DDR4', form: 'dimm', modules: 2, moduleGb: 16, speed: 3200, cl: 16, timings: null, voltage: 1.35, xmp: '2.0', expo: false, spd: spd(2133, 15, 1.2), rgb: true, url: CORSAIR('cmw32gx4m2e3200c16/vengeance-rgb-pro-32gb-2-x-16gb-ddr4-dram-3200mhz-c16-memory-kit-black-cmw32gx4m2e3200c16'), src: ['corsair'] },
+  // Fase M («Mi PC»: dos de estos kits llenan las 4 ranuras). Ficha leída el 03/12/2026 en su URL corta
+  { brand: 'corsair', series: 'Vengeance RGB PRO', name: 'Vengeance RGB PRO DDR4-3200 CL16 16 GB', part: 'CMW16GX4M2C3200C16', type: 'DDR4', form: 'dimm', modules: 2, moduleGb: 8, speed: 3200, cl: 16, timings: null, voltage: 1.35, xmp: '2.0', expo: false, spd: spd(2133, 15, 1.2), rgb: true, url: 'https://www.corsair.com/p/CMW16GX4M2C3200C16', src: ['corsair'] },
 
   // ---------- G.Skill (página «Specification» de cada kit: tiempos completos y arranque SPD) ----------
   { brand: 'gskill', series: 'Trident Z5 Neo RGB', name: 'Trident Z5 Neo RGB DDR5-6000 CL30 32 GB', part: 'F5-6000J3038F16GX2-TZ5NR', type: 'DDR5', form: 'dimm', modules: 2, moduleGb: 16, speed: 6000, cl: 30, timings: '30-38-38-96', voltage: 1.35, xmp: '3.0', expo: true, spd: spd(4800, null, 1.1), rgb: true, url: GSKILL('165/390/1661410135/F5-6000J3038F16GX2-TZ5NR'), src: ['gskill'] },

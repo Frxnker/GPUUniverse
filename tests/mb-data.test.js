@@ -123,7 +123,8 @@ test('placas de ejemplo: ficha del fabricante (https), formato conocido y memori
   const forms = Object.keys(mb.MB_FORM_NAMES);
   const bad = CHIPSETS.flatMap(c => Array.from(c.boards).map(b => {
     const issues = [];
-    if (!/^https:\/\/(rog\.asus\.com|www\.asus\.com)\//.test(b.url)) issues.push(`URL ${b.url}`);
+    // ASUS y, la placa de «Mi PC» (Fase M), el manual de MSI
+    if (!/^https:\/\/(rog\.asus\.com|www\.asus\.com|download-2\.msi\.com)\//.test(b.url)) issues.push(`URL ${b.url}`);
     if (!forms.includes(b.form)) issues.push(`formato ${b.form}`);
     if (!(Array.isArray(Array.from(b.size)) && b.size.length === 2 && b.size.every(v => v >= 150 && v <= 340))) issues.push('medidas');
     if (!(Number.isInteger(b.dimms) && b.dimms >= 2 && b.dimms <= 16)) issues.push('ranuras');

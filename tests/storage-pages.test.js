@@ -47,7 +47,7 @@ test('resumen del almacenamiento: cifras, interfaces de SATA a PCIe 5.0 y format
   const m2 = text(document.querySelector('#storage-formats .storage-format'));
   close();
   assert.deepEqual(errors, []);
-  assert.deepEqual(stats, { models: String(DRIVES.length), brands: '6', largest: '26 TB' });
+  assert.deepEqual(stats, { models: String(DRIVES.length), brands: '7', largest: '26 TB' });
   assert.deepEqual(heads, ['SATA 6 Gbit/s', 'PCIe 3.0 ×4', 'PCIe 4.0 ×4', 'PCIe 5.0 ×4']);
   assert.match(max, /600 MB\/s.*3,938 MB\/s.*7,877 MB\/s.*15,754 MB\/s/);
   assert.deepEqual(formats, ['M.2 2280', 'M.2 2242', 'M.2 2230', '2.5″', '3.5″']);

@@ -1,7 +1,7 @@
 # Three.js (copia local para el visor 3D)
 
 `three-viewer.min.js` es **Three.js 0.186.1** (licencia MIT, ver `LICENSE`) reducido a lo que usa
-`js/learn-3d.js`: las clases exportadas en `entry.js` y tres módulos de `addons` del mismo paquete
+`js/learn-3d.js` y sus modelos (también `js/mypc-3d.js`, el PC de «Mi PC»): las clases exportadas en `entry.js` y tres módulos de `addons` del mismo paquete
 (`OrbitControls`, `RoomEnvironment` y `RoundedBoxGeometry`).
 
 `js/learn-3d.js` usa además piezas internas de `PMREMGenerator` (`_setSize`, `_allocateTargets`,

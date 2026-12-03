@@ -25,7 +25,7 @@
 // lanzamiento: las fichas no los dan (ver docs/PROGRESO.md). 1 TB = 1000 GB, como en las fichas.
 
 const STORAGE_DATA_META = {
-  reviewed: '2026-12-02'
+  reviewed: '2026-12-03'
 };
 
 const STORAGE_SOURCES = {
@@ -38,6 +38,7 @@ const STORAGE_SOURCES = {
   toshiba: { name: 'Toshiba — Internal hard drives', url: 'https://www.toshiba-storage.com/products/internal-hard-drives/' },
   corsair: { name: 'Corsair — Storage', url: 'https://www.corsair.com/us/en/c/data-storage' },
   transcend: { name: 'Transcend — Internal SSD', url: 'https://www.transcend-info.com/product/internal-ssd' },
+  kioxia: { name: 'KIOXIA — EXCERIA PLUS G3 NVMe SSD', url: 'https://europe.kioxia.com/en-mea/personal/ssd/exceria-plus-g3-nvme-ssd.html' },
   corsairMp700: { name: 'Corsair — MP700 ELITE vs MP700 PRO vs MP700 PRO SE', url: 'https://www.corsair.com/us/en/explorer/diy-builder/storage/mp700-elite-vs-mp700-pro-vs-mp700-pro-se/' },
   corsairMicro: { name: 'Corsair — MP700 MICRO vs MP600 MICRO', url: 'https://www.corsair.com/us/en/explorer/diy-builder/storage/mp700-micro-vs-mp600-micro-whats-the-difference/' },
   corsairDram: { name: 'Corsair — Which CORSAIR SSDs have a DRAM cache', url: 'https://www.corsair.com/us/en/explorer/diy-builder/storage/which-corsair-ssds-have-a-dram-cache/' },
@@ -157,6 +158,10 @@ const STORAGE_DRIVES = [
     [1000, 7400, 7000, 1300, 1300, 1100, null, 'ZP1000GM30063'], [2000, 7400, 6900, 1300, 1300, 2400, null, 'ZP2000GM30063'], [4000, 7400, 6800, 1300, 1300, 5050, null, 'ZP4000GM30063']]) },
   { id: 'seagate-firecuda-530', brand: 'seagate', name: 'FireCuda 530', kind: 'nvme', form: '2280', pcie: 4, lanes: 4, nvme: '1.4', nand: 'tlc', dram: null, years: 5, url: 'https://www.seagate.com/files/www-content/datasheets/pdfs/firecuda-530-ssd-DS2059-3-2112GB-en_GB.pdf', src: ['seagate'], variants: ssd([
     [500, 7000, 3000, 400, 700, 640, null, 'ZP500GM30013'], [1000, 7300, 6000, 800, 1000, 1275, null, 'ZP1000GM30013'], [2000, 7300, 6900, 1000, 1000, 2550, null, 'ZP2000GM30013'], [4000, 7250, 6900, 1000, 1000, 5100, null, 'ZP4000GM30013']]) },
+  // KIOXIA EXCERIA PLUS G3 (Fase M, el SSD de «Mi PC»): la web lista HMB entre sus funciones, pero no dice
+  // si lleva DRAM propia (null). Ficha leída el 03/12/2026
+  { id: 'kioxia-exceria-plus-g3', brand: 'kioxia', name: 'EXCERIA PLUS G3', kind: 'nvme', form: '2280', pcie: 4, lanes: 4, nvme: '1.4', nand: 'tlc', dram: null, years: 5, url: 'https://europe.kioxia.com/en-mea/personal/ssd/exceria-plus-g3-nvme-ssd.html', src: ['kioxia'], variants: ssd([
+    [1000, 5000, 3900, 770, 950, 600, null, 'LSD10Z001TG8'], [2000, 5000, 3900, 680, 950, 1200, null, 'LSD10Z002TG8']]) },
   { id: 'corsair-mp600-micro', brand: 'corsair', name: 'MP600 MICRO', kind: 'nvme', form: '2242', pcie: 4, lanes: 4, nvme: null, nand: 'tlc', dram: false, years: 5, max: { read: 7000, write: 6200, iopsR: 1000, iopsW: 1200, tbw: 1200 }, url: CORSAIR_SSD('cssd-f2000gbmp600mcr2/mp600-micro-2tb-pcie-4-0-gen4-x4-nvme-m-2-2242-ssd-cssd-f2000gbmp600mcr2'), src: ['corsair', 'corsairMicro', 'corsairDram'], variants: ssdParts([[1000], [2000]]) },
   // ---------- NVMe PCIe 3.0 ----------
   { id: 'samsung-980', brand: 'samsung', name: '980', kind: 'nvme', form: '2280', pcie: 3, lanes: 4, nvme: '1.4', nand: 'tlc', dram: false, years: 5, url: SAMSUNG_PDF('data-sheet/Samsung_NVMe_SSD_980_Data_Sheet_Rev.1.1.pdf'), src: ['samsung'], variants: ssd([

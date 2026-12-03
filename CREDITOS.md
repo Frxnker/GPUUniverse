@@ -52,19 +52,25 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - Procesadores: tablas de Wikipedia (que citan las fichas de AMD e Intel) y fichas de Intel; lista en
   `CPU_SOURCES` de `js/data-cpu.js`.
 - Placas base: tablas oficiales de chipsets de AMD (AM5 y AM4), tablas de Wikipedia (chipsets de
-  AMD e Intel, zócalos y formatos) y las fichas técnicas de ASUS de las placas de ejemplo, enlazadas
-  en cada una; lista en `MB_SOURCES` y `boards` de `js/data-mb.js`.
+  AMD e Intel, zócalos y formatos) y las fichas técnicas de ASUS (y el manual de MSI de la placa de «Mi PC»)
+  de las placas de ejemplo, enlazadas en cada una; lista en `MB_SOURCES` y `boards` de `js/data-mb.js`.
 - Memoria RAM: las fichas técnicas de Corsair, G.Skill y Crucial de cada kit (enlazadas en cada uno),
   las fichas de AMD de cada Ryzen (velocidad de la memoria con 2 y 4 módulos), Wikipedia (estándares de
   JEDEC, formatos, XMP y EXPO, Arrow Lake, Raptor Lake y Alder Lake) y los requisitos oficiales de
   Microsoft (Windows 11 y Visual Studio 2022), Epic Games (Unreal Engine), LM Studio y las páginas de
   Steam de Cyberpunk 2077, Baldur’s Gate 3 y Microsoft Flight Simulator 2024; lista en `RAM_SOURCES` de
   `js/data-ram.js`.
-- Almacenamiento: las fichas técnicas de Samsung, SanDisk y Western Digital, Seagate, Toshiba, Corsair y
-  Transcend de cada modelo (enlazadas en cada uno), Wikipedia (PCI Express, NVM Express, M.2, SATA, discos
+- Almacenamiento: las fichas técnicas de Samsung, SanDisk y Western Digital, Seagate, Toshiba, Corsair,
+  Transcend y KIOXIA de cada modelo (enlazadas en cada uno), Wikipedia (PCI Express, NVM Express, M.2, SATA, discos
   duros y su historia, SSD, SMR, HAMR y los modelos del Salón de la Fama), los requisitos oficiales de
   Microsoft (Windows 11 y Visual Studio 2026), Ubuntu, Android Studio, Adobe y las páginas de Steam de los
   juegos, y las tasas de bits de YouTube; lista en `STORAGE_SOURCES` de `js/data-storage.js`.
+
+- Mi PC: la ficha de Intel del Core i5-14600KF y su artículo sobre la inestabilidad «Vmin Shift», el manual y la
+  ficha de MSI de la B760 GAMING PLUS WIFI DDR4, las fichas de Corsair (memoria, RM750 y su guía rápida, 4000D
+  AIRFLOW, su guía y su artículo sobre las cajas 4000, 5000 y 7000), de MSI (MAG CORELIQUID A13 240), de KIOXIA,
+  Samsung y Seagate (unidades) y de NVIDIA (RTX 5070 y su lista SFF-Ready); lista en `MYPC_SOURCES` de
+  `js/data-mypc.js`. El modelo 3D es propio, sin logotipos.
 
 ## Noticias
 
@@ -80,6 +86,7 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - AMD, Radeon, Instinct, FSR, Ryzen, Threadripper y EPYC son marcas de Advanced Micro Devices, Inc.
 - Intel, Arc, Gaudi, XeSS, Core y Xeon son marcas de Intel Corporation.
 - ASUS, ROG, ROG Strix, TUF Gaming y PRIME son marcas de ASUSTeK Computer Inc.
+- MSI es marca de Micro-Star International Co., Ltd.; GIGABYTE, de GIGA-BYTE Technology Co., Ltd.
 - Corsair, Vengeance y Dominator son marcas de Corsair Memory, Inc.
 - G.Skill, Trident Z, Ripjaws, Flare X y Aegis son marcas de G.Skill International Enterprise Co., Ltd.
 - Crucial es marca de Micron Technology, Inc.
@@ -87,7 +94,8 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - SanDisk, WD, WD_BLACK, WD Red, WD Purple, WD Gold, WD Blue y WD Green son marcas de Western Digital
   Corporation, SanDisk Corporation o sus filiales.
 - Seagate, BarraCuda, IronWolf, Exos y FireCuda son marcas de Seagate Technology LLC.
-- Toshiba es marca de Toshiba Corporation; Transcend, de Transcend Information, Inc.
+- Toshiba es marca de Toshiba Corporation; Transcend, de Transcend Information, Inc.; KIOXIA, de KIOXIA
+  Corporation.
 - JEDEC es marca de JEDEC Solid State Technology Association; XMP es marca de Intel Corporation y
   EXPO, de Advanced Micro Devices, Inc.
 - Windows, Visual Studio y Microsoft Flight Simulator son marcas de Microsoft Corporation; Unreal Engine,
