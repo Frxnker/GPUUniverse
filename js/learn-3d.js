@@ -271,6 +271,189 @@
   renderList();
   setLayer(UI.firstLayer);
 
+  // ----- Opacidad de los materiales que se desvanecen -----
+  // En reposo (opacidad 1) van en la cola opaca, sin mezcla y escribiendo profundidad; mientras se van, en la
+  // transparente, mezclados y sin escribirla. Three añade OPAQUE al shader (alfa a 1) solo con transparent =
+  // false y mezcla normal: en reposo se usa NoBlending, así los dos estados comparten programa y cambiar de uno
+  // a otro no recompila nada. Como sin OPAQUE el alfa de salida sería el de las texturas, fadeShader lo deja en
+  // la opacidad del material (tras descartar los agujeros con alphaTest): en reposo, 1.
+  function fadeShader(shader) {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n\tdiffuseColor.a = opacity;');
+  }
+  const THREE_CONST = { NoBlending: 0, NormalBlending: 1 }; // valores de Three.js (el módulo se carga después)
+  function setOpacity(m, opacity) {
+    m.opacity = opacity;
+    if (!m.userData.fades) return;
+    const solid = opacity >= 1;
+    if (m.transparent === !solid && m.userData.solid === solid) return;
+    m.userData.solid = solid;
+    m.transparent = !solid;
+    m.depthWrite = solid;
+    m.blending = solid ? THREE_CONST.NoBlending : THREE_CONST.NormalBlending;
+  }
+
+  // ----- Materiales, capas, mallas y geometrías de un modelo -----
+  // Todo lo que necesita un modelo para construirse, sin renderer: lo usa el visor y también las pruebas
+  // (tests/mypc-3d.test.js), que construyen el modelo de «Mi PC» sin WebGL
+  function createKit(THREE, SCENE) {
+    // ----- Materiales -----
+    // Cada pieza tiene los suyos (compartidos entre sus mallas) para poder resaltarla sola. Los de las
+    // piezas que se desvanecen (FADES: en la GPU, carcasa, ventiladores y disipador; en la CPU, la tapa; en
+    // «Mi PC», todas) son opacos mientras la pieza está entera y transparentes solo mientras se va (ver
+    // setOpacity). Si estuvieran siempre en la cola transparente, Three los ordenaría por la distancia de su
+    // centro a la cámara y, al girar, unas piezas taparían o dejarían de tapar a otras.
+    // Las rejillas y mallas (alphaMap) llevan alphaTest: sus agujeros no se dibujan ni escriben profundidad.
+    // LAYER_OF: capa (grupo) de cada pieza; las que no salen van en la base (la PCB o la placa base).
+    // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista). En el
+    // módulo de memoria, «mod» es el módulo (sale de la ranura) y «hs», su disipador, que va dentro. En el
+    // almacenamiento, «hs» y «chips» son del SSD, y «cover», «body» (caja y motor), «disk» y «arm», del disco duro.
+    const LAYER_OF = EXT ? EXT.layerOf : MODEL === 'cpu'
+      ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
+      : MODEL === 'mb' ? { heatsink: 'hs' }
+        : MODEL === 'ram' ? { heatsink: 'hs', pcb: 'mod', chips: 'mod', pmic: 'mod', spd: 'mod', notch: 'mod', contacts: 'mod' }
+        : MODEL === 'storage' ? { heatsink: 'hs', ctrl: 'chips', nand: 'chips', dram: 'chips', cover: 'cover', platter: 'disk', head: 'arm', arm: 'arm', motor: 'body' }
+          : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
+    const FADES = EXT ? EXT.fades : MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : MODEL === 'storage' ? ['heatsink', 'cover'] : ['heatsink', 'shroud', 'fan'];
+    const partMats = {};
+    const accentMats = [];
+    const accent = new THREE.Color();
+    function mat(part, color, roughness, metalness, extra = {}) {
+      // Translúcido de por sí (cristal, calcomanías): siempre en la cola transparente, sin escribir profundidad
+      const see = extra.transparent === true || extra.depthWrite === false || (extra.opacity ?? 1) < 1;
+      const fades = FADES.includes(part) && !see;
+      const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, transparent: see, ...extra });
+      if (m.alphaMap && !(m.alphaTest > 0)) m.alphaTest = 0.5;
+      if (fades) {
+        m.userData.fades = true;
+        m.onBeforeCompile = fadeShader;
+        setOpacity(m, 1);
+      }
+      m.userData.emissive = m.emissive.clone();
+      m.userData.glow = m.emissiveIntensity;
+      (partMats[part] = partMats[part] || []).push(m);
+      return m;
+    }
+    // Detalle de acento: brilla (emissive) con el color de acento del tema
+    function accentMat(part) {
+      const m = mat(part, 0x0b0d0c, 0.4, 0.2);
+      accentMats.push(m);
+      return m;
+    }
+
+    // Grupos: en la GPU, PCB, disipador y carcasa; en la CPU, la placa base con el zócalo, el
+    // procesador (que sale del zócalo) y su tapa, que va dentro del procesador; en la placa base, la
+    // placa, sus disipadores y los componentes montados
+    const modelGroup = new THREE.Group();
+    // Modelo externo: un grupo por capa; layers dice dentro de qué capa va cada una (null: en el modelo)
+    const layers = EXT ? Object.fromEntries(Object.keys(EXT.layers).map(key => [key, new THREE.Group()])) : MODEL === 'cpu'
+      ? { base: new THREE.Group(), pkg: new THREE.Group(), ihs: new THREE.Group() }
+      : MODEL === 'mb'
+        ? { base: new THREE.Group(), hs: new THREE.Group(), build: new THREE.Group() }
+        : MODEL === 'ram'
+          ? { base: new THREE.Group(), mod: new THREE.Group(), hs: new THREE.Group() }
+        : MODEL === 'storage'
+          ? { base: new THREE.Group(), hs: new THREE.Group(), chips: new THREE.Group(), cover: new THREE.Group(), body: new THREE.Group(), disk: new THREE.Group(), arm: new THREE.Group() }
+          : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
+    const BASE_LAYER = EXT ? EXT.base : MODEL === 'gpu' ? 'pcb' : 'base';
+    if (EXT) {
+      Object.entries(EXT.layers).forEach(([key, parent]) => (parent ? layers[parent] : modelGroup).add(layers[key]));
+    } else if (MODEL === 'cpu') {
+      layers.pkg.add(layers.ihs);
+      modelGroup.add(layers.base, layers.pkg);
+    } else if (MODEL === 'mb') {
+      modelGroup.add(layers.base, layers.hs, layers.build);
+    } else if (MODEL === 'ram') {
+      layers.mod.add(layers.hs);
+      modelGroup.add(layers.base, layers.mod);
+    } else if (MODEL === 'storage') {
+      modelGroup.add(...Object.values(layers));
+    } else {
+      modelGroup.add(layers.pcb, layers.heatsink, layers.shroud);
+    }
+    modelGroup.position.y = SCENE.groupY;
+
+    const meshesByPart = {};
+    const interactable = [];
+    // Añade una malla de una pieza a su capa. Cada malla guarda su pieza en userData.part, que usan el
+    // raycast y la lista de piezas.
+    function add(part, mesh, [x, y, z] = [0, 0, 0]) {
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.part = part;
+      layers[LAYER_OF[part] || BASE_LAYER].add(mesh);
+      interactable.push(mesh);
+      (meshesByPart[part] = meshesByPart[part] || []).push(mesh);
+      return mesh;
+    }
+    // Decoración que no es una pieza de la lista (la placa base alrededor del zócalo, los componentes
+    // montados en la placa base): no se puede elegir ni se resalta. Va en la base o en la capa indicada.
+    function addStatic(mesh, [x, y, z] = [0, 0, 0], layer = BASE_LAYER) {
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      layers[layer].add(mesh);
+      return mesh;
+    }
+    // Lo que se repite va en una InstancedMesh (una sola llamada de dibujo). Cada copia:
+    // [x, y, z, giro en Y, escala X, escala Y, escala Z]. Con part = null es decoración (addStatic, en la
+    // capa `layer` si se indica).
+    const dummy = new THREE.Object3D();
+    function instances(part, geometry, material, list, layer) {
+      const mesh = new THREE.InstancedMesh(geometry, material, list.length);
+      list.forEach(([x, y, z, ry = 0, sx = 1, sy = 1, sz = 1], i) => {
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(0, ry, 0);
+        dummy.scale.set(sx, sy, sz);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      });
+      mesh.computeBoundingSphere();
+      return part ? add(part, mesh) : addStatic(mesh, undefined, layer);
+    }
+
+    // ----- Geometrías auxiliares -----
+    const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+    const rbox = (x, y, z, r) => new THREE.RoundedBoxGeometry(x, y, z, 2, r);
+    const cyl = (r, height, segments) => new THREE.CylinderGeometry(r, r, height, segments);
+    // Rectángulo de esquinas redondeadas en una forma 2D (Shape o Path)
+    function roundRect(path, x0, y0, x1, y1, r) {
+      path.moveTo(x0 + r, y0);
+      path.lineTo(x1 - r, y0);
+      path.quadraticCurveTo(x1, y0, x1, y0 + r);
+      path.lineTo(x1, y1 - r);
+      path.quadraticCurveTo(x1, y1, x1 - r, y1);
+      path.lineTo(x0 + r, y1);
+      path.quadraticCurveTo(x0, y1, x0, y1 - r);
+      path.lineTo(x0, y0 + r);
+      path.quadraticCurveTo(x0, y0, x0 + r, y0);
+      return path;
+    }
+    const circle = (x, y, r, path = new THREE.Path()) => path.absarc(x, y, r, 0, Math.PI * 2, false);
+    // Extruye una forma dibujada en planta (la y de la forma es -z) y la tumba: grosor hacia +y.
+    // Grupo 0 = caras de arriba y abajo; grupo 1 = cantos y bisel.
+    function slab(shape, depth, bevel, curveSegments = 12) {
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments
+      });
+      return geometry.rotateX(-Math.PI / 2);
+    }
+    // Números pseudoaleatorios con semilla (mulberry32): la placa sale siempre igual
+    let seed = 5090;
+    const rand = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    return {
+      modelGroup, layers, BASE_LAYER, LAYER_OF, FADES, partMats, accentMats, accent, meshesByPart, interactable, dummy,
+      mat, accentMat, add, addStatic, instances, box, rbox, cyl, roundRect, circle, slab, rand
+    };
+  }
+  window.Learn3D = { createKit, setOpacity, fadeShader };
+
   if (!hasWebGL()) {
     showFallback();
     return;
@@ -347,7 +530,22 @@
           ? { cameraHome: [7, 8.5, 17], radius: 11, groupY: -2.2, floorY: -2.36, portrait: 1.2, portraitMax: 2.6 }
           : MODEL === 'storage' ? { cameraHome: [6, 13.5, 15.5], radius: 9.2, groupY: -0.9, floorY: -0.92, portrait: 1.0, portraitMax: 2.2 }
           : { cameraHome: [15, 12, 18], radius: 9.6, groupY: -1, floorY: -1.22, portrait: 1.25, portraitMax: 2.4 };
-    const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+    // Plano cercano: lo ajusta fitNear en cada dibujo. El lejano, a 200, deja de sobra la distancia máxima
+    // (40, más en vertical) y el suelo
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.02, 200);
+    // Con la cámara dentro del modelo o cerca, 0,02 (en «Mi PC», 0,8 mm): al acercarse o mirar desde dentro de
+    // la caja no se corta nada. Con la cámara lejos se aleja (a la mitad de lo que la separa de una esfera del
+    // doble del radio de la escena, que contiene también las piezas apartadas: en «Mi PC», el cristal de la vista
+    // explosionada llega a 1,6 radios): así no se pierde precisión de profundidad y las caras muy juntas no
+    // parpadean
+    const NEAR_R = SCENE.radius * 2;
+    function fitNear() {
+      const near = Math.max(0.02, (camera.position.length() - NEAR_R) * 0.5);
+      if (Math.abs(near - camera.near) > camera.near * 0.05) {
+        camera.near = near;
+        camera.updateProjectionMatrix();
+      }
+    }
     const CAMERA_HOME = SCENE.cameraHome;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -447,145 +645,9 @@
     scene.add(floor);
 
     await yieldToMain();
-    // ----- Materiales -----
-    // Cada pieza tiene los suyos (compartidos entre sus mallas) para poder resaltarla sola. Los de las
-    // piezas que se desvanecen en la vista explosionada (en la GPU, carcasa, ventiladores y disipador;
-    // en la CPU, la tapa) son transparentes desde el principio (con opacidad 1): así no hay que
-    // recompilar shaders.
-    // LAYER_OF: capa (grupo) de cada pieza; las que no salen van en la base (la PCB o la placa base).
-    // En la placa base, «build» son los componentes montados (decoración, sin pieza en la lista). En el
-    // módulo de memoria, «mod» es el módulo (sale de la ranura) y «hs», su disipador, que va dentro. En el
-    // almacenamiento, «hs» y «chips» son del SSD, y «cover», «body» (caja y motor), «disk» y «arm», del disco duro.
-    const LAYER_OF = EXT ? EXT.layerOf : MODEL === 'cpu'
-      ? { ihs: 'ihs', ccd: 'pkg', iod: 'pkg', substrate: 'pkg', contacts: 'pkg', caps: 'pkg' }
-      : MODEL === 'mb' ? { heatsink: 'hs' }
-        : MODEL === 'ram' ? { heatsink: 'hs', pcb: 'mod', chips: 'mod', pmic: 'mod', spd: 'mod', notch: 'mod', contacts: 'mod' }
-        : MODEL === 'storage' ? { heatsink: 'hs', ctrl: 'chips', nand: 'chips', dram: 'chips', cover: 'cover', platter: 'disk', head: 'arm', arm: 'arm', motor: 'body' }
-          : { heatsink: 'heatsink', shroud: 'shroud', fan: 'shroud' };
-    const FADES = EXT ? EXT.fades : MODEL === 'cpu' ? ['ihs'] : MODEL === 'mb' ? ['heatsink', 'build'] : MODEL === 'ram' ? ['heatsink'] : MODEL === 'storage' ? ['heatsink', 'cover'] : ['heatsink', 'shroud', 'fan'];
-    const partMats = {};
-    const accentMats = [];
-    const accent = new THREE.Color();
-    function mat(part, color, roughness, metalness, extra = {}) {
-      const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, transparent: FADES.includes(part), ...extra });
-      m.userData.emissive = m.emissive.clone();
-      m.userData.glow = m.emissiveIntensity;
-      (partMats[part] = partMats[part] || []).push(m);
-      return m;
-    }
-    // Detalle de acento: brilla (emissive) con el color de acento del tema
-    function accentMat(part) {
-      const m = mat(part, 0x0b0d0c, 0.4, 0.2);
-      accentMats.push(m);
-      return m;
-    }
-
-    // Grupos: en la GPU, PCB, disipador y carcasa; en la CPU, la placa base con el zócalo, el
-    // procesador (que sale del zócalo) y su tapa, que va dentro del procesador; en la placa base, la
-    // placa, sus disipadores y los componentes montados
-    const modelGroup = new THREE.Group();
-    // Modelo externo: un grupo por capa; layers dice dentro de qué capa va cada una (null: en el modelo)
-    const layers = EXT ? Object.fromEntries(Object.keys(EXT.layers).map(key => [key, new THREE.Group()])) : MODEL === 'cpu'
-      ? { base: new THREE.Group(), pkg: new THREE.Group(), ihs: new THREE.Group() }
-      : MODEL === 'mb'
-        ? { base: new THREE.Group(), hs: new THREE.Group(), build: new THREE.Group() }
-        : MODEL === 'ram'
-          ? { base: new THREE.Group(), mod: new THREE.Group(), hs: new THREE.Group() }
-        : MODEL === 'storage'
-          ? { base: new THREE.Group(), hs: new THREE.Group(), chips: new THREE.Group(), cover: new THREE.Group(), body: new THREE.Group(), disk: new THREE.Group(), arm: new THREE.Group() }
-          : { pcb: new THREE.Group(), heatsink: new THREE.Group(), shroud: new THREE.Group() };
-    const BASE_LAYER = EXT ? EXT.base : MODEL === 'gpu' ? 'pcb' : 'base';
-    if (EXT) {
-      Object.entries(EXT.layers).forEach(([key, parent]) => (parent ? layers[parent] : modelGroup).add(layers[key]));
-    } else if (MODEL === 'cpu') {
-      layers.pkg.add(layers.ihs);
-      modelGroup.add(layers.base, layers.pkg);
-    } else if (MODEL === 'mb') {
-      modelGroup.add(layers.base, layers.hs, layers.build);
-    } else if (MODEL === 'ram') {
-      layers.mod.add(layers.hs);
-      modelGroup.add(layers.base, layers.mod);
-    } else if (MODEL === 'storage') {
-      modelGroup.add(...Object.values(layers));
-    } else {
-      modelGroup.add(layers.pcb, layers.heatsink, layers.shroud);
-    }
-    modelGroup.position.y = SCENE.groupY;
+    const { modelGroup, layers, BASE_LAYER, LAYER_OF, FADES, partMats, accentMats, accent, meshesByPart, interactable, dummy,
+      mat, accentMat, add, addStatic, instances, box, rbox, cyl, roundRect, circle, slab, rand } = createKit(THREE, SCENE);
     scene.add(modelGroup);
-
-    const meshesByPart = {};
-    const interactable = [];
-    // Añade una malla de una pieza a su capa. Cada malla guarda su pieza en userData.part, que usan el
-    // raycast y la lista de piezas.
-    function add(part, mesh, [x, y, z] = [0, 0, 0]) {
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.userData.part = part;
-      layers[LAYER_OF[part] || BASE_LAYER].add(mesh);
-      interactable.push(mesh);
-      (meshesByPart[part] = meshesByPart[part] || []).push(mesh);
-      return mesh;
-    }
-    // Decoración que no es una pieza de la lista (la placa base alrededor del zócalo, los componentes
-    // montados en la placa base): no se puede elegir ni se resalta. Va en la base o en la capa indicada.
-    function addStatic(mesh, [x, y, z] = [0, 0, 0], layer = BASE_LAYER) {
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      layers[layer].add(mesh);
-      return mesh;
-    }
-    // Lo que se repite va en una InstancedMesh (una sola llamada de dibujo). Cada copia:
-    // [x, y, z, giro en Y, escala X, escala Y, escala Z]. Con part = null es decoración (addStatic, en la
-    // capa `layer` si se indica).
-    const dummy = new THREE.Object3D();
-    function instances(part, geometry, material, list, layer) {
-      const mesh = new THREE.InstancedMesh(geometry, material, list.length);
-      list.forEach(([x, y, z, ry = 0, sx = 1, sy = 1, sz = 1], i) => {
-        dummy.position.set(x, y, z);
-        dummy.rotation.set(0, ry, 0);
-        dummy.scale.set(sx, sy, sz);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-      });
-      return part ? add(part, mesh) : addStatic(mesh, undefined, layer);
-    }
-
-    // ----- Geometrías auxiliares -----
-    const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-    const rbox = (x, y, z, r) => new THREE.RoundedBoxGeometry(x, y, z, 2, r);
-    const cyl = (r, height, segments) => new THREE.CylinderGeometry(r, r, height, segments);
-    // Rectángulo de esquinas redondeadas en una forma 2D (Shape o Path)
-    function roundRect(path, x0, y0, x1, y1, r) {
-      path.moveTo(x0 + r, y0);
-      path.lineTo(x1 - r, y0);
-      path.quadraticCurveTo(x1, y0, x1, y0 + r);
-      path.lineTo(x1, y1 - r);
-      path.quadraticCurveTo(x1, y1, x1 - r, y1);
-      path.lineTo(x0 + r, y1);
-      path.quadraticCurveTo(x0, y1, x0, y1 - r);
-      path.lineTo(x0, y0 + r);
-      path.quadraticCurveTo(x0, y0, x0 + r, y0);
-      return path;
-    }
-    const circle = (x, y, r, path = new THREE.Path()) => path.absarc(x, y, r, 0, Math.PI * 2, false);
-    // Extruye una forma dibujada en planta (la y de la forma es -z) y la tumba: grosor hacia +y.
-    // Grupo 0 = caras de arriba y abajo; grupo 1 = cantos y bisel.
-    function slab(shape, depth, bevel, curveSegments = 12) {
-      const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments
-      });
-      return geometry.rotateX(-Math.PI / 2);
-    }
-    // Números pseudoaleatorios con semilla (mulberry32): la placa sale siempre igual
-    let seed = 5090;
-    const rand = () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
 
     // ===== Modelo de la GPU =====
     // Devuelve sus capas para la vista explosionada, cuándo se ve cada pieza, desde dónde se mira y
@@ -993,6 +1055,7 @@
           }
         });
         blades.instanceMatrix.needsUpdate = true;
+        blades.computeBoundingSphere();
       }
       placeBlades();
       const ringShape = circle(0, 0, 2.4, new THREE.Shape());
@@ -1959,7 +2022,7 @@
     // y devuelven lo mismo: { anim, targets, shown, focusDir, animate }. Sus capas pueden traer apply(e, ease)
     // (mueven y desvanecen ellas mismas su grupo, con e fuera de 0…1 si lo necesitan) y ms (duración).
     const ctx = {
-      THREE, mat, accentMat, add, addStatic, instances, box, rbox, cyl, roundRect, circle, slab, rand, layers,
+      THREE, mat, accentMat, add, addStatic, instances, box, rbox, cyl, roundRect, circle, slab, rand, layers, setOpacity, fadeShader,
       partMats, meshesByPart, Q, lowPower, reduceMotion, yieldToMain, renderer, requestRender: () => requestRender(),
       look: () => look, accent, isLight
     };
@@ -1990,7 +2053,7 @@
       if (s.tilt) s.group.rotation.x = -k * s.tilt;
       if (s.hinge) s.group.rotation.z = k * s.hinge;
       if (!s.fade) return;
-      s.mats.forEach(m => { m.opacity = 1 - k; });
+      s.mats.forEach(m => setOpacity(m, 1 - k));
       s.group.visible = s.e < 1;
       // Lo que se está yendo deja de dar y recibir sombra (con VSM también se dibuja en la sombra lo que la recibe)
       const solid = s.e < 0.3;
@@ -2203,11 +2266,14 @@
     let last = 0;
     const animating = () => onScreen && !document.hidden && !reduceMotion.matches;
 
-    // Si el equipo no llega a 40 fotogramas por segundo con la animación, se baja la calidad: primero
-    // la densidad de píxeles y después la sombra
-    const perf = { frames: 0, time: 0, done: false };
+    // Si el equipo no llega a 40 fotogramas por segundo con la animación, se baja la calidad sin quitar nada
+    // de la escena: primero la densidad de píxeles, después la resolución de la sombra y, si aún hace falta, más
+    // densidad de píxeles. No se mide mientras se arrastra, mientras la cámara sigue por inercia (damping) ni
+    // en las transiciones de cámara.
+    const perf = { frames: 0, time: 0, done: false, shadow: false };
+    let coasting = false;
     function measure(delta) {
-      if (perf.done || !delta || dragging) return;
+      if (perf.done || !delta || dragging || coasting || tween) return;
       perf.frames++;
       perf.time += delta;
       if (perf.frames < 90) return;
@@ -2215,12 +2281,11 @@
       perf.frames = perf.time = 0;
       if (fps >= 40) perf.done = true;
       else if (pixelRatio > 1) renderer.setPixelRatio(pixelRatio = 1);
-      // Un modelo externo puede quitar sus detalles finos antes de tocar la sombra
-      else if (model.degrade && !perf.degraded) {
-        perf.degraded = true;
-        model.degrade();
-      } else {
+      else if (!perf.shadow) {
+        perf.shadow = true;
         setShadowQuality(512, 3, 6);
+      } else {
+        renderer.setPixelRatio(pixelRatio = 0.75);
         perf.done = true;
       }
     }
@@ -2240,6 +2305,8 @@
       if (tween) stepTween(now);
       if (highlighted && anim) glow(now);
       const moving = controls.update();
+      coasting = moving && !dragging;
+      fitNear();
       renderer.render(scene, camera);
       if (anim || moving || dragging || layersMoving || tween) requestRender();
       else last = 0;

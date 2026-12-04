@@ -13,7 +13,10 @@
 // donde se le ponen la CPU, la memoria y los SSD) y e = 2 quitada.
 // Rendimiento: lo estático de cada pieza se funde en una malla por material (pocas llamadas de dibujo); lo que se
 // repite (aspas, aletas, pines, LED, tornillos) va en InstancedMesh. En equipos modestos se construye con menos
-// detalle y, si el visor mide menos de 40 fps, oculta los detalles finos (degrade).
+// detalle; si el visor va lento baja la resolución de las sombras y de la imagen, pero no oculta nada.
+// Lo que es opaco se dibuja opaco (con profundidad) mientras la pieza está entera, se vea desde donde se vea:
+// solo pasa a transparente mientras se desvanece (setOpacity de learn-3d.js). Rejillas y filtros recortan sus
+// agujeros con alphaTest. Cristal, flechas y halos son translúcidos y se dibujan después, en un orden fijo.
 (function () {
   if (typeof MYPC_BOARD === 'undefined' || typeof MYPC_CASE === 'undefined' || typeof mypcLayout !== 'function') return;
 
@@ -45,7 +48,7 @@
   const state = { step: N, exploded: false, glassOff: false, frontOff: false, xray: false, cables: true, airflow: false, rgb: true, rgbColor: 'accent', rgbEffect: 'static' };
 
   function build(ctx) {
-    const { THREE, mat, add, addStatic, box, rbox, roundRect, circle, layers, Q, lowPower, isLight, rand } = ctx;
+    const { THREE, mat, add, addStatic, box, rbox, roundRect, circle, layers, Q, lowPower, isLight, rand, setOpacity, fadeShader } = ctx;
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const V2 = (x, y) => new THREE.Vector2(x, y);
     const at = (X, Y, Z) => V(...P(X, Y, Z));
@@ -109,10 +112,9 @@
     }
 
     // ----- Cubos: lo estático se funde por capa, pieza y material -----
-    // opts: layer (si no es la de la pieza), detail (se oculta si el equipo va lento; en equipos modestos ni se
-    // construye) y shadow (proyecta sombra en el suelo)
+    // opts: layer (si no es la de la pieza), detail (en equipos modestos no se construye) y shadow (proyecta
+    // sombra en el suelo)
     const bins = new Map();
-    const details = [];
     function put(part, material, geometry, opts = {}) {
       if (opts.detail && !HI) { geometry.dispose(); return; }
       const key = `${opts.layer || ''}|${part}|${material.uuid}|${opts.detail ? 1 : 0}|${opts.shadow ? 1 : 0}`;
@@ -130,7 +132,6 @@
         if (layer) layers[layer].add(mesh);
       } else addStatic(mesh, [0, 0, 0], layer || 'case');
       mesh.userData.shadow = !!opts.shadow;
-      if (opts.detail) details.push(mesh);
       return mesh;
     }
     // Funde las geometrías de cada cubo (posición, normal y uv; con índice)
@@ -380,7 +381,9 @@
     }
 
     const T = {
-      holes: holes(TEX, 0.09), fine: holes(TEX, 0.28, false, 8), slots: holes(TEX, 0.16, false, 2),
+      // fine (filtros de polvo): agujeros de 0,44 del paso, un 62 % abierto. De lejos el filtro se promedia por
+      // debajo del umbral del alphaTest y deja ver los ventiladores; de cerca se ve la malla
+      holes: holes(TEX, 0.09), fine: holes(TEX, 0.055, false, 8), slots: holes(TEX, 0.16, false, 2),
       tri: triangles(TEX), rad: radiatorTex(TEX), gpuFins: stripes(TEX, '#24282c', '#8f969d', 8),
       braid: braid(TEX / 2, '#0c0d0f', '#2b2e33'), sleeve: braid(TEX / 2, '#08090a', '#202327'), wire: wire(32),
       glowRadial: radial(TEX), ramp: ramp(64), board: boardTexture(), white: white()
@@ -390,6 +393,7 @@
     // Las LED: el color de cada copia (instanceColor) da el del brillo (emissive), no el de la superficie
     const ledMats = [];
     function ledShader(shader) {
+      fadeShader(shader);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <color_fragment>', '')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )\n\ttotalEmissiveRadiance *= vColor.rgb;\n#endif');
@@ -603,7 +607,9 @@
       const mesh = new THREE.InstancedMesh(geo, material, fans.length * n);
       const set = { mesh, n, fans: fans.map((f, i) => ({ ...f, base: fanMatrix(f.pos, f.facing), angle: i * 0.9 })) };
       spinUpdate(set);
+      // Las aspas giran en cada fotograma: sin recorte por frustum (la esfera calculada sirve para elegir la pieza)
       mesh.computeBoundingSphere();
+      mesh.frustumCulled = false;
       reg(id, mesh, layer);
       spinSets.push(set);
       return set;
@@ -1176,6 +1182,7 @@
     const cold = new THREE.Color(0x4fb6ff), warm = new THREE.Color(0xff7a3d);
     FLOWS.forEach((f, i) => { for (let k = 0; k < PER; k++) arrows.setColorAt(i * PER + k, f.cold ? cold : warm); });
     arrows.frustumCulled = false;
+    arrows.renderOrder = 1;
     addStatic(arrows, [0, 0, 0], 'airflow');
     layers.airflow.visible = false;
     const UP = V(0, 1, 0), tmpQ = new THREE.Quaternion(), tmpM = new THREE.Matrix4(), tmpS = V(1, 1, 1);
@@ -1216,6 +1223,9 @@
     });
 
     flush();
+    // Lo translúcido se dibuja después de todo lo opaco y en un orden fijo, no según su distancia a la cámara:
+    // flechas del aire (1), halos (2) y, encima, el cristal (3), que tiñe lo que hay detrás
+    Object.values(layers).forEach(layer => layer.traverse(o => { if (o.isMesh && o.material === M.glass) o.renderOrder = 3; }));
 
     // ----- Sombras -----
     // Dentro de la caja no se reciben sombras (la tapa de arriba lo dejaría todo a oscuras) y solo proyectan
@@ -1252,11 +1262,14 @@
     XRAY_MATS.forEach(m => { m.userData.xray = true; });
     MATS.side.forEach(m => { m.userData.ghostable = true; });
     let ghostSide = false;
+    // Lo opaco (fades) solo es transparente mientras le falta opacidad; lo translúcido (cristal, halos) nunca
+    // escribe profundidad
     function refresh(m) {
       const x = state.xray && m.userData.xray ? XRAY : 1;
       const ghost = ghostSide && m.userData.ghostable ? 0.1 : 1;
-      m.opacity = m.userData.baseOpacity * m.userData.alpha * x * ghost;
-      m.depthWrite = !m.userData.noDepth && m.userData.alpha > 0.98 && x === 1 && ghost === 1;
+      const a = m.userData.baseOpacity * m.userData.alpha * x * ghost;
+      if (m.userData.fades) setOpacity(m, a);
+      else { m.opacity = a; m.depthWrite = false; }
     }
     function setAlpha(key, a, group) {
       MATS[key].forEach(m => { m.userData.alpha = a; refresh(m); });
@@ -1469,14 +1482,6 @@
         updateArrows();
       }
     }
-    // Si el equipo no llega a 40 fps: fuera los detalles finos (pines, tornillos, chips, filtros…)
-    let degraded = false;
-    function degrade() {
-      if (degraded) return false;
-      degraded = true;
-      details.forEach(m => { m.visible = false; });
-      return true;
-    }
 
     // ----- Vistas -----
     const mid = [0, (H / 2) * S, 0];
@@ -1553,7 +1558,6 @@
       targets: () => targets(),
       focusDir: { case: [0.55, 0.35, 1], glass: [0.3, 0.2, 1], front: [1, 0.2, 0.3], fans: [-0.6, 0.25, 0.8], sp120: [-0.45, 0.15, 1], lnc: [0.25, 0.2, -1], psu: [0.6, 0.45, 1], mb: [0.15, 0.12, 1], cpu: [0.3, 0.25, 1], aio: [0.45, 0.35, 1], ram: [0.7, 0.3, 1], m2a: [0.2, 0.35, 1], m2b: [0.2, 0.35, 1], gpu: [0.3, -0.3, 1], hdd: [0.45, 0.5, -1], cables: [0.2, 0.25, 1] },
       animate,
-      degrade,
       onLighting: applyRgb,
       // Al elegir el Lighting Node CORE (detrás de la bandeja), el lateral opaco se vuelve casi transparente
       onSelect(id) {
