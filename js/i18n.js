@@ -2088,6 +2088,11 @@ const translations = {
       color_green: "Verde",
       color_blue: "Azul",
       color_purple: "Morado",
+      rgb_effect: "Efecto",
+      fx_static: "Fijo",
+      fx_breathing: "Respiración",
+      fx_rainbow: "Arcoíris",
+      fx_wave: "Ola",
       g_camera: "Cámara",
       cam_home: "Inicio",
       cam_front: "Frontal",
@@ -2122,6 +2127,8 @@ const translations = {
       kind_storage: "Almacenamiento",
       kind_psu: "Fuente",
       kind_case: "Caja",
+      kind_fans: "Ventiladores",
+      kind_rgb: "Iluminación",
       compat_label: "Compatibilidad",
       compat_title: "¿Encaja",
       compat_title_hl: "todo?",
@@ -2157,13 +2164,15 @@ const translations = {
       ck_psu_gpu: "Fuente y gráfica.",
       ck_psu_gpu_text: "No se ha podido comprobar el conector de esta gráfica en la web de GIGABYTE. La RM750 trae {pcie} conectores PCIe 6+2 y ningún cable 12V-2x6 (16 pines): si la tarjeta usa 16 pines, hace falta el adaptador que traiga la gráfica o el cable de Corsair, que se vende aparte.",
       ck_headers: "Conectores.",
-      ck_headers_text: "La placa tiene PUMP_FAN1 para la bomba, CPU_FAN1 para los ventiladores del radiador y {argb} conectores JARGB_V2 para la iluminación.",
+      ck_headers_text: "La bomba y los ventiladores ocupan {used} de los {total} conectores de ventilador de la placa. Los dos del radiador comparten CPU_FAN1 ({aio} de {aio_max}) y cada SP120 va a su propio conector ({fans}: {sp} de {sp_max} cada uno); vienen en modo DC, así que hay que pasarlos a PWM en la BIOS. Libre: {free}.",
+      ck_lnc: "Iluminación de los SP120.",
+      ck_lnc_text: "El Lighting Node CORE va al USB 2.0 interno {usb} y a un cable SATA de la fuente, y lleva {fans} de sus {max} ventiladores, conectados en orden desde el puerto 1. USB 2.0 interno libre: {free}.",
       ck_power: "Consumo.",
       ck_power_text: "Máximo estimado {total} de {psu}; sobran {spare}. NVIDIA pide una fuente de {nvidia} para un PC con la RTX 5070.",
       ck_fit: "Espacio.",
       ck_fit_text: "Caben la gráfica ({gpu} de {max_gpu}), el radiador de 240 mm arriba y la fuente ({psu} de {max_psu} con la jaula de discos).",
       ck_airflow: "Flujo de aire.",
-      ck_airflow_text: "Presión negativa. Entra aire por un ventilador (delante) y sale por tres (detrás y los dos del radiador). Caben {free} ventiladores más delante.",
+      ck_airflow_text: "Entra aire por {in} ventiladores (delante, hasta {cfm_in} CFM en total) y sale por {out}: los dos del radiador (hasta {cfm_out} CFM) y el trasero, del que no se publica el caudal. La malla y el radiador frenan el aire, así que el caudal real es menor.",
       power_label: "Consumo",
       power_title: "Consumo",
       power_title_hl: "y margen de la fuente",
@@ -2177,7 +2186,9 @@ const translations = {
       pw_aio_fans: "Ventiladores del AIO (máximo)",
       pw_mb: "Placa base",
       pw_ram: "Memoria",
-      pw_case_fans: "Ventiladores de la caja",
+      pw_front_fans: "Ventiladores SP120 (3, máximo)",
+      pw_rear_fan: "Ventilador trasero",
+      pw_lnc: "Lighting Node CORE y LED de los SP120",
       pw_total: "consumo máximo estimado",
       pw_spare: "de margen sobre los {psu} de la fuente",
       pw_load: "Carga de la fuente: {pct} %",
@@ -2185,7 +2196,7 @@ const translations = {
       pw_12v: "Corriente en +12 V (CPU + GPU)",
       pw_nvidia: "Fuente que pide NVIDIA",
       pw_gpu_rec: "Fuente que pide GIGABYTE",
-      pw_note: "Suma de los máximos que publica cada fabricante. La placa, la memoria y los ventiladores de la caja no publican su consumo («—») y no se suman: el total real puede ser algo mayor.",
+      pw_note: "Suma de los máximos que publica cada fabricante. La placa, la memoria, el ventilador trasero y la iluminación de los SP120 no publican su consumo («—») y no se suman: el total real puede ser algo mayor.",
       clearance_label: "Espacio",
       clearance_title: "Holguras",
       clearance_title_hl: "dentro de la caja",
@@ -2195,11 +2206,14 @@ const translations = {
       cl_margin: "Holgura",
       cl_gpu: "Gráfica (largo)",
       cl_radiator: "Radiador arriba",
+      cl_front_fans: "Ventiladores delante",
       cl_psu: "Fuente (largo)",
       cl_cooler: "Bloque del AIO (alto)",
       cl_board: "Placa base",
       cl_slots: "Gráfica (grosor)",
       cl_radiator_max: "Hasta {max} (y {low} con memoria de perfil bajo)",
+      cl_radiator_fit: "Centrado: {rear} hasta el ventilador trasero y {front} hasta los del frontal",
+      cl_front_fit: "{free} huecos libres",
       cl_psu_max: "{cage} con la jaula de discos ({free} sin ella)",
       cl_board_max: "Hasta {max} (E-ATX)",
       cl_slots_max: "{n} ranuras de expansión",
@@ -2229,7 +2243,9 @@ const translations = {
       up_ram: "Memoria",
       up_ram_text: "Hay {gb} y las cuatro ranuras están ocupadas: para tener más hay que cambiar los módulos. La placa admite hasta {board} (el procesador, {cpu} según Intel).",
       up_fans: "Ventiladores",
-      up_fans_text: "Caben {n} más de {size} delante: con ellos entraría tanto aire como sale.",
+      up_fans_text: "No quedan huecos: delante van los tres SP120, arriba el radiador y detrás el de serie. El Lighting Node CORE admite {lnc} ventiladores RGB de Corsair más, por ejemplo para cambiar el trasero por otro SP120 RGB ELITE.",
+      up_headers: "Conectores libres",
+      up_headers_text: "Ventilador: {fans}. USB 2.0 interno: {usb}. Iluminación: {rgb}.",
       up_power: "Fuente",
       up_power_text: "Quedan unos {spare} sobre el consumo máximo estimado.",
       up_gpu: "Gráfica",
@@ -2241,13 +2257,15 @@ const translations = {
       notes_label: "Fuentes",
       notes_title: "De dónde salen",
       notes_title_hl: "los datos",
-      notes_subtitle: "Webs, fichas y manuales de los fabricantes, leídos el 3 de diciembre de 2026.",
+      notes_subtitle: "Webs, fichas y manuales de los fabricantes, leídos el 3 y el 4 de diciembre de 2026.",
       notes_missing_title: "Lo que no se ha podido comprobar («—»)",
       notes_sources_title: "Fuentes",
       note_gpu: "La web de GIGABYTE no dejó abrir la ficha de la gráfica: su reloj, su conector de corriente y la fuente que recomienda.",
-      note_power: "El consumo de la placa, la memoria y los ventiladores de la caja, que sus fabricantes no publican.",
+      note_power: "El consumo de la placa, la memoria, el ventilador trasero y la iluminación de los SP120, que sus fabricantes no publican.",
       note_aio: "Las revoluciones de los ventiladores del AIO y el calor que puede disipar (TDP).",
       note_dram: "Si el KIOXIA EXCERIA PLUS G3 lleva DRAM propia: su web solo nombra HMB.",
+      note_fans: "De los SP120 RGB ELITE, la ficha de Corsair no da el voltaje, el peso ni el tipo de conector de cada cable; tampoco el consumo de sus LED ni del Lighting Node CORE, que van por SATA. Del ventilador trasero de serie (AirGuide), Corsair no publica ninguna cifra.",
+      note_mounts: "Las cotas de los agujeros de montaje del techo y del frontal de la caja: Corsair no las publica. El radiador va centrado en el techo y los tres ventiladores del frontal, a 120 mm entre centros.",
       note_layout: "La posición de las piezas dentro de la caja: la placa sigue el plano del manual de MSI; lo demás es aproximado.",
       note_slots: "En qué ranura M.2 va cada SSD: se supone el más rápido en la del procesador (M2_1).",
       unit_w: "W",
@@ -2273,6 +2291,7 @@ const translations = {
       row_size: "Medidas",
       row_weight: "Peso",
       row_fans_included: "Ventiladores de serie",
+      row_fans_build: "Ventiladores en este PC",
       row_max_gpu: "Gráfica máx.",
       row_max_cooler: "Disipador máx.",
       row_max_psu: "Fuente máx.",
@@ -2281,8 +2300,8 @@ const translations = {
       row_part_of: "Parte de",
       row_step: "Se pone en el paso",
       row_front_fans: "Ventiladores delante",
+      row_installed: "Montados",
       row_front_rad: "Radiador delante",
-      row_free_front: "Huecos libres",
       row_power: "Potencia",
       row_efficiency: "Eficiencia",
       row_modular: "Cables",
@@ -2331,27 +2350,62 @@ const translations = {
       row_cables: "Cables",
       row_12v2x6: "Cable 12V-2x6",
       row_connected: "Conexiones",
+      row_header: "Conector de la placa",
+      row_fan_data: "Revoluciones, caudal y consumo",
+      row_qty: "Cantidad",
+      row_fan_speed: "Velocidad",
+      row_airflow: "Caudal",
+      row_pressure: "Presión estática",
+      row_noise: "Ruido",
+      row_current: "Corriente",
+      row_voltage: "Tensión",
+      row_leds: "LED",
+      row_bearing: "Rodamiento",
+      row_connectors: "Conexiones",
+      row_in_box: "Viene en",
+      row_lnc_fans: "Ventiladores",
+      row_usb: "USB",
+      row_power_in: "Alimentación",
+      row_mount: "Montaje",
+      row_speed_control: "Control de velocidad",
+      row_headers: "Conectores",
       v_slot_cpu: "{slot} · {link} del procesador",
       v_slot_chipset: "{slot} · {link} del chipset",
       v_case_fans: "2 × {size} (delante y detrás)",
+      v_fans_build: "{n} × SP120 RGB ELITE delante, los 2 del radiador arriba y el de serie detrás",
       v_max_psu: "{cage} con la jaula de discos ({free} sin ella)",
       v_bays: "3,5″ × {hdd} · 2,5″ × {ssd}",
       v_front_fans: "{n120} × 120 mm o {n140} × 140 mm",
-      v_free_front: "{n} × {size} delante",
       v_modular_full: "Totalmente modular",
       v_psu_fan: "{size}, rodamiento rifle, parado con poca carga",
       v_mb_memory: "{n} × {type}, hasta {max}",
       v_cores: "{cores} ({p} P + {e} E) · {threads} hilos",
       v_cpu_power: "{base} base · {max} turbo máx.",
       v_no_igpu: "No (modelo KF)",
-      v_aio_position: "Arriba, sacando aire",
+      v_aio_position: "Arriba, centrado, sacando aire",
       v_yes: "Sí",
       v_no: "No",
       v_sata_port: "{port} (chipset)",
       v_gpu_slot: "{slot} · {link} (tarjeta {card})",
       v_cables: "24 pines ({atx}) · EPS 4+4 × {eps} · PCIe 6+2 × {pcie} · SATA × {sata} · Molex × {molex}",
       v_no_12v2x6: "No viene (se vende aparte)",
-      v_connected: "24 pines y EPS 8 + 4 a la placa, PCIe a la gráfica (según su conector) y SATA al disco duro",
+      v_connected: "24 pines y EPS 8 + 4 a la placa, PCIe a la gráfica (según su conector) y SATA al disco duro y al Lighting Node CORE",
+      v_stock_fan: "{name} de {size}, el que trae la caja",
+      v_rear_out: "Detrás, sacando aire",
+      v_front_in: "Delante, metiendo aire",
+      v_qty: "{n} × {size} ({thick} de grosor)",
+      v_fan_rpm: "{min}–{max} rpm (± {tol} %)",
+      v_fan_current: "{a} a 12 V (unos {w} cada uno)",
+      v_leds_hub: "{n} LED RGB en el centro, que iluminan las aspas",
+      v_bearing_hydraulic: "Hidráulico",
+      v_fan_connectors: "PWM de 4 pines a {headers}; RGB de Corsair al Lighting Node CORE",
+      v_in_box: "El pack de tres SP120 ({part})",
+      v_lnc_fans: "{n} de {max} (puertos 1 a {n}, en orden)",
+      v_lnc_usb: "USB 2.0 interno de la placa ({header})",
+      v_lnc_power: "Cable SATA de la fuente",
+      v_lnc_mount: "Pegado con cinta adhesiva detrás de la bandeja de la placa",
+      v_lnc_speed: "No: solo la luz; la velocidad la da la placa por PWM",
+      v_aio_headers: "Ventiladores a {fans}, bomba a {pump} e iluminación a {argb}",
       parts: {
         case: {
           title: "Caja",
@@ -2363,11 +2417,19 @@ const translations = {
         },
         front: {
           title: "Frontal de malla",
-          desc: "El panel por el que entra el aire. Detrás caben hasta tres ventiladores de 120 mm o dos de 140 mm; de serie trae uno."
+          desc: "El panel de malla por el que entra el aire. Detrás caben tres ventiladores de 120 mm o dos de 140 mm: aquí van los tres SP120 RGB ELITE."
         },
         fans: {
-          title: "Ventiladores de la caja",
-          desc: "Los dos de 120 mm que trae la caja: el de delante mete aire frío y el de detrás saca el caliente."
+          title: "Ventilador trasero",
+          desc: "El ventilador de 120 mm que trae la caja detrás, sacando el aire caliente. El de delante, que también trae, se quita para poner los tres SP120."
+        },
+        sp120: {
+          title: "Ventiladores SP120 RGB ELITE",
+          desc: "Tres Corsair iCUE SP120 RGB ELITE de 120 mm delante, metiendo aire frío por la malla. Cada uno lleva 8 LED RGB en el centro que iluminan las aspas; la luz la controla el Lighting Node CORE y la velocidad, la placa por PWM."
+        },
+        lnc: {
+          title: "Lighting Node CORE",
+          desc: "El controlador de iluminación que viene con el pack de tres SP120. Los cables RGB de los ventiladores se conectan a él en orden; va al USB 2.0 interno JUSB3 de la placa y se alimenta con un cable SATA de la fuente. Solo controla la luz, no la velocidad."
         },
         psu: {
           title: "Fuente de alimentación",
@@ -2383,7 +2445,7 @@ const translations = {
         },
         aio: {
           title: "Refrigeración líquida",
-          desc: "MSI MAG CORELIQUID A13 240: el bloque con la bomba va sobre el procesador y el radiador de 240 mm, arriba, con sus dos ventiladores sacando el aire caliente."
+          desc: "MSI MAG CORELIQUID A13 240: el bloque con la bomba va sobre el procesador y el radiador de 240 mm, arriba y centrado, con sus dos ventiladores sacando el aire caliente."
         },
         ram: {
           title: "Memoria RAM",
@@ -2407,7 +2469,7 @@ const translations = {
         },
         cables: {
           title: "Cables",
-          desc: "Los de la fuente: 24 pines y EPS a la placa, PCIe a la gráfica y SATA al disco duro, que también lleva el de datos. Se pueden ocultar para ver mejor el interior."
+          desc: "Los de la fuente: 24 pines y EPS a la placa, PCIe a la gráfica y SATA al disco duro y al Lighting Node CORE; y los de los ventiladores (PWM a la placa y RGB al Lighting Node CORE). Se pueden ocultar para ver mejor el interior."
         }
       },
       steps: {
@@ -2431,13 +2493,17 @@ const translations = {
           title: "Fuente en su cubierta",
           text: "Mete la fuente por detrás bajo la cubierta, con el ventilador hacia abajo (la caja tiene filtro debajo), y atorníllala a la trasera. Al ser modular, conecta antes los cables que vas a usar."
         },
+        sp120: {
+          title: "Ventiladores del frontal",
+          text: "Quita el frontal de malla y el ventilador de serie de delante, y atornilla los tres SP120 con las varillas del marco hacia dentro, para que metan aire. Pega el Lighting Node CORE detrás de la bandeja, conecta en orden los cables RGB de los ventiladores (puertos 1, 2 y 3) y llévale un cable SATA de la fuente."
+        },
         mb: {
           title: "Placa en la caja",
           text: "Pon el panel trasero de puertos que trae la placa y atorníllala a los separadores de la bandeja, con los puertos asomando por detrás."
         },
         aio: {
           title: "Refrigeración líquida",
-          text: "Atornilla el radiador arriba con los ventiladores sacando aire, monta los soportes de LGA 1700 y fija el bloque sobre el procesador. La bomba va a PUMP_FAN1, los ventiladores a CPU_FAN1 y la iluminación a JARGB_V2."
+          text: "Atornilla el radiador arriba, centrado, con los ventiladores sacando aire; monta los soportes de LGA 1700 y fija el bloque sobre el procesador. La bomba va a PUMP_FAN1, los ventiladores a CPU_FAN1 y la iluminación a JARGB_V2_2."
         },
         hdd: {
           title: "Disco duro en la jaula",
@@ -2449,11 +2515,11 @@ const translations = {
         },
         cables: {
           title: "Cables",
-          text: "Conecta el de 24 pines y los EPS 8 + 4 a la placa, la corriente de la gráfica según su conector, el SATA del disco y los del frontal de la caja (botones, USB y audio). Pásalos por detrás de la bandeja."
+          text: "Conecta el de 24 pines y los EPS 8 + 4 a la placa, la corriente de la gráfica según su conector, el SATA del disco y los del frontal de la caja (botones, USB y audio). Los SP120 van a SYS_FAN1, SYS_FAN2 y SYS_FAN4, el trasero a SYS_FAN5 y el Lighting Node CORE a JUSB3. Pásalos por detrás de la bandeja."
         },
         glass: {
           title: "Cerrar la caja",
-          text: "Pon el lateral de detrás y el de cristal. Al encender, entra en la BIOS: activa XMP para que la memoria vaya a 3200 MT/s y comprueba que aparecen los tres discos."
+          text: "Pon el lateral de detrás y el de cristal. Al encender, entra en la BIOS: activa XMP para que la memoria vaya a 3200 MT/s, pasa a PWM los SYS_FAN de los SP120 y comprueba que aparecen los tres discos."
         }
       }
     }
@@ -4547,6 +4613,11 @@ const translations = {
       color_green: "Green",
       color_blue: "Blue",
       color_purple: "Purple",
+      rgb_effect: "Effect",
+      fx_static: "Static",
+      fx_breathing: "Breathing",
+      fx_rainbow: "Rainbow",
+      fx_wave: "Wave",
       g_camera: "Camera",
       cam_home: "Start",
       cam_front: "Front",
@@ -4581,6 +4652,8 @@ const translations = {
       kind_storage: "Storage",
       kind_psu: "Power supply",
       kind_case: "Case",
+      kind_fans: "Fans",
+      kind_rgb: "Lighting",
       compat_label: "Compatibility",
       compat_title: "Does everything",
       compat_title_hl: "fit?",
@@ -4616,13 +4689,15 @@ const translations = {
       ck_psu_gpu: "Power supply and graphics card.",
       ck_psu_gpu_text: "This card's power connector couldn't be checked on GIGABYTE's site. The RM750 has {pcie} PCIe 6+2 connectors and no 12V-2x6 (16-pin) cable: if the card uses 16 pins, you need the adapter that comes with the card or Corsair's cable, sold separately.",
       ck_headers: "Headers.",
-      ck_headers_text: "The board has PUMP_FAN1 for the pump, CPU_FAN1 for the radiator fans and {argb} JARGB_V2 headers for the lighting.",
+      ck_headers_text: "The pump and fans use {used} of the board's {total} fan headers. The radiator's two fans share CPU_FAN1 ({aio} of {aio_max}) and each SP120 has its own header ({fans}: {sp} of {sp_max} each); those headers default to DC mode, so switch them to PWM in the BIOS. Free: {free}.",
+      ck_lnc: "SP120 lighting.",
+      ck_lnc_text: "The Lighting Node CORE goes to internal USB 2.0 header {usb} and to a SATA cable from the power supply, and drives {fans} of its {max} fans, plugged in order from port 1. Free internal USB 2.0: {free}.",
       ck_power: "Power draw.",
       ck_power_text: "Estimated maximum {total} of {psu}; {spare} to spare. NVIDIA asks for a {nvidia} power supply for a PC with the RTX 5070.",
       ck_fit: "Space.",
       ck_fit_text: "The graphics card ({gpu} of {max_gpu}), the 240 mm radiator on top and the power supply ({psu} of {max_psu} with the drive cage) all fit.",
       ck_airflow: "Airflow.",
-      ck_airflow_text: "Negative pressure. Air comes in through one fan (front) and leaves through three (rear and the radiator's two). {free} more fans fit at the front.",
+      ck_airflow_text: "Air comes in through {in} fans (front, up to {cfm_in} CFM in total) and leaves through {out}: the radiator's two (up to {cfm_out} CFM) and the rear one, whose airflow isn't published. The mesh and the radiator slow the air down, so the real airflow is lower.",
       power_label: "Power",
       power_title: "Power draw",
       power_title_hl: "and power supply headroom",
@@ -4636,7 +4711,9 @@ const translations = {
       pw_aio_fans: "AIO fans (maximum)",
       pw_mb: "Motherboard",
       pw_ram: "Memory",
-      pw_case_fans: "Case fans",
+      pw_front_fans: "SP120 fans (3, maximum)",
+      pw_rear_fan: "Rear fan",
+      pw_lnc: "Lighting Node CORE and SP120 LEDs",
       pw_total: "estimated maximum draw",
       pw_spare: "headroom over the power supply's {psu}",
       pw_load: "Power supply load: {pct} %",
@@ -4644,7 +4721,7 @@ const translations = {
       pw_12v: "Current on +12 V (CPU + GPU)",
       pw_nvidia: "Power supply NVIDIA asks for",
       pw_gpu_rec: "Power supply GIGABYTE asks for",
-      pw_note: "Sum of the maximums each manufacturer publishes. The board, memory and case fans don't publish their draw (“—”) and aren't added: the real total may be somewhat higher.",
+      pw_note: "Sum of the maximums each manufacturer publishes. The board, memory, rear fan and SP120 lighting don't publish their draw (“—”) and aren't added: the real total may be somewhat higher.",
       clearance_label: "Space",
       clearance_title: "Clearances",
       clearance_title_hl: "inside the case",
@@ -4654,11 +4731,14 @@ const translations = {
       cl_margin: "Clearance",
       cl_gpu: "Graphics card (length)",
       cl_radiator: "Top radiator",
+      cl_front_fans: "Front fans",
       cl_psu: "Power supply (length)",
       cl_cooler: "AIO block (height)",
       cl_board: "Motherboard",
       cl_slots: "Graphics card (thickness)",
       cl_radiator_max: "Up to {max} ({low} with low-profile memory)",
+      cl_radiator_fit: "Centred: {rear} to the rear fan and {front} to the front fans",
+      cl_front_fit: "{free} free spots",
       cl_psu_max: "{cage} with the drive cage ({free} without it)",
       cl_board_max: "Up to {max} (E-ATX)",
       cl_slots_max: "{n} expansion slots",
@@ -4688,7 +4768,9 @@ const translations = {
       up_ram: "Memory",
       up_ram_text: "There's {gb} and all four slots are full: to get more you have to swap the modules. The board takes up to {board} (the processor, {cpu} according to Intel).",
       up_fans: "Fans",
-      up_fans_text: "{n} more {size} fans fit at the front: with them as much air would come in as goes out.",
+      up_fans_text: "No spots left: the three SP120s at the front, the radiator on top and the stock fan at the rear. The Lighting Node CORE takes {lnc} more Corsair RGB fans, for example to swap the rear one for another SP120 RGB ELITE.",
+      up_headers: "Free headers",
+      up_headers_text: "Fan: {fans}. Internal USB 2.0: {usb}. Lighting: {rgb}.",
       up_power: "Power supply",
       up_power_text: "About {spare} left over the estimated maximum draw.",
       up_gpu: "Graphics card",
@@ -4700,13 +4782,15 @@ const translations = {
       notes_label: "Sources",
       notes_title: "Where the data",
       notes_title_hl: "comes from",
-      notes_subtitle: "Manufacturers' websites, spec sheets and manuals, read on 3 December 2026.",
+      notes_subtitle: "Manufacturers' websites, spec sheets and manuals, read on 3 and 4 December 2026.",
       notes_missing_title: "What couldn't be checked (“—”)",
       notes_sources_title: "Sources",
       note_gpu: "GIGABYTE's site wouldn't open the graphics card's page: its clock, its power connector and the power supply it recommends.",
-      note_power: "The draw of the board, memory and case fans, which their manufacturers don't publish.",
+      note_power: "The draw of the board, memory, rear fan and SP120 lighting, which their manufacturers don't publish.",
       note_aio: "The speed of the AIO fans and the heat it can dissipate (TDP).",
       note_dram: "Whether the KIOXIA EXCERIA PLUS G3 has its own DRAM: its site only names HMB.",
+      note_fans: "For the SP120 RGB ELITE, Corsair's spec sheet doesn't give the voltage, the weight or each cable's connector type, nor the draw of their LEDs or of the Lighting Node CORE, which run off SATA. For the stock rear fan (AirGuide), Corsair publishes no figures.",
+      note_mounts: "The positions of the mounting holes in the case's top and front: Corsair doesn't publish them. The radiator is centred on the top and the three front fans are 120 mm apart, centre to centre.",
       note_layout: "Where the parts sit inside the case: the board follows the layout in MSI's manual; the rest is approximate.",
       note_slots: "Which M.2 slot each SSD uses: the fastest is assumed to be in the processor's slot (M2_1).",
       unit_w: "W",
@@ -4732,6 +4816,7 @@ const translations = {
       row_size: "Dimensions",
       row_weight: "Weight",
       row_fans_included: "Included fans",
+      row_fans_build: "Fans in this PC",
       row_max_gpu: "Max. graphics card",
       row_max_cooler: "Max. CPU cooler",
       row_max_psu: "Max. power supply",
@@ -4740,8 +4825,8 @@ const translations = {
       row_part_of: "Part of",
       row_step: "Fitted in step",
       row_front_fans: "Front fans",
+      row_installed: "Installed",
       row_front_rad: "Front radiator",
-      row_free_front: "Free spots",
       row_power: "Power",
       row_efficiency: "Efficiency",
       row_modular: "Cables",
@@ -4790,27 +4875,62 @@ const translations = {
       row_cables: "Cables",
       row_12v2x6: "12V-2x6 cable",
       row_connected: "Connections",
+      row_header: "Board header",
+      row_fan_data: "Speed, airflow and draw",
+      row_qty: "Quantity",
+      row_fan_speed: "Speed",
+      row_airflow: "Airflow",
+      row_pressure: "Static pressure",
+      row_noise: "Noise",
+      row_current: "Current",
+      row_voltage: "Voltage",
+      row_leds: "LEDs",
+      row_bearing: "Bearing",
+      row_connectors: "Connections",
+      row_in_box: "Comes in",
+      row_lnc_fans: "Fans",
+      row_usb: "USB",
+      row_power_in: "Power",
+      row_mount: "Mounting",
+      row_speed_control: "Speed control",
+      row_headers: "Headers",
       v_slot_cpu: "{slot} · {link} from the processor",
       v_slot_chipset: "{slot} · {link} from the chipset",
       v_case_fans: "2 × {size} (front and rear)",
+      v_fans_build: "{n} × SP120 RGB ELITE at the front, the radiator's 2 on top and the stock one at the rear",
       v_max_psu: "{cage} with the drive cage ({free} without it)",
       v_bays: "3.5″ × {hdd} · 2.5″ × {ssd}",
       v_front_fans: "{n120} × 120 mm or {n140} × 140 mm",
-      v_free_front: "{n} × {size} at the front",
       v_modular_full: "Fully modular",
       v_psu_fan: "{size}, rifle bearing, stopped at low load",
       v_mb_memory: "{n} × {type}, up to {max}",
       v_cores: "{cores} ({p} P + {e} E) · {threads} threads",
       v_cpu_power: "{base} base · {max} max. turbo",
       v_no_igpu: "No (KF model)",
-      v_aio_position: "On top, exhausting",
+      v_aio_position: "On top, centred, exhausting",
       v_yes: "Yes",
       v_no: "No",
       v_sata_port: "{port} (chipset)",
       v_gpu_slot: "{slot} · {link} (card {card})",
       v_cables: "24-pin ({atx}) · EPS 4+4 × {eps} · PCIe 6+2 × {pcie} · SATA × {sata} · Molex × {molex}",
       v_no_12v2x6: "Not included (sold separately)",
-      v_connected: "24-pin and EPS 8 + 4 to the board, PCIe to the graphics card (depending on its connector) and SATA to the hard drive",
+      v_connected: "24-pin and EPS 8 + 4 to the board, PCIe to the graphics card (depending on its connector) and SATA to the hard drive and the Lighting Node CORE",
+      v_stock_fan: "{name}, {size}, included with the case",
+      v_rear_out: "Rear, exhaust",
+      v_front_in: "Front, intake",
+      v_qty: "{n} × {size} ({thick} thick)",
+      v_fan_rpm: "{min}–{max} rpm (±{tol}%)",
+      v_fan_current: "{a} at 12 V (about {w} each)",
+      v_leds_hub: "{n} RGB LEDs in the hub that light up the blades",
+      v_bearing_hydraulic: "Hydraulic",
+      v_fan_connectors: "4-pin PWM to {headers}; Corsair RGB to the Lighting Node CORE",
+      v_in_box: "The SP120 triple pack ({part})",
+      v_lnc_fans: "{n} of {max} (ports 1 to {n}, in order)",
+      v_lnc_usb: "The board's internal USB 2.0 header ({header})",
+      v_lnc_power: "SATA cable from the power supply",
+      v_lnc_mount: "Stuck on with adhesive tape behind the motherboard tray",
+      v_lnc_speed: "No: lighting only; the board sets the speed over PWM",
+      v_aio_headers: "Fans to {fans}, pump to {pump} and lighting to {argb}",
       parts: {
         case: {
           title: "Case",
@@ -4822,11 +4942,19 @@ const translations = {
         },
         front: {
           title: "Mesh front",
-          desc: "The panel air comes in through. Behind it fit up to three 120 mm or two 140 mm fans; one comes as standard."
+          desc: "The mesh panel air comes in through. Behind it fit three 120 mm or two 140 mm fans: here, the three SP120 RGB ELITE."
         },
         fans: {
-          title: "Case fans",
-          desc: "The two 120 mm fans that come with the case: the front one brings in cool air and the rear one pushes out the warm air."
+          title: "Rear fan",
+          desc: "The 120 mm fan the case ships with at the rear, pushing out the warm air. The front one it also ships with is removed to make room for the three SP120s."
+        },
+        sp120: {
+          title: "SP120 RGB ELITE fans",
+          desc: "Three 120 mm Corsair iCUE SP120 RGB ELITE fans at the front, bringing in cool air through the mesh. Each has 8 RGB LEDs in the hub that light up the blades; the Lighting Node CORE controls the light and the board controls the speed over PWM."
+        },
+        lnc: {
+          title: "Lighting Node CORE",
+          desc: "The lighting controller that comes with the SP120 triple pack. The fans' RGB cables plug into it in order; it goes to the board's internal USB 2.0 header JUSB3 and is powered by a SATA cable from the power supply. It controls the light only, not the speed."
         },
         psu: {
           title: "Power supply",
@@ -4842,7 +4970,7 @@ const translations = {
         },
         aio: {
           title: "Liquid cooling",
-          desc: "MSI MAG CORELIQUID A13 240: the block with the pump sits on the processor and the 240 mm radiator on top, with its two fans pushing the warm air out."
+          desc: "MSI MAG CORELIQUID A13 240: the block with the pump sits on the processor and the 240 mm radiator on top, centred, with its two fans pushing the warm air out."
         },
         ram: {
           title: "RAM",
@@ -4866,7 +4994,7 @@ const translations = {
         },
         cables: {
           title: "Cables",
-          desc: "The power supply's: 24-pin and EPS to the board, PCIe to the graphics card and SATA to the hard drive, which also has its data cable. They can be hidden to see the inside better."
+          desc: "The power supply's: 24-pin and EPS to the board, PCIe to the graphics card and SATA to the hard drive and the Lighting Node CORE; plus the fans' (PWM to the board and RGB to the Lighting Node CORE). They can be hidden to see the inside better."
         }
       },
       steps: {
@@ -4890,13 +5018,17 @@ const translations = {
           title: "Power supply under its shroud",
           text: "Slide the power supply in from the back under the shroud, fan facing down (the case has a filter underneath), and screw it to the rear. As it's modular, plug in the cables you'll use first."
         },
+        sp120: {
+          title: "Front fans",
+          text: "Take off the mesh front and the stock fan behind it, and screw in the three SP120s with the frame struts facing inwards so they bring air in. Stick the Lighting Node CORE behind the tray, plug the fans' RGB cables into it in order (ports 1, 2 and 3) and run a SATA cable to it from the power supply."
+        },
         mb: {
           title: "Board in the case",
           text: "Fit the rear I/O shield that comes with the board and screw the board to the tray's standoffs, with the ports poking out at the back."
         },
         aio: {
           title: "Liquid cooling",
-          text: "Screw the radiator on top with the fans exhausting, fit the LGA 1700 brackets and secure the block on the processor. The pump goes to PUMP_FAN1, the fans to CPU_FAN1 and the lighting to JARGB_V2."
+          text: "Screw the radiator on top, centred, with the fans exhausting, fit the LGA 1700 brackets and secure the block on the processor. The pump goes to PUMP_FAN1, the fans to CPU_FAN1 and the lighting to JARGB_V2_2."
         },
         hdd: {
           title: "Hard drive in the cage",
@@ -4908,11 +5040,11 @@ const translations = {
         },
         cables: {
           title: "Cables",
-          text: "Connect the 24-pin and EPS 8 + 4 to the board, the graphics card's power according to its connector, the drive's SATA and the case's front panel (buttons, USB and audio). Route them behind the tray."
+          text: "Connect the 24-pin and EPS 8 + 4 to the board, the graphics card's power according to its connector, the drive's SATA and the case's front panel (buttons, USB and audio). The SP120s go to SYS_FAN1, SYS_FAN2 and SYS_FAN4, the rear fan to SYS_FAN5 and the Lighting Node CORE to JUSB3. Route them behind the tray."
         },
         glass: {
           title: "Close the case",
-          text: "Fit the rear side panel and the glass one. When you switch on, enter the BIOS: enable XMP so the memory runs at 3200 MT/s and check that all three drives show up."
+          text: "Fit the rear side panel and the glass one. When you switch on, enter the BIOS: enable XMP so the memory runs at 3200 MT/s, set the SP120s' SYS_FAN headers to PWM and check that all three drives show up."
         }
       }
     }
@@ -7006,6 +7138,11 @@ const translations = {
       color_green: "Vert",
       color_blue: "Bleu",
       color_purple: "Violet",
+      rgb_effect: "Effet",
+      fx_static: "Fixe",
+      fx_breathing: "Respiration",
+      fx_rainbow: "Arc-en-ciel",
+      fx_wave: "Vague",
       g_camera: "Caméra",
       cam_home: "Départ",
       cam_front: "Avant",
@@ -7040,6 +7177,8 @@ const translations = {
       kind_storage: "Stockage",
       kind_psu: "Alimentation",
       kind_case: "Boîtier",
+      kind_fans: "Ventilateurs",
+      kind_rgb: "Éclairage",
       compat_label: "Compatibilité",
       compat_title: "Tout est-il",
       compat_title_hl: "compatible ?",
@@ -7075,13 +7214,15 @@ const translations = {
       ck_psu_gpu: "Alimentation et carte graphique .",
       ck_psu_gpu_text: "Le connecteur d'alimentation de cette carte n'a pas pu être vérifié sur le site de GIGABYTE. La RM750 a {pcie} connecteurs PCIe 6+2 et aucun câble 12V-2x6 (16 broches) : si la carte utilise 16 broches, il faut l'adaptateur fourni avec la carte ou le câble de Corsair, vendu séparément.",
       ck_headers: "Connecteurs .",
-      ck_headers_text: "La carte a PUMP_FAN1 pour la pompe, CPU_FAN1 pour les ventilateurs du radiateur et {argb} connecteurs JARGB_V2 pour l'éclairage.",
+      ck_headers_text: "La pompe et les ventilateurs occupent {used} des {total} connecteurs de ventilateur de la carte. Les deux du radiateur partagent CPU_FAN1 ({aio} sur {aio_max}) et chaque SP120 a son propre connecteur ({fans} : {sp} sur {sp_max} chacun) ; ces connecteurs sont en mode DC par défaut, il faut les passer en PWM dans le BIOS. Libre : {free}.",
+      ck_lnc: "Éclairage des SP120 .",
+      ck_lnc_text: "Le Lighting Node CORE se branche sur le connecteur USB 2.0 interne {usb} et sur un câble SATA de l'alimentation, et pilote {fans} de ses {max} ventilateurs, branchés dans l'ordre à partir du port 1. USB 2.0 interne libre : {free}.",
       ck_power: "Consommation .",
       ck_power_text: "Maximum estimé {total} sur {psu} ; il reste {spare}. NVIDIA demande une alimentation de {nvidia} pour un PC avec la RTX 5070.",
       ck_fit: "Place .",
       ck_fit_text: "La carte graphique ({gpu} sur {max_gpu}), le radiateur de 240 mm en haut et l'alimentation ({psu} sur {max_psu} avec la cage à disques) tiennent.",
       ck_airflow: "Flux d'air .",
-      ck_airflow_text: "Pression négative. L'air entre par un ventilateur (à l'avant) et sort par trois (à l'arrière et les deux du radiateur). {free} ventilateurs de plus tiennent à l'avant.",
+      ck_airflow_text: "L'air entre par {in} ventilateurs (à l'avant, jusqu'à {cfm_in} CFM au total) et sort par {out} : les deux du radiateur (jusqu'à {cfm_out} CFM) et celui de l'arrière, dont le débit n'est pas publié. La maille et le radiateur freinent l'air : le débit réel est plus faible.",
       power_label: "Consommation",
       power_title: "Consommation",
       power_title_hl: "et marge de l'alimentation",
@@ -7095,7 +7236,9 @@ const translations = {
       pw_aio_fans: "Ventilateurs de l'AIO (maximum)",
       pw_mb: "Carte mère",
       pw_ram: "Mémoire",
-      pw_case_fans: "Ventilateurs du boîtier",
+      pw_front_fans: "Ventilateurs SP120 (3, maximum)",
+      pw_rear_fan: "Ventilateur arrière",
+      pw_lnc: "Lighting Node CORE et LED des SP120",
       pw_total: "consommation maximale estimée",
       pw_spare: "de marge sur les {psu} de l'alimentation",
       pw_load: "Charge de l'alimentation : {pct} %",
@@ -7103,7 +7246,7 @@ const translations = {
       pw_12v: "Courant sur le +12 V (CPU + GPU)",
       pw_nvidia: "Alimentation demandée par NVIDIA",
       pw_gpu_rec: "Alimentation demandée par GIGABYTE",
-      pw_note: "Somme des maximums publiés par chaque fabricant. La carte mère, la mémoire et les ventilateurs du boîtier ne publient pas leur consommation (« — ») et ne sont pas comptés : le total réel peut être un peu plus élevé.",
+      pw_note: "Somme des maximums publiés par chaque fabricant. La carte mère, la mémoire, le ventilateur arrière et l'éclairage des SP120 ne publient pas leur consommation (« — ») et ne sont pas comptés : le total réel peut être un peu plus élevé.",
       clearance_label: "Place",
       clearance_title: "Dégagements",
       clearance_title_hl: "dans le boîtier",
@@ -7113,11 +7256,14 @@ const translations = {
       cl_margin: "Marge",
       cl_gpu: "Carte graphique (longueur)",
       cl_radiator: "Radiateur en haut",
+      cl_front_fans: "Ventilateurs à l'avant",
       cl_psu: "Alimentation (longueur)",
       cl_cooler: "Bloc de l'AIO (hauteur)",
       cl_board: "Carte mère",
       cl_slots: "Carte graphique (épaisseur)",
       cl_radiator_max: "Jusqu'à {max} ({low} avec une mémoire extra-plate)",
+      cl_radiator_fit: "Centré : {rear} jusqu'au ventilateur arrière et {front} jusqu'à ceux de l'avant",
+      cl_front_fit: "{free} emplacements libres",
       cl_psu_max: "{cage} avec la cage à disques ({free} sans)",
       cl_board_max: "Jusqu'à {max} (E-ATX)",
       cl_slots_max: "{n} emplacements d'extension",
@@ -7147,7 +7293,9 @@ const translations = {
       up_ram: "Mémoire",
       up_ram_text: "Il y a {gb} et les quatre emplacements sont pris : pour en avoir plus, il faut changer les barrettes. La carte accepte jusqu'à {board} (le processeur, {cpu} selon Intel).",
       up_fans: "Ventilateurs",
-      up_fans_text: "{n} ventilateurs de {size} de plus tiennent à l'avant : avec eux, il entrerait autant d'air qu'il en sort.",
+      up_fans_text: "Plus de place : les trois SP120 à l'avant, le radiateur en haut et le ventilateur d'origine à l'arrière. Le Lighting Node CORE accepte {lnc} ventilateurs RGB Corsair de plus, par exemple pour remplacer celui de l'arrière par un autre SP120 RGB ELITE.",
+      up_headers: "Connecteurs libres",
+      up_headers_text: "Ventilateur : {fans}. USB 2.0 interne : {usb}. Éclairage : {rgb}.",
       up_power: "Alimentation",
       up_power_text: "Il reste environ {spare} au-dessus de la consommation maximale estimée.",
       up_gpu: "Carte graphique",
@@ -7159,13 +7307,15 @@ const translations = {
       notes_label: "Sources",
       notes_title: "D'où viennent",
       notes_title_hl: "les données",
-      notes_subtitle: "Sites, fiches techniques et manuels des fabricants, consultés le 3 décembre 2026.",
+      notes_subtitle: "Sites, fiches techniques et manuels des fabricants, consultés les 3 et 4 décembre 2026.",
       notes_missing_title: "Ce qui n'a pas pu être vérifié (« — »)",
       notes_sources_title: "Sources",
       note_gpu: "Le site de GIGABYTE n'a pas laissé ouvrir la fiche de la carte graphique : sa fréquence, son connecteur d'alimentation et l'alimentation recommandée.",
-      note_power: "La consommation de la carte mère, de la mémoire et des ventilateurs du boîtier, que leurs fabricants ne publient pas.",
+      note_power: "La consommation de la carte mère, de la mémoire, du ventilateur arrière et de l'éclairage des SP120, que leurs fabricants ne publient pas.",
       note_aio: "La vitesse des ventilateurs de l'AIO et la chaleur qu'il peut dissiper (TDP).",
       note_dram: "Si le KIOXIA EXCERIA PLUS G3 a sa propre DRAM : son site ne cite que le HMB.",
+      note_fans: "Pour les SP120 RGB ELITE, la fiche de Corsair ne donne ni la tension, ni le poids, ni le type de connecteur de chaque câble, ni la consommation de leurs LED et du Lighting Node CORE, alimentés en SATA. Pour le ventilateur arrière d'origine (AirGuide), Corsair ne publie aucun chiffre.",
+      note_mounts: "Les cotes des trous de fixation du dessus et de la façade du boîtier : Corsair ne les publie pas. Le radiateur est centré sur le dessus et les trois ventilateurs de la façade sont à 120 mm d'entraxe.",
       note_layout: "La position des pièces dans le boîtier : la carte mère suit le plan du manuel de MSI ; le reste est approximatif.",
       note_slots: "Dans quel emplacement M.2 va chaque SSD : on suppose le plus rapide dans celui du processeur (M2_1).",
       unit_w: "W",
@@ -7191,6 +7341,7 @@ const translations = {
       row_size: "Dimensions",
       row_weight: "Poids",
       row_fans_included: "Ventilateurs fournis",
+      row_fans_build: "Ventilateurs de ce PC",
       row_max_gpu: "Carte graphique max.",
       row_max_cooler: "Ventirad max.",
       row_max_psu: "Alimentation max.",
@@ -7199,8 +7350,8 @@ const translations = {
       row_part_of: "Fait partie de",
       row_step: "Se pose à l'étape",
       row_front_fans: "Ventilateurs à l'avant",
+      row_installed: "Installés",
       row_front_rad: "Radiateur à l'avant",
-      row_free_front: "Places libres",
       row_power: "Puissance",
       row_efficiency: "Rendement",
       row_modular: "Câbles",
@@ -7249,27 +7400,62 @@ const translations = {
       row_cables: "Câbles",
       row_12v2x6: "Câble 12V-2x6",
       row_connected: "Branchements",
+      row_header: "Connecteur de la carte",
+      row_fan_data: "Vitesse, débit et consommation",
+      row_qty: "Quantité",
+      row_fan_speed: "Vitesse",
+      row_airflow: "Débit d'air",
+      row_pressure: "Pression statique",
+      row_noise: "Bruit",
+      row_current: "Courant",
+      row_voltage: "Tension",
+      row_leds: "LED",
+      row_bearing: "Roulement",
+      row_connectors: "Branchements",
+      row_in_box: "Fourni dans",
+      row_lnc_fans: "Ventilateurs",
+      row_usb: "USB",
+      row_power_in: "Alimentation",
+      row_mount: "Fixation",
+      row_speed_control: "Contrôle de la vitesse",
+      row_headers: "Connecteurs",
       v_slot_cpu: "{slot} · {link} du processeur",
       v_slot_chipset: "{slot} · {link} du chipset",
       v_case_fans: "2 × {size} (avant et arrière)",
+      v_fans_build: "{n} × SP120 RGB ELITE à l'avant, les 2 du radiateur en haut et celui d'origine à l'arrière",
       v_max_psu: "{cage} avec la cage à disques ({free} sans)",
       v_bays: "3,5″ × {hdd} · 2,5″ × {ssd}",
       v_front_fans: "{n120} × 120 mm ou {n140} × 140 mm",
-      v_free_front: "{n} × {size} à l'avant",
       v_modular_full: "Entièrement modulaire",
       v_psu_fan: "{size}, roulement rifle, à l'arrêt à faible charge",
       v_mb_memory: "{n} × {type}, jusqu'à {max}",
       v_cores: "{cores} ({p} P + {e} E) · {threads} threads",
       v_cpu_power: "{base} de base · {max} en turbo max.",
       v_no_igpu: "Non (modèle KF)",
-      v_aio_position: "En haut, en extraction",
+      v_aio_position: "En haut, centré, en extraction",
       v_yes: "Oui",
       v_no: "Non",
       v_sata_port: "{port} (chipset)",
       v_gpu_slot: "{slot} · {link} (carte {card})",
       v_cables: "24 broches ({atx}) · EPS 4+4 × {eps} · PCIe 6+2 × {pcie} · SATA × {sata} · Molex × {molex}",
       v_no_12v2x6: "Non fourni (vendu séparément)",
-      v_connected: "24 broches et EPS 8 + 4 vers la carte mère, PCIe vers la carte graphique (selon son connecteur) et SATA vers le disque dur",
+      v_connected: "24 broches et EPS 8 + 4 vers la carte mère, PCIe vers la carte graphique (selon son connecteur) et SATA vers le disque dur et le Lighting Node CORE",
+      v_stock_fan: "{name} de {size}, fourni avec le boîtier",
+      v_rear_out: "À l'arrière, en extraction",
+      v_front_in: "À l'avant, en admission",
+      v_qty: "{n} × {size} ({thick} d'épaisseur)",
+      v_fan_rpm: "{min}–{max} tr/min (± {tol} %)",
+      v_fan_current: "{a} sous 12 V (environ {w} chacun)",
+      v_leds_hub: "{n} LED RGB au centre, qui éclairent les pales",
+      v_bearing_hydraulic: "Hydraulique",
+      v_fan_connectors: "PWM 4 broches sur {headers} ; RGB Corsair vers le Lighting Node CORE",
+      v_in_box: "Le pack de trois SP120 ({part})",
+      v_lnc_fans: "{n} sur {max} (ports 1 à {n}, dans l'ordre)",
+      v_lnc_usb: "Connecteur USB 2.0 interne de la carte ({header})",
+      v_lnc_power: "Câble SATA de l'alimentation",
+      v_lnc_mount: "Collé avec du ruban adhésif derrière le plateau de la carte mère",
+      v_lnc_speed: "Non : l'éclairage seulement ; la carte mère règle la vitesse en PWM",
+      v_aio_headers: "Ventilateurs sur {fans}, pompe sur {pump} et éclairage sur {argb}",
       parts: {
         case: {
           title: "Boîtier",
@@ -7281,11 +7467,19 @@ const translations = {
         },
         front: {
           title: "Façade en maille",
-          desc: "Le panneau par lequel entre l'air. Derrière tiennent jusqu'à trois ventilateurs de 120 mm ou deux de 140 mm ; un est fourni."
+          desc: "Le panneau en maille par lequel entre l'air. Derrière tiennent trois ventilateurs de 120 mm ou deux de 140 mm : ici, les trois SP120 RGB ELITE."
         },
         fans: {
-          title: "Ventilateurs du boîtier",
-          desc: "Les deux de 120 mm fournis avec le boîtier : celui de l'avant fait entrer l'air frais et celui de l'arrière fait sortir l'air chaud."
+          title: "Ventilateur arrière",
+          desc: "Le ventilateur de 120 mm fourni à l'arrière du boîtier, qui fait sortir l'air chaud. Celui de l'avant, aussi fourni, est retiré pour faire place aux trois SP120."
+        },
+        sp120: {
+          title: "Ventilateurs SP120 RGB ELITE",
+          desc: "Trois Corsair iCUE SP120 RGB ELITE de 120 mm à l'avant, qui font entrer l'air frais par la maille. Chacun a 8 LED RGB au centre qui éclairent les pales ; le Lighting Node CORE gère la lumière et la carte mère, la vitesse en PWM."
+        },
+        lnc: {
+          title: "Lighting Node CORE",
+          desc: "Le contrôleur d'éclairage fourni avec le pack de trois SP120. Les câbles RGB des ventilateurs s'y branchent dans l'ordre ; il se relie au connecteur USB 2.0 interne JUSB3 de la carte et s'alimente par un câble SATA de l'alimentation. Il ne gère que la lumière, pas la vitesse."
         },
         psu: {
           title: "Alimentation",
@@ -7301,7 +7495,7 @@ const translations = {
         },
         aio: {
           title: "Watercooling",
-          desc: "MSI MAG CORELIQUID A13 240 : le bloc avec la pompe est sur le processeur et le radiateur de 240 mm en haut, avec ses deux ventilateurs qui extraient l'air chaud."
+          desc: "MSI MAG CORELIQUID A13 240 : le bloc avec la pompe est sur le processeur et le radiateur de 240 mm en haut, centré, avec ses deux ventilateurs qui extraient l'air chaud."
         },
         ram: {
           title: "Mémoire vive",
@@ -7325,7 +7519,7 @@ const translations = {
         },
         cables: {
           title: "Câbles",
-          desc: "Ceux de l'alimentation : 24 broches et EPS vers la carte mère, PCIe vers la carte graphique et SATA vers le disque dur, qui a aussi son câble de données. On peut les masquer pour mieux voir l'intérieur."
+          desc: "Ceux de l'alimentation : 24 broches et EPS vers la carte mère, PCIe vers la carte graphique et SATA vers le disque dur et le Lighting Node CORE ; plus ceux des ventilateurs (PWM vers la carte mère et RGB vers le Lighting Node CORE). On peut les masquer pour mieux voir l'intérieur."
         }
       },
       steps: {
@@ -7349,13 +7543,17 @@ const translations = {
           title: "Alimentation sous son cache",
           text: "Glissez l'alimentation par l'arrière sous le cache, ventilateur vers le bas (le boîtier a un filtre dessous), et vissez-la à l'arrière. Comme elle est modulaire, branchez d'abord les câbles que vous allez utiliser."
         },
+        sp120: {
+          title: "Ventilateurs de la façade",
+          text: "Retirez la façade en maille et le ventilateur d'origine de l'avant, puis vissez les trois SP120 avec les branches du cadre vers l'intérieur pour qu'ils fassent entrer l'air. Collez le Lighting Node CORE derrière le plateau, branchez-y dans l'ordre les câbles RGB des ventilateurs (ports 1, 2 et 3) et amenez-lui un câble SATA de l'alimentation."
+        },
         mb: {
           title: "Carte mère dans le boîtier",
           text: "Posez la plaque arrière des ports fournie avec la carte et vissez la carte sur les entretoises du plateau, ports dépassant à l'arrière."
         },
         aio: {
           title: "Watercooling",
-          text: "Vissez le radiateur en haut, ventilateurs en extraction, montez les supports LGA 1700 et fixez le bloc sur le processeur. La pompe va sur PUMP_FAN1, les ventilateurs sur CPU_FAN1 et l'éclairage sur JARGB_V2."
+          text: "Vissez le radiateur en haut, centré, ventilateurs en extraction, montez les supports LGA 1700 et fixez le bloc sur le processeur. La pompe va sur PUMP_FAN1, les ventilateurs sur CPU_FAN1 et l'éclairage sur JARGB_V2_2."
         },
         hdd: {
           title: "Disque dur dans la cage",
@@ -7367,11 +7565,11 @@ const translations = {
         },
         cables: {
           title: "Câbles",
-          text: "Branchez le 24 broches et les EPS 8 + 4 sur la carte mère, l'alimentation de la carte graphique selon son connecteur, le SATA du disque et ceux de la façade (boutons, USB et audio). Faites-les passer derrière le plateau."
+          text: "Branchez le 24 broches et les EPS 8 + 4 sur la carte mère, l'alimentation de la carte graphique selon son connecteur, le SATA du disque et ceux de la façade (boutons, USB et audio). Les SP120 vont sur SYS_FAN1, SYS_FAN2 et SYS_FAN4, le ventilateur arrière sur SYS_FAN5 et le Lighting Node CORE sur JUSB3. Faites-les passer derrière le plateau."
         },
         glass: {
           title: "Fermer le boîtier",
-          text: "Posez le panneau arrière et le panneau vitré. Au démarrage, entrez dans le BIOS : activez XMP pour que la mémoire tourne à 3200 MT/s et vérifiez que les trois disques apparaissent."
+          text: "Posez le panneau arrière et le panneau vitré. Au démarrage, entrez dans le BIOS : activez XMP pour que la mémoire tourne à 3200 MT/s, passez en PWM les SYS_FAN des SP120 et vérifiez que les trois disques apparaissent."
         }
       }
     }
@@ -9465,6 +9663,11 @@ const translations = {
       color_green: "Grün",
       color_blue: "Blau",
       color_purple: "Lila",
+      rgb_effect: "Effekt",
+      fx_static: "Statisch",
+      fx_breathing: "Atmen",
+      fx_rainbow: "Regenbogen",
+      fx_wave: "Welle",
       g_camera: "Kamera",
       cam_home: "Start",
       cam_front: "Vorne",
@@ -9499,6 +9702,8 @@ const translations = {
       kind_storage: "Speicher",
       kind_psu: "Netzteil",
       kind_case: "Gehäuse",
+      kind_fans: "Lüfter",
+      kind_rgb: "Beleuchtung",
       compat_label: "Kompatibilität",
       compat_title: "Passt",
       compat_title_hl: "alles?",
@@ -9534,13 +9739,15 @@ const translations = {
       ck_psu_gpu: "Netzteil und Grafikkarte.",
       ck_psu_gpu_text: "Der Stromanschluss dieser Karte ließ sich auf der Website von GIGABYTE nicht prüfen. Das RM750 hat {pcie} PCIe-6+2-Stecker und kein 12V-2x6-Kabel (16 Pins): Nutzt die Karte 16 Pins, braucht man den Adapter der Karte oder das separat verkaufte Kabel von Corsair.",
       ck_headers: "Anschlüsse.",
-      ck_headers_text: "Das Board hat PUMP_FAN1 für die Pumpe, CPU_FAN1 für die Radiatorlüfter und {argb} JARGB_V2-Anschlüsse für die Beleuchtung.",
+      ck_headers_text: "Pumpe und Lüfter belegen {used} der {total} Lüfteranschlüsse des Boards. Die zwei Radiatorlüfter teilen sich CPU_FAN1 ({aio} von {aio_max}), und jeder SP120 hat seinen eigenen Anschluss ({fans}: je {sp} von {sp_max}); diese stehen ab Werk auf DC und müssen im BIOS auf PWM gestellt werden. Frei: {free}.",
+      ck_lnc: "Beleuchtung der SP120.",
+      ck_lnc_text: "Der Lighting Node CORE hängt am internen USB-2.0-Anschluss {usb} und an einem SATA-Kabel des Netzteils und steuert {fans} seiner {max} Lüfter, der Reihe nach ab Port 1 eingesteckt. Freier interner USB 2.0: {free}.",
       ck_power: "Verbrauch.",
       ck_power_text: "Geschätztes Maximum {total} von {psu}; {spare} Reserve. NVIDIA verlangt für einen PC mit der RTX 5070 ein Netzteil mit {nvidia}.",
       ck_fit: "Platz.",
       ck_fit_text: "Die Grafikkarte ({gpu} von {max_gpu}), der 240-mm-Radiator oben und das Netzteil ({psu} von {max_psu} mit Laufwerkskäfig) passen.",
       ck_airflow: "Luftstrom.",
-      ck_airflow_text: "Unterdruck. Luft kommt durch einen Lüfter herein (vorne) und geht durch drei hinaus (hinten und die zwei des Radiators). Vorne passen {free} weitere Lüfter.",
+      ck_airflow_text: "Luft kommt durch {in} Lüfter herein (vorne, zusammen bis {cfm_in} CFM) und geht durch {out} hinaus: die zwei des Radiators (bis {cfm_out} CFM) und den hinteren, dessen Luftdurchsatz nicht angegeben ist. Mesh und Radiator bremsen die Luft, der echte Durchsatz ist also geringer.",
       power_label: "Verbrauch",
       power_title: "Verbrauch",
       power_title_hl: "und Reserve des Netzteils",
@@ -9554,7 +9761,9 @@ const translations = {
       pw_aio_fans: "Lüfter der AiO (maximal)",
       pw_mb: "Mainboard",
       pw_ram: "Arbeitsspeicher",
-      pw_case_fans: "Gehäuselüfter",
+      pw_front_fans: "SP120-Lüfter (3, maximal)",
+      pw_rear_fan: "Hinterer Lüfter",
+      pw_lnc: "Lighting Node CORE und LEDs der SP120",
       pw_total: "geschätzter Höchstverbrauch",
       pw_spare: "Reserve gegenüber den {psu} des Netzteils",
       pw_load: "Auslastung des Netzteils: {pct} %",
@@ -9562,7 +9771,7 @@ const translations = {
       pw_12v: "Strom auf +12 V (CPU + GPU)",
       pw_nvidia: "Netzteil laut NVIDIA",
       pw_gpu_rec: "Netzteil laut GIGABYTE",
-      pw_note: "Summe der Höchstwerte, die jeder Hersteller angibt. Mainboard, Arbeitsspeicher und Gehäuselüfter nennen ihren Verbrauch nicht („—“) und werden nicht mitgezählt: Der echte Wert kann etwas höher sein.",
+      pw_note: "Summe der Höchstwerte, die jeder Hersteller angibt. Mainboard, Arbeitsspeicher, hinterer Lüfter und die Beleuchtung der SP120 nennen ihren Verbrauch nicht („—“) und werden nicht mitgezählt: Der echte Wert kann etwas höher sein.",
       clearance_label: "Platz",
       clearance_title: "Platzreserven",
       clearance_title_hl: "im Gehäuse",
@@ -9572,11 +9781,14 @@ const translations = {
       cl_margin: "Reserve",
       cl_gpu: "Grafikkarte (Länge)",
       cl_radiator: "Radiator oben",
+      cl_front_fans: "Lüfter vorne",
       cl_psu: "Netzteil (Länge)",
       cl_cooler: "Kühlblock der AiO (Höhe)",
       cl_board: "Mainboard",
       cl_slots: "Grafikkarte (Dicke)",
       cl_radiator_max: "Bis {max} ({low} mit flachem Arbeitsspeicher)",
+      cl_radiator_fit: "Mittig: {rear} bis zum hinteren Lüfter und {front} bis zu den vorderen",
+      cl_front_fit: "{free} freie Plätze",
       cl_psu_max: "{cage} mit Laufwerkskäfig ({free} ohne)",
       cl_board_max: "Bis {max} (E-ATX)",
       cl_slots_max: "{n} Erweiterungssteckplätze",
@@ -9606,7 +9818,9 @@ const translations = {
       up_ram: "Arbeitsspeicher",
       up_ram_text: "Es sind {gb} und alle vier Steckplätze sind belegt: Für mehr muss man die Module tauschen. Das Board nimmt bis zu {board} (der Prozessor laut Intel {cpu}).",
       up_fans: "Lüfter",
-      up_fans_text: "Vorne passen {n} weitere Lüfter mit {size}: Damit käme so viel Luft herein, wie hinausgeht.",
+      up_fans_text: "Kein Platz mehr: vorne die drei SP120, oben der Radiator und hinten der mitgelieferte Lüfter. Der Lighting Node CORE nimmt {lnc} weitere RGB-Lüfter von Corsair auf, etwa wenn man den hinteren durch einen weiteren SP120 RGB ELITE ersetzt.",
+      up_headers: "Freie Anschlüsse",
+      up_headers_text: "Lüfter: {fans}. Interner USB 2.0: {usb}. Beleuchtung: {rgb}.",
       up_power: "Netzteil",
       up_power_text: "Etwa {spare} Reserve über dem geschätzten Höchstverbrauch.",
       up_gpu: "Grafikkarte",
@@ -9618,13 +9832,15 @@ const translations = {
       notes_label: "Quellen",
       notes_title: "Woher die Daten",
       notes_title_hl: "stammen",
-      notes_subtitle: "Websites, Datenblätter und Handbücher der Hersteller, gelesen am 3. Dezember 2026.",
+      notes_subtitle: "Websites, Datenblätter und Handbücher der Hersteller, gelesen am 3. und 4. Dezember 2026.",
       notes_missing_title: "Was sich nicht prüfen ließ („—“)",
       notes_sources_title: "Quellen",
       note_gpu: "Die Website von GIGABYTE ließ die Seite der Grafikkarte nicht öffnen: ihren Takt, ihren Stromanschluss und das empfohlene Netzteil.",
-      note_power: "Den Verbrauch von Mainboard, Arbeitsspeicher und Gehäuselüftern, den die Hersteller nicht angeben.",
+      note_power: "Den Verbrauch von Mainboard, Arbeitsspeicher, hinterem Lüfter und der Beleuchtung der SP120, den die Hersteller nicht angeben.",
       note_aio: "Die Drehzahl der AiO-Lüfter und die Wärme, die sie abführen kann (TDP).",
       note_dram: "Ob die KIOXIA EXCERIA PLUS G3 eigenen DRAM hat: Die Website nennt nur HMB.",
+      note_fans: "Für die SP120 RGB ELITE nennt das Datenblatt von Corsair weder Spannung noch Gewicht noch den Steckertyp der einzelnen Kabel, auch nicht den Verbrauch ihrer LEDs und des Lighting Node CORE, die über SATA laufen. Zum mitgelieferten hinteren Lüfter (AirGuide) gibt Corsair keine Werte an.",
+      note_mounts: "Die Lage der Befestigungslöcher oben und vorne im Gehäuse: Corsair gibt sie nicht an. Der Radiator sitzt oben mittig, die drei Frontlüfter haben 120 mm Mittenabstand.",
       note_layout: "Die Lage der Teile im Gehäuse: Das Mainboard folgt dem Plan im Handbuch von MSI; der Rest ist ungefähr.",
       note_slots: "In welchem M.2-Steckplatz welche SSD steckt: Die schnellere wird im Steckplatz des Prozessors (M2_1) angenommen.",
       unit_w: "W",
@@ -9650,6 +9866,7 @@ const translations = {
       row_size: "Maße",
       row_weight: "Gewicht",
       row_fans_included: "Mitgelieferte Lüfter",
+      row_fans_build: "Lüfter in diesem PC",
       row_max_gpu: "Grafikkarte max.",
       row_max_cooler: "CPU-Kühler max.",
       row_max_psu: "Netzteil max.",
@@ -9658,8 +9875,8 @@ const translations = {
       row_part_of: "Teil von",
       row_step: "Eingebaut in Schritt",
       row_front_fans: "Lüfter vorne",
+      row_installed: "Eingebaut",
       row_front_rad: "Radiator vorne",
-      row_free_front: "Freie Plätze",
       row_power: "Leistung",
       row_efficiency: "Effizienz",
       row_modular: "Kabel",
@@ -9708,27 +9925,62 @@ const translations = {
       row_cables: "Kabel",
       row_12v2x6: "12V-2x6-Kabel",
       row_connected: "Anschlüsse",
+      row_header: "Anschluss am Board",
+      row_fan_data: "Drehzahl, Durchsatz und Verbrauch",
+      row_qty: "Anzahl",
+      row_fan_speed: "Drehzahl",
+      row_airflow: "Luftdurchsatz",
+      row_pressure: "Statischer Druck",
+      row_noise: "Lautstärke",
+      row_current: "Strom",
+      row_voltage: "Spannung",
+      row_leds: "LEDs",
+      row_bearing: "Lager",
+      row_connectors: "Anschlüsse",
+      row_in_box: "Dabei in",
+      row_lnc_fans: "Lüfter",
+      row_usb: "USB",
+      row_power_in: "Stromversorgung",
+      row_mount: "Befestigung",
+      row_speed_control: "Drehzahlsteuerung",
+      row_headers: "Anschlüsse",
       v_slot_cpu: "{slot} · {link} vom Prozessor",
       v_slot_chipset: "{slot} · {link} vom Chipsatz",
       v_case_fans: "2 × {size} (vorne und hinten)",
+      v_fans_build: "{n} × SP120 RGB ELITE vorne, die 2 des Radiators oben und der mitgelieferte hinten",
       v_max_psu: "{cage} mit Laufwerkskäfig ({free} ohne)",
       v_bays: "3,5″ × {hdd} · 2,5″ × {ssd}",
       v_front_fans: "{n120} × 120 mm oder {n140} × 140 mm",
-      v_free_front: "{n} × {size} vorne",
       v_modular_full: "Vollmodular",
       v_psu_fan: "{size}, Rifle-Lager, steht bei geringer Last",
       v_mb_memory: "{n} × {type}, bis {max}",
       v_cores: "{cores} ({p} P + {e} E) · {threads} Threads",
       v_cpu_power: "{base} Basis · {max} max. Turbo",
       v_no_igpu: "Nein (KF-Modell)",
-      v_aio_position: "Oben, ausblasend",
+      v_aio_position: "Oben, mittig, ausblasend",
       v_yes: "Ja",
       v_no: "Nein",
       v_sata_port: "{port} (Chipsatz)",
       v_gpu_slot: "{slot} · {link} (Karte {card})",
       v_cables: "24 Pins ({atx}) · EPS 4+4 × {eps} · PCIe 6+2 × {pcie} · SATA × {sata} · Molex × {molex}",
       v_no_12v2x6: "Nicht dabei (separat erhältlich)",
-      v_connected: "24 Pins und EPS 8 + 4 zum Mainboard, PCIe zur Grafikkarte (je nach Anschluss) und SATA zur Festplatte",
+      v_connected: "24 Pins und EPS 8 + 4 zum Mainboard, PCIe zur Grafikkarte (je nach Anschluss) und SATA zur Festplatte und zum Lighting Node CORE",
+      v_stock_fan: "{name} mit {size}, beim Gehäuse dabei",
+      v_rear_out: "Hinten, ausblasend",
+      v_front_in: "Vorne, einblasend",
+      v_qty: "{n} × {size} ({thick} dick)",
+      v_fan_rpm: "{min}–{max} U/min (± {tol} %)",
+      v_fan_current: "{a} bei 12 V (je etwa {w})",
+      v_leds_hub: "{n} RGB-LEDs in der Nabe, die die Rotorblätter beleuchten",
+      v_bearing_hydraulic: "Hydraulisch",
+      v_fan_connectors: "4-Pin-PWM an {headers}; Corsair-RGB an den Lighting Node CORE",
+      v_in_box: "Dem Dreierpack SP120 ({part})",
+      v_lnc_fans: "{n} von {max} (Ports 1 bis {n}, der Reihe nach)",
+      v_lnc_usb: "Interner USB-2.0-Anschluss des Boards ({header})",
+      v_lnc_power: "SATA-Kabel vom Netzteil",
+      v_lnc_mount: "Mit Klebeband hinter den Mainboard-Träger geklebt",
+      v_lnc_speed: "Nein: nur das Licht; die Drehzahl regelt das Board per PWM",
+      v_aio_headers: "Lüfter an {fans}, Pumpe an {pump} und Beleuchtung an {argb}",
       parts: {
         case: {
           title: "Gehäuse",
@@ -9740,11 +9992,19 @@ const translations = {
         },
         front: {
           title: "Mesh-Front",
-          desc: "Die Blende, durch die die Luft hereinkommt. Dahinter passen bis zu drei 120-mm- oder zwei 140-mm-Lüfter; einer ist dabei."
+          desc: "Die Mesh-Blende, durch die die Luft hereinkommt. Dahinter passen drei 120-mm- oder zwei 140-mm-Lüfter: hier die drei SP120 RGB ELITE."
         },
         fans: {
-          title: "Gehäuselüfter",
-          desc: "Die zwei 120-mm-Lüfter des Gehäuses: Der vordere holt kühle Luft herein, der hintere bläst die warme hinaus."
+          title: "Hinterer Lüfter",
+          desc: "Der 120-mm-Lüfter, der hinten im Gehäuse mitgeliefert wird und die warme Luft hinausbläst. Der ebenfalls mitgelieferte vordere wird für die drei SP120 ausgebaut."
+        },
+        sp120: {
+          title: "SP120-RGB-ELITE-Lüfter",
+          desc: "Drei Corsair iCUE SP120 RGB ELITE mit 120 mm vorne, die kühle Luft durch das Mesh hereinholen. Jeder hat 8 RGB-LEDs in der Nabe, die die Rotorblätter beleuchten; das Licht steuert der Lighting Node CORE, die Drehzahl das Board per PWM."
+        },
+        lnc: {
+          title: "Lighting Node CORE",
+          desc: "Der Beleuchtungs-Controller aus dem Dreierpack SP120. Die RGB-Kabel der Lüfter werden der Reihe nach eingesteckt; er hängt am internen USB-2.0-Anschluss JUSB3 des Boards und bekommt Strom über ein SATA-Kabel des Netzteils. Er steuert nur das Licht, nicht die Drehzahl."
         },
         psu: {
           title: "Netzteil",
@@ -9760,7 +10020,7 @@ const translations = {
         },
         aio: {
           title: "Wasserkühlung",
-          desc: "MSI MAG CORELIQUID A13 240: Der Kühlblock mit der Pumpe sitzt auf dem Prozessor, der 240-mm-Radiator oben, und seine zwei Lüfter blasen die warme Luft hinaus."
+          desc: "MSI MAG CORELIQUID A13 240: Der Kühlblock mit der Pumpe sitzt auf dem Prozessor, der 240-mm-Radiator oben mittig, und seine zwei Lüfter blasen die warme Luft hinaus."
         },
         ram: {
           title: "Arbeitsspeicher",
@@ -9784,7 +10044,7 @@ const translations = {
         },
         cables: {
           title: "Kabel",
-          desc: "Die des Netzteils: 24 Pins und EPS zum Mainboard, PCIe zur Grafikkarte und SATA zur Festplatte, die auch ihr Datenkabel hat. Sie lassen sich ausblenden, um innen besser zu sehen."
+          desc: "Die des Netzteils: 24 Pins und EPS zum Mainboard, PCIe zur Grafikkarte und SATA zur Festplatte und zum Lighting Node CORE; dazu die der Lüfter (PWM zum Board und RGB zum Lighting Node CORE). Sie lassen sich ausblenden, um innen besser zu sehen."
         }
       },
       steps: {
@@ -9808,13 +10068,17 @@ const translations = {
           title: "Netzteil unter seine Abdeckung",
           text: "Das Netzteil von hinten unter die Abdeckung schieben, Lüfter nach unten (das Gehäuse hat unten einen Filter), und hinten festschrauben. Da es modular ist, zuerst die benötigten Kabel anstecken."
         },
+        sp120: {
+          title: "Frontlüfter",
+          text: "Die Mesh-Front und den dort mitgelieferten Lüfter abnehmen und die drei SP120 mit den Rahmenstreben nach innen festschrauben, damit sie Luft hereinholen. Den Lighting Node CORE hinter den Träger kleben, die RGB-Kabel der Lüfter der Reihe nach einstecken (Ports 1, 2 und 3) und ein SATA-Kabel vom Netzteil anschließen."
+        },
         mb: {
           title: "Mainboard ins Gehäuse",
           text: "Die I/O-Blende des Boards einsetzen und das Board auf die Abstandshalter des Trägers schrauben, mit den Anschlüssen hinten heraus."
         },
         aio: {
           title: "Wasserkühlung",
-          text: "Den Radiator oben mit ausblasenden Lüftern festschrauben, die Halterungen für LGA 1700 montieren und den Kühlblock auf dem Prozessor befestigen. Die Pumpe kommt an PUMP_FAN1, die Lüfter an CPU_FAN1 und die Beleuchtung an JARGB_V2."
+          text: "Den Radiator oben mittig mit ausblasenden Lüftern festschrauben, die Halterungen für LGA 1700 montieren und den Kühlblock auf dem Prozessor befestigen. Die Pumpe kommt an PUMP_FAN1, die Lüfter an CPU_FAN1 und die Beleuchtung an JARGB_V2_2."
         },
         hdd: {
           title: "Festplatte in den Käfig",
@@ -9826,11 +10090,11 @@ const translations = {
         },
         cables: {
           title: "Kabel",
-          text: "24 Pins und EPS 8 + 4 ans Mainboard, den Strom der Grafikkarte je nach Anschluss, SATA an die Festplatte und die Front-Anschlüsse des Gehäuses (Tasten, USB und Audio). Die Kabel hinter dem Träger verlegen."
+          text: "24 Pins und EPS 8 + 4 ans Mainboard, den Strom der Grafikkarte je nach Anschluss, SATA an die Festplatte und die Front-Anschlüsse des Gehäuses (Tasten, USB und Audio). Die SP120 kommen an SYS_FAN1, SYS_FAN2 und SYS_FAN4, der hintere Lüfter an SYS_FAN5 und der Lighting Node CORE an JUSB3. Die Kabel hinter dem Träger verlegen."
         },
         glass: {
           title: "Gehäuse schließen",
-          text: "Das hintere Seitenteil und das Glasteil anbringen. Beim Einschalten ins BIOS gehen: XMP aktivieren, damit der Speicher mit 3200 MT/s läuft, und prüfen, dass alle drei Laufwerke erscheinen."
+          text: "Das hintere Seitenteil und das Glasteil anbringen. Beim Einschalten ins BIOS gehen: XMP aktivieren, damit der Speicher mit 3200 MT/s läuft, die SYS_FAN-Anschlüsse der SP120 auf PWM stellen und prüfen, dass alle drei Laufwerke erscheinen."
         }
       }
     }
@@ -11924,6 +12188,11 @@ const translations = {
       color_green: "Verde",
       color_blue: "Blu",
       color_purple: "Viola",
+      rgb_effect: "Effetto",
+      fx_static: "Fisso",
+      fx_breathing: "Respiro",
+      fx_rainbow: "Arcobaleno",
+      fx_wave: "Onda",
       g_camera: "Telecamera",
       cam_home: "Inizio",
       cam_front: "Frontale",
@@ -11958,6 +12227,8 @@ const translations = {
       kind_storage: "Archiviazione",
       kind_psu: "Alimentatore",
       kind_case: "Case",
+      kind_fans: "Ventole",
+      kind_rgb: "Illuminazione",
       compat_label: "Compatibilità",
       compat_title: "È tutto",
       compat_title_hl: "compatibile?",
@@ -11993,13 +12264,15 @@ const translations = {
       ck_psu_gpu: "Alimentatore e scheda video.",
       ck_psu_gpu_text: "Non è stato possibile verificare il connettore di alimentazione di questa scheda sul sito di GIGABYTE. L'RM750 ha {pcie} connettori PCIe 6+2 e nessun cavo 12V-2x6 (16 pin): se la scheda usa 16 pin, serve l'adattatore fornito con la scheda o il cavo di Corsair, venduto a parte.",
       ck_headers: "Connettori.",
-      ck_headers_text: "La scheda ha PUMP_FAN1 per la pompa, CPU_FAN1 per le ventole del radiatore e {argb} connettori JARGB_V2 per l'illuminazione.",
+      ck_headers_text: "Pompa e ventole occupano {used} dei {total} connettori per ventole della scheda. Le due del radiatore condividono CPU_FAN1 ({aio} su {aio_max}) e ogni SP120 ha il suo connettore ({fans}: {sp} su {sp_max} ciascuno); di serie sono in modalità DC, quindi vanno messi in PWM nel BIOS. Libero: {free}.",
+      ck_lnc: "Illuminazione delle SP120.",
+      ck_lnc_text: "Il Lighting Node CORE va al connettore USB 2.0 interno {usb} e a un cavo SATA dell'alimentatore, e gestisce {fans} delle sue {max} ventole, collegate in ordine dalla porta 1. USB 2.0 interno libero: {free}.",
       ck_power: "Consumo.",
       ck_power_text: "Massimo stimato {total} su {psu}; avanzano {spare}. NVIDIA chiede un alimentatore da {nvidia} per un PC con la RTX 5070.",
       ck_fit: "Spazio.",
       ck_fit_text: "Ci stanno la scheda video ({gpu} su {max_gpu}), il radiatore da 240 mm in alto e l'alimentatore ({psu} su {max_psu} con la gabbia dei dischi).",
       ck_airflow: "Flusso d'aria.",
-      ck_airflow_text: "Pressione negativa. L'aria entra da una ventola (davanti) ed esce da tre (dietro e le due del radiatore). Davanti ci stanno altre {free} ventole.",
+      ck_airflow_text: "L'aria entra da {in} ventole (davanti, fino a {cfm_in} CFM in totale) ed esce da {out}: le due del radiatore (fino a {cfm_out} CFM) e quella dietro, di cui non è pubblicato il flusso. La rete e il radiatore frenano l'aria, quindi il flusso reale è minore.",
       power_label: "Consumo",
       power_title: "Consumo",
       power_title_hl: "e margine dell'alimentatore",
@@ -12013,7 +12286,9 @@ const translations = {
       pw_aio_fans: "Ventole dell'AIO (massimo)",
       pw_mb: "Scheda madre",
       pw_ram: "Memoria",
-      pw_case_fans: "Ventole del case",
+      pw_front_fans: "Ventole SP120 (3, massimo)",
+      pw_rear_fan: "Ventola posteriore",
+      pw_lnc: "Lighting Node CORE e LED delle SP120",
       pw_total: "consumo massimo stimato",
       pw_spare: "di margine sui {psu} dell'alimentatore",
       pw_load: "Carico dell'alimentatore: {pct} %",
@@ -12021,7 +12296,7 @@ const translations = {
       pw_12v: "Corrente sui +12 V (CPU + GPU)",
       pw_nvidia: "Alimentatore richiesto da NVIDIA",
       pw_gpu_rec: "Alimentatore richiesto da GIGABYTE",
-      pw_note: "Somma dei massimi pubblicati da ogni produttore. Scheda madre, memoria e ventole del case non pubblicano il loro consumo («—») e non si sommano: il totale reale può essere un po' più alto.",
+      pw_note: "Somma dei massimi pubblicati da ogni produttore. Scheda madre, memoria, ventola posteriore e illuminazione delle SP120 non pubblicano il loro consumo («—») e non si sommano: il totale reale può essere un po' più alto.",
       clearance_label: "Spazio",
       clearance_title: "Spazi liberi",
       clearance_title_hl: "dentro il case",
@@ -12031,11 +12306,14 @@ const translations = {
       cl_margin: "Margine",
       cl_gpu: "Scheda video (lunghezza)",
       cl_radiator: "Radiatore in alto",
+      cl_front_fans: "Ventole davanti",
       cl_psu: "Alimentatore (lunghezza)",
       cl_cooler: "Blocco dell'AIO (altezza)",
       cl_board: "Scheda madre",
       cl_slots: "Scheda video (spessore)",
       cl_radiator_max: "Fino a {max} ({low} con memoria a basso profilo)",
+      cl_radiator_fit: "Centrato: {rear} fino alla ventola posteriore e {front} fino a quelle del frontale",
+      cl_front_fit: "{free} posti liberi",
       cl_psu_max: "{cage} con la gabbia dei dischi ({free} senza)",
       cl_board_max: "Fino a {max} (E-ATX)",
       cl_slots_max: "{n} slot di espansione",
@@ -12065,7 +12343,9 @@ const translations = {
       up_ram: "Memoria",
       up_ram_text: "Ci sono {gb} e i quattro slot sono occupati: per averne di più bisogna cambiare i moduli. La scheda arriva a {board} (il processore a {cpu} secondo Intel).",
       up_fans: "Ventole",
-      up_fans_text: "Davanti ci stanno altre {n} ventole da {size}: con loro entrerebbe tanta aria quanta ne esce.",
+      up_fans_text: "Non restano posti: davanti le tre SP120, in alto il radiatore e dietro la ventola di serie. Il Lighting Node CORE accetta altre {lnc} ventole RGB Corsair, ad esempio per sostituire quella posteriore con un'altra SP120 RGB ELITE.",
+      up_headers: "Connettori liberi",
+      up_headers_text: "Ventola: {fans}. USB 2.0 interno: {usb}. Illuminazione: {rgb}.",
       up_power: "Alimentatore",
       up_power_text: "Avanzano circa {spare} sul consumo massimo stimato.",
       up_gpu: "Scheda video",
@@ -12077,13 +12357,15 @@ const translations = {
       notes_label: "Fonti",
       notes_title: "Da dove vengono",
       notes_title_hl: "i dati",
-      notes_subtitle: "Siti, schede tecniche e manuali dei produttori, letti il 3 dicembre 2026.",
+      notes_subtitle: "Siti, schede tecniche e manuali dei produttori, letti il 3 e il 4 dicembre 2026.",
       notes_missing_title: "Ciò che non è stato possibile verificare («—»)",
       notes_sources_title: "Fonti",
       note_gpu: "Il sito di GIGABYTE non ha lasciato aprire la scheda della scheda video: la sua frequenza, il connettore di alimentazione e l'alimentatore consigliato.",
-      note_power: "Il consumo di scheda madre, memoria e ventole del case, che i produttori non pubblicano.",
+      note_power: "Il consumo di scheda madre, memoria, ventola posteriore e illuminazione delle SP120, che i produttori non pubblicano.",
       note_aio: "La velocità delle ventole dell'AIO e il calore che può dissipare (TDP).",
       note_dram: "Se il KIOXIA EXCERIA PLUS G3 ha una DRAM propria: il suo sito nomina solo l'HMB.",
+      note_fans: "Delle SP120 RGB ELITE, la scheda di Corsair non indica la tensione, il peso né il tipo di connettore di ogni cavo, né il consumo dei loro LED e del Lighting Node CORE, alimentati via SATA. Della ventola posteriore di serie (AirGuide), Corsair non pubblica alcun dato.",
+      note_mounts: "Le quote dei fori di montaggio del tetto e del frontale del case: Corsair non le pubblica. Il radiatore è centrato sul tetto e le tre ventole del frontale sono a 120 mm di interasse.",
       note_layout: "La posizione dei pezzi nel case: la scheda madre segue lo schema del manuale di MSI; il resto è approssimativo.",
       note_slots: "In quale slot M.2 va ogni SSD: si suppone il più veloce in quello del processore (M2_1).",
       unit_w: "W",
@@ -12109,6 +12391,7 @@ const translations = {
       row_size: "Misure",
       row_weight: "Peso",
       row_fans_included: "Ventole incluse",
+      row_fans_build: "Ventole in questo PC",
       row_max_gpu: "Scheda video max.",
       row_max_cooler: "Dissipatore max.",
       row_max_psu: "Alimentatore max.",
@@ -12117,8 +12400,8 @@ const translations = {
       row_part_of: "Parte di",
       row_step: "Si monta al passo",
       row_front_fans: "Ventole davanti",
+      row_installed: "Montate",
       row_front_rad: "Radiatore davanti",
-      row_free_front: "Posti liberi",
       row_power: "Potenza",
       row_efficiency: "Efficienza",
       row_modular: "Cavi",
@@ -12167,27 +12450,62 @@ const translations = {
       row_cables: "Cavi",
       row_12v2x6: "Cavo 12V-2x6",
       row_connected: "Collegamenti",
+      row_header: "Connettore della scheda",
+      row_fan_data: "Velocità, flusso e consumo",
+      row_qty: "Quantità",
+      row_fan_speed: "Velocità",
+      row_airflow: "Flusso d'aria",
+      row_pressure: "Pressione statica",
+      row_noise: "Rumore",
+      row_current: "Corrente",
+      row_voltage: "Tensione",
+      row_leds: "LED",
+      row_bearing: "Cuscinetto",
+      row_connectors: "Collegamenti",
+      row_in_box: "Incluso in",
+      row_lnc_fans: "Ventole",
+      row_usb: "USB",
+      row_power_in: "Alimentazione",
+      row_mount: "Fissaggio",
+      row_speed_control: "Controllo della velocità",
+      row_headers: "Connettori",
       v_slot_cpu: "{slot} · {link} del processore",
       v_slot_chipset: "{slot} · {link} del chipset",
       v_case_fans: "2 × {size} (davanti e dietro)",
+      v_fans_build: "{n} × SP120 RGB ELITE davanti, le 2 del radiatore in alto e quella di serie dietro",
       v_max_psu: "{cage} con la gabbia dei dischi ({free} senza)",
       v_bays: "3,5″ × {hdd} · 2,5″ × {ssd}",
       v_front_fans: "{n120} × 120 mm o {n140} × 140 mm",
-      v_free_front: "{n} × {size} davanti",
       v_modular_full: "Completamente modulare",
       v_psu_fan: "{size}, cuscinetto rifle, ferma a basso carico",
       v_mb_memory: "{n} × {type}, fino a {max}",
       v_cores: "{cores} ({p} P + {e} E) · {threads} thread",
       v_cpu_power: "{base} base · {max} turbo max.",
       v_no_igpu: "No (modello KF)",
-      v_aio_position: "In alto, in estrazione",
+      v_aio_position: "In alto, centrato, in estrazione",
       v_yes: "Sì",
       v_no: "No",
       v_sata_port: "{port} (chipset)",
       v_gpu_slot: "{slot} · {link} (scheda {card})",
       v_cables: "24 pin ({atx}) · EPS 4+4 × {eps} · PCIe 6+2 × {pcie} · SATA × {sata} · Molex × {molex}",
       v_no_12v2x6: "Non incluso (venduto a parte)",
-      v_connected: "24 pin ed EPS 8 + 4 alla scheda madre, PCIe alla scheda video (secondo il suo connettore) e SATA al disco rigido",
+      v_connected: "24 pin ed EPS 8 + 4 alla scheda madre, PCIe alla scheda video (secondo il suo connettore) e SATA al disco rigido e al Lighting Node CORE",
+      v_stock_fan: "{name} da {size}, incluso con il case",
+      v_rear_out: "Dietro, in estrazione",
+      v_front_in: "Davanti, in immissione",
+      v_qty: "{n} × {size} ({thick} di spessore)",
+      v_fan_rpm: "{min}–{max} giri/min (± {tol} %)",
+      v_fan_current: "{a} a 12 V (circa {w} ciascuna)",
+      v_leds_hub: "{n} LED RGB al centro, che illuminano le pale",
+      v_bearing_hydraulic: "Idraulico",
+      v_fan_connectors: "PWM a 4 pin su {headers}; RGB Corsair al Lighting Node CORE",
+      v_in_box: "La confezione da tre SP120 ({part})",
+      v_lnc_fans: "{n} su {max} (porte da 1 a {n}, in ordine)",
+      v_lnc_usb: "Connettore USB 2.0 interno della scheda ({header})",
+      v_lnc_power: "Cavo SATA dell'alimentatore",
+      v_lnc_mount: "Incollato con nastro adesivo dietro il vassoio della scheda madre",
+      v_lnc_speed: "No: solo la luce; la velocità la regola la scheda madre via PWM",
+      v_aio_headers: "Ventole su {fans}, pompa su {pump} e illuminazione su {argb}",
       parts: {
         case: {
           title: "Case",
@@ -12199,11 +12517,19 @@ const translations = {
         },
         front: {
           title: "Frontale in mesh",
-          desc: "Il pannello da cui entra l'aria. Dietro ci stanno fino a tre ventole da 120 mm o due da 140 mm; una è inclusa."
+          desc: "Il pannello in mesh da cui entra l'aria. Dietro ci stanno tre ventole da 120 mm o due da 140 mm: qui, le tre SP120 RGB ELITE."
         },
         fans: {
-          title: "Ventole del case",
-          desc: "Le due da 120 mm incluse con il case: quella davanti porta dentro aria fresca e quella dietro butta fuori quella calda."
+          title: "Ventola posteriore",
+          desc: "La ventola da 120 mm inclusa con il case, dietro, che butta fuori l'aria calda. Quella davanti, anch'essa inclusa, si toglie per fare posto alle tre SP120."
+        },
+        sp120: {
+          title: "Ventole SP120 RGB ELITE",
+          desc: "Tre Corsair iCUE SP120 RGB ELITE da 120 mm davanti, che portano dentro aria fresca attraverso la rete. Ognuna ha 8 LED RGB al centro che illuminano le pale; la luce la gestisce il Lighting Node CORE e la velocità la scheda madre via PWM."
+        },
+        lnc: {
+          title: "Lighting Node CORE",
+          desc: "Il controller dell'illuminazione incluso nella confezione da tre SP120. I cavi RGB delle ventole si collegano in ordine; va al connettore USB 2.0 interno JUSB3 della scheda e si alimenta con un cavo SATA dell'alimentatore. Gestisce solo la luce, non la velocità."
         },
         psu: {
           title: "Alimentatore",
@@ -12219,7 +12545,7 @@ const translations = {
         },
         aio: {
           title: "Raffreddamento a liquido",
-          desc: "MSI MAG CORELIQUID A13 240: il blocco con la pompa sta sul processore e il radiatore da 240 mm in alto, con le sue due ventole che buttano fuori l'aria calda."
+          desc: "MSI MAG CORELIQUID A13 240: il blocco con la pompa sta sul processore e il radiatore da 240 mm in alto, centrato, con le sue due ventole che buttano fuori l'aria calda."
         },
         ram: {
           title: "Memoria RAM",
@@ -12243,7 +12569,7 @@ const translations = {
         },
         cables: {
           title: "Cavi",
-          desc: "Quelli dell'alimentatore: 24 pin ed EPS alla scheda madre, PCIe alla scheda video e SATA al disco rigido, che ha anche il cavo dati. Si possono nascondere per vedere meglio l'interno."
+          desc: "Quelli dell'alimentatore: 24 pin ed EPS alla scheda madre, PCIe alla scheda video e SATA al disco rigido e al Lighting Node CORE; più quelli delle ventole (PWM alla scheda madre e RGB al Lighting Node CORE). Si possono nascondere per vedere meglio l'interno."
         }
       },
       steps: {
@@ -12267,13 +12593,17 @@ const translations = {
           title: "Alimentatore sotto la copertura",
           text: "Infila l'alimentatore da dietro sotto la copertura, con la ventola verso il basso (il case ha un filtro sotto), e avvitalo al retro. Essendo modulare, collega prima i cavi che userai."
         },
+        sp120: {
+          title: "Ventole del frontale",
+          text: "Togli il frontale in mesh e la ventola di serie davanti, e avvita le tre SP120 con i bracci del telaio verso l'interno, perché portino dentro aria. Incolla il Lighting Node CORE dietro il vassoio, collega in ordine i cavi RGB delle ventole (porte 1, 2 e 3) e portagli un cavo SATA dell'alimentatore."
+        },
         mb: {
           title: "Scheda madre nel case",
           text: "Metti la mascherina posteriore delle porte fornita con la scheda e avvita la scheda ai distanziali del vassoio, con le porte che escono dal retro."
         },
         aio: {
           title: "Raffreddamento a liquido",
-          text: "Avvita il radiatore in alto con le ventole in estrazione, monta le staffe per LGA 1700 e fissa il blocco sul processore. La pompa va su PUMP_FAN1, le ventole su CPU_FAN1 e l'illuminazione su JARGB_V2."
+          text: "Avvita il radiatore in alto, centrato, con le ventole in estrazione, monta le staffe per LGA 1700 e fissa il blocco sul processore. La pompa va su PUMP_FAN1, le ventole su CPU_FAN1 e l'illuminazione su JARGB_V2_2."
         },
         hdd: {
           title: "Disco rigido nella gabbia",
@@ -12285,11 +12615,11 @@ const translations = {
         },
         cables: {
           title: "Cavi",
-          text: "Collega il 24 pin e gli EPS 8 + 4 alla scheda madre, l'alimentazione della scheda video secondo il suo connettore, il SATA del disco e quelli del frontale del case (pulsanti, USB e audio). Falli passare dietro il vassoio."
+          text: "Collega il 24 pin e gli EPS 8 + 4 alla scheda madre, l'alimentazione della scheda video secondo il suo connettore, il SATA del disco e quelli del frontale del case (pulsanti, USB e audio). Le SP120 vanno su SYS_FAN1, SYS_FAN2 e SYS_FAN4, la ventola posteriore su SYS_FAN5 e il Lighting Node CORE su JUSB3. Falli passare dietro il vassoio."
         },
         glass: {
           title: "Chiudere il case",
-          text: "Monta il pannello posteriore e quello in vetro. All'accensione, entra nel BIOS: attiva XMP perché la memoria vada a 3200 MT/s e verifica che compaiano i tre dischi."
+          text: "Monta il pannello posteriore e quello in vetro. All'accensione, entra nel BIOS: attiva XMP perché la memoria vada a 3200 MT/s, metti in PWM i SYS_FAN delle SP120 e verifica che compaiano i tre dischi."
         }
       }
     }
@@ -14383,6 +14713,11 @@ const translations = {
       color_green: "Зелёный",
       color_blue: "Синий",
       color_purple: "Фиолетовый",
+      rgb_effect: "Эффект",
+      fx_static: "Статичный",
+      fx_breathing: "Дыхание",
+      fx_rainbow: "Радуга",
+      fx_wave: "Волна",
       g_camera: "Камера",
       cam_home: "Начало",
       cam_front: "Спереди",
@@ -14417,6 +14752,8 @@ const translations = {
       kind_storage: "Накопитель",
       kind_psu: "Блок питания",
       kind_case: "Корпус",
+      kind_fans: "Вентиляторы",
+      kind_rgb: "Подсветка",
       compat_label: "Совместимость",
       compat_title: "Всё ли",
       compat_title_hl: "совместимо?",
@@ -14452,13 +14789,15 @@ const translations = {
       ck_psu_gpu: "Блок питания и видеокарта.",
       ck_psu_gpu_text: "Разъём питания этой видеокарты не удалось проверить на сайте GIGABYTE. У RM750 разъёмов PCIe 6+2: {pcie}, а кабеля 12V-2x6 (16 контактов) нет: если карте нужны 16 контактов, понадобится переходник из комплекта карты или кабель Corsair, который продаётся отдельно.",
       ck_headers: "Разъёмы.",
-      ck_headers_text: "На плате есть PUMP_FAN1 для помпы, CPU_FAN1 для вентиляторов радиатора и разъёмы JARGB_V2 для подсветки (штук: {argb}).",
+      ck_headers_text: "Помпа и вентиляторы занимают {used} из {total} разъёмов для вентиляторов на плате. Два вентилятора радиатора делят CPU_FAN1 ({aio} из {aio_max}), а у каждого SP120 свой разъём ({fans}: по {sp} из {sp_max}); по умолчанию эти разъёмы работают в режиме DC, поэтому в BIOS их нужно перевести в PWM. Свободные: {free}.",
+      ck_lnc: "Подсветка SP120.",
+      ck_lnc_text: "Lighting Node CORE подключается к внутреннему разъёму USB 2.0 {usb} и к кабелю SATA от блока питания и управляет вентиляторами: {fans} из {max}, подключёнными по порядку начиная с порта 1. Свободный внутренний USB 2.0: {free}.",
       ck_power: "Потребление.",
       ck_power_text: "Оценка максимума — {total} из {psu}; запас {spare}. NVIDIA рекомендует для ПК с RTX 5070 блок питания на {nvidia}.",
       ck_fit: "Место.",
       ck_fit_text: "Помещаются видеокарта ({gpu} из {max_gpu}), радиатор 240 мм сверху и блок питания ({psu} из {max_psu} с корзиной для дисков).",
       ck_airflow: "Поток воздуха.",
-      ck_airflow_text: "Отрицательное давление. Воздух входит через один вентилятор (спереди) и выходит через три (сзади и два на радиаторе). Спереди поместятся ещё вентиляторы: {free}.",
+      ck_airflow_text: "Воздух входит через передние вентиляторы (штук: {in}, всего до {cfm_in} CFM) и выходит через вентиляторы (штук: {out}): два на радиаторе (до {cfm_out} CFM) и задний, расход которого не публикуется. Сетка и радиатор тормозят воздух, поэтому реальный расход меньше.",
       power_label: "Потребление",
       power_title: "Потребление",
       power_title_hl: "и запас блока питания",
@@ -14472,7 +14811,9 @@ const translations = {
       pw_aio_fans: "Вентиляторы СЖО (максимум)",
       pw_mb: "Материнская плата",
       pw_ram: "Память",
-      pw_case_fans: "Вентиляторы корпуса",
+      pw_front_fans: "Вентиляторы SP120 (3, максимум)",
+      pw_rear_fan: "Задний вентилятор",
+      pw_lnc: "Lighting Node CORE и светодиоды SP120",
       pw_total: "оценка максимального потребления",
       pw_spare: "запас при блоке питания на {psu}",
       pw_load: "Нагрузка на блок питания: {pct} %",
@@ -14480,7 +14821,7 @@ const translations = {
       pw_12v: "Ток по +12 В (CPU + GPU)",
       pw_nvidia: "Блок питания по NVIDIA",
       pw_gpu_rec: "Блок питания по GIGABYTE",
-      pw_note: "Сумма максимумов, которые публикует каждый производитель. Плата, память и вентиляторы корпуса не публикуют своё потребление («—») и не учитываются: реальная сумма может быть немного выше.",
+      pw_note: "Сумма максимумов, которые публикует каждый производитель. Плата, память, задний вентилятор и подсветка SP120 не публикуют своё потребление («—») и не учитываются: реальная сумма может быть немного выше.",
       clearance_label: "Место",
       clearance_title: "Запас места",
       clearance_title_hl: "внутри корпуса",
@@ -14490,11 +14831,14 @@ const translations = {
       cl_margin: "Запас",
       cl_gpu: "Видеокарта (длина)",
       cl_radiator: "Радиатор сверху",
+      cl_front_fans: "Вентиляторы спереди",
       cl_psu: "Блок питания (длина)",
       cl_cooler: "Водоблок СЖО (высота)",
       cl_board: "Материнская плата",
       cl_slots: "Видеокарта (толщина)",
       cl_radiator_max: "До {max} ({low} с низкопрофильной памятью)",
+      cl_radiator_fit: "По центру: {rear} до заднего вентилятора и {front} до передних",
+      cl_front_fit: "Свободных мест: {free}",
       cl_psu_max: "{cage} с корзиной для дисков ({free} без неё)",
       cl_board_max: "До {max} (E-ATX)",
       cl_slots_max: "Слотов расширения: {n}",
@@ -14524,7 +14868,9 @@ const translations = {
       up_ram: "Память",
       up_ram_text: "Установлено {gb}, и все четыре слота заняты: чтобы было больше, нужно менять модули. Плата поддерживает до {board} (процессор — до {cpu} по данным Intel).",
       up_fans: "Вентиляторы",
-      up_fans_text: "Спереди поместятся ещё вентиляторы {size} (штук: {n}): с ними воздуха входило бы столько же, сколько выходит.",
+      up_fans_text: "Свободных мест нет: спереди три SP120, сверху радиатор, сзади штатный вентилятор. К Lighting Node CORE можно подключить ещё вентиляторы Corsair RGB (штук: {lnc}), например если заменить задний на ещё один SP120 RGB ELITE.",
+      up_headers: "Свободные разъёмы",
+      up_headers_text: "Вентилятор: {fans}. Внутренний USB 2.0: {usb}. Подсветка: {rgb}.",
       up_power: "Блок питания",
       up_power_text: "Остаётся около {spare} сверх оценки максимального потребления.",
       up_gpu: "Видеокарта",
@@ -14536,13 +14882,15 @@ const translations = {
       notes_label: "Источники",
       notes_title: "Откуда",
       notes_title_hl: "данные",
-      notes_subtitle: "Сайты, спецификации и руководства производителей, прочитанные 3 декабря 2026 года.",
+      notes_subtitle: "Сайты, спецификации и руководства производителей, прочитанные 3 и 4 декабря 2026 года.",
       notes_missing_title: "Что не удалось проверить («—»)",
       notes_sources_title: "Источники",
       note_gpu: "Сайт GIGABYTE не открыл страницу видеокарты: её частоту, разъём питания и рекомендуемый блок питания.",
-      note_power: "Потребление платы, памяти и вентиляторов корпуса, которое производители не публикуют.",
+      note_power: "Потребление платы, памяти, заднего вентилятора и подсветки SP120, которое производители не публикуют.",
       note_aio: "Обороты вентиляторов СЖО и тепло, которое она может отвести (TDP).",
       note_dram: "Есть ли у KIOXIA EXCERIA PLUS G3 собственная DRAM: на сайте упоминается только HMB.",
+      note_fans: "Для SP120 RGB ELITE в спецификации Corsair нет напряжения, веса и типа разъёма каждого кабеля, а также потребления их светодиодов и Lighting Node CORE, которые питаются от SATA. Для штатного заднего вентилятора (AirGuide) Corsair не публикует никаких цифр.",
+      note_mounts: "Расположение монтажных отверстий на верхней и передней панелях корпуса: Corsair его не публикует. Радиатор стоит сверху по центру, а три передних вентилятора — с шагом 120 мм между центрами.",
       note_layout: "Положение деталей внутри корпуса: плата следует схеме из руководства MSI, остальное приблизительно.",
       note_slots: "В каком слоте M.2 стоит каждый SSD: предполагается, что более быстрый — в слоте процессора (M2_1).",
       unit_w: "Вт",
@@ -14568,6 +14916,7 @@ const translations = {
       row_size: "Размеры",
       row_weight: "Вес",
       row_fans_included: "Вентиляторы в комплекте",
+      row_fans_build: "Вентиляторы в этом ПК",
       row_max_gpu: "Видеокарта, макс.",
       row_max_cooler: "Кулер, макс.",
       row_max_psu: "Блок питания, макс.",
@@ -14576,8 +14925,8 @@ const translations = {
       row_part_of: "Часть",
       row_step: "Ставится на шаге",
       row_front_fans: "Вентиляторы спереди",
+      row_installed: "Установлены",
       row_front_rad: "Радиатор спереди",
-      row_free_front: "Свободные места",
       row_power: "Мощность",
       row_efficiency: "КПД",
       row_modular: "Кабели",
@@ -14626,27 +14975,62 @@ const translations = {
       row_cables: "Кабели",
       row_12v2x6: "Кабель 12V-2x6",
       row_connected: "Подключение",
+      row_header: "Разъём на плате",
+      row_fan_data: "Обороты, расход и потребление",
+      row_qty: "Количество",
+      row_fan_speed: "Обороты",
+      row_airflow: "Расход воздуха",
+      row_pressure: "Статическое давление",
+      row_noise: "Шум",
+      row_current: "Ток",
+      row_voltage: "Напряжение",
+      row_leds: "Светодиоды",
+      row_bearing: "Подшипник",
+      row_connectors: "Подключение",
+      row_in_box: "Входит в",
+      row_lnc_fans: "Вентиляторы",
+      row_usb: "USB",
+      row_power_in: "Питание",
+      row_mount: "Крепление",
+      row_speed_control: "Управление оборотами",
+      row_headers: "Разъёмы",
       v_slot_cpu: "{slot} · {link} от процессора",
       v_slot_chipset: "{slot} · {link} от чипсета",
       v_case_fans: "2 × {size} (спереди и сзади)",
+      v_fans_build: "{n} × SP120 RGB ELITE спереди, 2 на радиаторе сверху и штатный сзади",
       v_max_psu: "{cage} с корзиной для дисков ({free} без неё)",
       v_bays: "3,5″ × {hdd} · 2,5″ × {ssd}",
       v_front_fans: "{n120} × 120 мм или {n140} × 140 мм",
-      v_free_front: "{n} × {size} спереди",
       v_modular_full: "Полностью модульные",
       v_psu_fan: "{size}, гидродинамический подшипник (rifle), стоит при малой нагрузке",
       v_mb_memory: "{n} × {type}, до {max}",
       v_cores: "{cores} ({p} P + {e} E) · потоков: {threads}",
       v_cpu_power: "{base} базовая · {max} макс. турбо",
       v_no_igpu: "Нет (модель KF)",
-      v_aio_position: "Сверху, на выдув",
+      v_aio_position: "Сверху, по центру, на выдув",
       v_yes: "Да",
       v_no: "Нет",
       v_sata_port: "{port} (чипсет)",
       v_gpu_slot: "{slot} · {link} (карта {card})",
       v_cables: "24 контакта ({atx}) · EPS 4+4 × {eps} · PCIe 6+2 × {pcie} · SATA × {sata} · Molex × {molex}",
       v_no_12v2x6: "Нет в комплекте (продаётся отдельно)",
-      v_connected: "24 контакта и EPS 8 + 4 к плате, PCIe к видеокарте (по её разъёму) и SATA к жёсткому диску",
+      v_connected: "24 контакта и EPS 8 + 4 к плате, PCIe к видеокарте (по её разъёму) и SATA к жёсткому диску и Lighting Node CORE",
+      v_stock_fan: "{name} {size}, в комплекте с корпусом",
+      v_rear_out: "Сзади, на выдув",
+      v_front_in: "Спереди, на вдув",
+      v_qty: "{n} × {size} (толщина {thick})",
+      v_fan_rpm: "{min}–{max} об/мин (± {tol} %)",
+      v_fan_current: "{a} при 12 В (около {w} каждый)",
+      v_leds_hub: "RGB-светодиоды в центре, подсвечивающие лопасти (штук: {n})",
+      v_bearing_hydraulic: "Гидродинамический",
+      v_fan_connectors: "4-контактный PWM к {headers}; Corsair RGB к Lighting Node CORE",
+      v_in_box: "Набор из трёх SP120 ({part})",
+      v_lnc_fans: "{n} из {max} (порты с 1 по {n}, по порядку)",
+      v_lnc_usb: "Внутренний разъём USB 2.0 на плате ({header})",
+      v_lnc_power: "Кабель SATA от блока питания",
+      v_lnc_mount: "На клейкой ленте за поддоном материнской платы",
+      v_lnc_speed: "Нет: только подсветка; обороты задаёт плата по PWM",
+      v_aio_headers: "Вентиляторы — к {fans}, помпа — к {pump}, подсветка — к {argb}",
       parts: {
         case: {
           title: "Корпус",
@@ -14658,11 +15042,19 @@ const translations = {
         },
         front: {
           title: "Сетчатая передняя панель",
-          desc: "Панель, через которую входит воздух. За ней помещается до трёх вентиляторов 120 мм или двух 140 мм; один идёт в комплекте."
+          desc: "Сетчатая панель, через которую входит воздух. За ней помещаются три вентилятора 120 мм или два 140 мм: здесь — три SP120 RGB ELITE."
         },
         fans: {
-          title: "Вентиляторы корпуса",
-          desc: "Два вентилятора 120 мм из комплекта корпуса: передний подаёт холодный воздух, задний выводит тёплый."
+          title: "Задний вентилятор",
+          desc: "Вентилятор 120 мм из комплекта корпуса: стоит сзади и выводит тёплый воздух. Передний, тоже из комплекта, снят, чтобы поставить три SP120."
+        },
+        sp120: {
+          title: "Вентиляторы SP120 RGB ELITE",
+          desc: "Три Corsair iCUE SP120 RGB ELITE 120 мм спереди подают холодный воздух через сетку. У каждого 8 RGB-светодиодов в центре, которые подсвечивают лопасти; светом управляет Lighting Node CORE, оборотами — плата по PWM."
+        },
+        lnc: {
+          title: "Lighting Node CORE",
+          desc: "Контроллер подсветки из набора трёх SP120. RGB-кабели вентиляторов подключаются к нему по порядку; сам он подключается к внутреннему разъёму USB 2.0 JUSB3 на плате и питается кабелем SATA от блока питания. Управляет только светом, не оборотами."
         },
         psu: {
           title: "Блок питания",
@@ -14678,7 +15070,7 @@ const translations = {
         },
         aio: {
           title: "Жидкостное охлаждение",
-          desc: "MSI MAG CORELIQUID A13 240: водоблок с помпой стоит на процессоре, радиатор 240 мм — сверху, и два его вентилятора выдувают тёплый воздух."
+          desc: "MSI MAG CORELIQUID A13 240: водоблок с помпой стоит на процессоре, радиатор 240 мм — сверху по центру, и два его вентилятора выдувают тёплый воздух."
         },
         ram: {
           title: "Оперативная память",
@@ -14702,7 +15094,7 @@ const translations = {
         },
         cables: {
           title: "Кабели",
-          desc: "Кабели блока питания: 24 контакта и EPS к плате, PCIe к видеокарте и SATA к жёсткому диску, у которого есть и кабель данных. Их можно скрыть, чтобы лучше видеть внутренности."
+          desc: "Кабели блока питания: 24 контакта и EPS к плате, PCIe к видеокарте и SATA к жёсткому диску и Lighting Node CORE; а также кабели вентиляторов (PWM к плате и RGB к Lighting Node CORE). Их можно скрыть, чтобы лучше видеть внутренности."
         }
       },
       steps: {
@@ -14726,13 +15118,17 @@ const translations = {
           title: "Блок питания под кожух",
           text: "Задвиньте блок питания сзади под кожух вентилятором вниз (снизу у корпуса есть фильтр) и привинтите к задней стенке. Так как он модульный, сначала подключите нужные кабели."
         },
+        sp120: {
+          title: "Передние вентиляторы",
+          text: "Снимите сетчатую переднюю панель и штатный передний вентилятор и привинтите три SP120 стойками рамки внутрь, чтобы они работали на вдув. Приклейте Lighting Node CORE за поддоном, подключите к нему по порядку RGB-кабели вентиляторов (порты 1, 2 и 3) и подведите кабель SATA от блока питания."
+        },
         mb: {
           title: "Плата в корпус",
           text: "Установите заглушку задней панели из комплекта платы и привинтите плату к стойкам поддона, чтобы порты выходили назад."
         },
         aio: {
           title: "Жидкостное охлаждение",
-          text: "Привинтите радиатор сверху с вентиляторами на выдув, установите крепления LGA 1700 и закрепите водоблок на процессоре. Помпа подключается к PUMP_FAN1, вентиляторы — к CPU_FAN1, подсветка — к JARGB_V2."
+          text: "Привинтите радиатор сверху по центру с вентиляторами на выдув, установите крепления LGA 1700 и закрепите водоблок на процессоре. Помпа подключается к PUMP_FAN1, вентиляторы — к CPU_FAN1, подсветка — к JARGB_V2_2."
         },
         hdd: {
           title: "Жёсткий диск в корзину",
@@ -14744,11 +15140,11 @@ const translations = {
         },
         cables: {
           title: "Кабели",
-          text: "Подключите 24-контактный кабель и EPS 8 + 4 к плате, питание видеокарты по её разъёму, SATA диска и кабели передней панели корпуса (кнопки, USB и звук). Проложите их за поддоном."
+          text: "Подключите 24-контактный кабель и EPS 8 + 4 к плате, питание видеокарты по её разъёму, SATA диска и кабели передней панели корпуса (кнопки, USB и звук). SP120 подключаются к SYS_FAN1, SYS_FAN2 и SYS_FAN4, задний вентилятор — к SYS_FAN5, Lighting Node CORE — к JUSB3. Проложите их за поддоном."
         },
         glass: {
           title: "Закрыть корпус",
-          text: "Поставьте заднюю боковую панель и стеклянную. При включении зайдите в BIOS: включите XMP, чтобы память работала на 3200 МТ/с, и проверьте, что видны все три накопителя."
+          text: "Поставьте заднюю боковую панель и стеклянную. При включении зайдите в BIOS: включите XMP, чтобы память работала на 3200 МТ/с, переведите разъёмы SYS_FAN вентиляторов SP120 в режим PWM и проверьте, что видны все три накопителя."
         }
       }
     }

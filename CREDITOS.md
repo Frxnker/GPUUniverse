@@ -68,7 +68,8 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 
 - Mi PC: la ficha de Intel del Core i5-14600KF y su artículo sobre la inestabilidad «Vmin Shift», el manual y la
   ficha de MSI de la B760 GAMING PLUS WIFI DDR4, las fichas de Corsair (memoria, RM750 y su guía rápida, 4000D
-  AIRFLOW, su guía y su artículo sobre las cajas 4000, 5000 y 7000), de MSI (MAG CORELIQUID A13 240), de KIOXIA,
+  AIRFLOW, su guía y su artículo sobre las cajas 4000, 5000 y 7000, el pack iCUE SP120 RGB ELITE, el iCUE Lighting
+  Node CORE y su guía de controladores RGB), de MSI (MAG CORELIQUID A13 240), de KIOXIA,
   Samsung y Seagate (unidades) y de NVIDIA (RTX 5070 y su lista SFF-Ready); lista en `MYPC_SOURCES` de
   `js/data-mypc.js`. El modelo 3D es propio, sin logotipos.
 
@@ -87,7 +88,7 @@ Copias locales en `assets/fonts/`, con la [SIL Open Font License 1.1](https://op
 - Intel, Arc, Gaudi, XeSS, Core y Xeon son marcas de Intel Corporation.
 - ASUS, ROG, ROG Strix, TUF Gaming y PRIME son marcas de ASUSTeK Computer Inc.
 - MSI es marca de Micro-Star International Co., Ltd.; GIGABYTE, de GIGA-BYTE Technology Co., Ltd.
-- Corsair, Vengeance y Dominator son marcas de Corsair Memory, Inc.
+- Corsair, Vengeance, Dominator e iCUE son marcas de Corsair Memory, Inc.
 - G.Skill, Trident Z, Ripjaws, Flare X y Aegis son marcas de G.Skill International Enterprise Co., Ltd.
 - Crucial es marca de Micron Technology, Inc.
 - Samsung es marca de Samsung Electronics Co., Ltd.

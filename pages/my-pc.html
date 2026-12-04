@@ -270,6 +270,13 @@
                   <button type="button" class="mypc-swatch is-purple" data-mypc-color="purple" aria-pressed="false" aria-label="Morado" data-i18n-aria="mypc.color_purple"></button>
                 </span>
               </div>
+              <!-- Efectos: los LED de la memoria, del AIO y de los SP120 a la vez (con «reducir movimiento», quietos) -->
+              <div class="mypc-btns mypc-effects" role="group" aria-label="Efecto" data-i18n-aria="mypc.rgb_effect">
+                <button type="button" class="mypc-btn" data-mypc-effect="static" aria-pressed="true" data-i18n="mypc.fx_static">Fijo</button>
+                <button type="button" class="mypc-btn" data-mypc-effect="breathing" aria-pressed="false" data-i18n="mypc.fx_breathing">Respiración</button>
+                <button type="button" class="mypc-btn" data-mypc-effect="rainbow" aria-pressed="false" data-i18n="mypc.fx_rainbow">Arcoíris</button>
+                <button type="button" class="mypc-btn" data-mypc-effect="wave" aria-pressed="false" data-i18n="mypc.fx_wave">Ola</button>
+              </div>
             </div>
 
             <div class="mypc-group" role="group" aria-labelledby="mypc-g-camera">
@@ -389,16 +396,18 @@
         <div class="section-header">
           <span class="section-label" data-i18n="mypc.notes_label">Fuentes</span>
           <h2 id="mypc-notes-title"><span data-i18n="mypc.notes_title">De dónde salen</span> <span class="gradient-text-blue" data-i18n="mypc.notes_title_hl">los datos</span></h2>
-          <p data-i18n="mypc.notes_subtitle">Webs, fichas y manuales de los fabricantes, leídos el 3 de diciembre de 2026.</p>
+          <p data-i18n="mypc.notes_subtitle">Webs, fichas y manuales de los fabricantes, leídos el 3 y el 4 de diciembre de 2026.</p>
         </div>
         <div class="mypc-notes">
           <article class="mb-format">
             <h3 data-i18n="mypc.notes_missing_title">Lo que no se ha podido comprobar («—»)</h3>
             <ul class="mypc-note-list">
               <li data-i18n="mypc.note_gpu">La web de GIGABYTE no dejó abrir la ficha de la gráfica: su reloj, su conector de corriente y la fuente que recomienda.</li>
-              <li data-i18n="mypc.note_power">El consumo de la placa, la memoria y los ventiladores de la caja, que sus fabricantes no publican.</li>
+              <li data-i18n="mypc.note_power">El consumo de la placa, la memoria, el ventilador trasero y la iluminación de los SP120, que sus fabricantes no publican.</li>
               <li data-i18n="mypc.note_aio">Las revoluciones de los ventiladores del AIO y el calor que puede disipar (TDP).</li>
               <li data-i18n="mypc.note_dram">Si el KIOXIA EXCERIA PLUS G3 lleva DRAM propia: su web solo nombra HMB.</li>
+              <li data-i18n="mypc.note_fans">De los SP120 RGB ELITE, la ficha de Corsair no da el voltaje, el peso ni el tipo de conector de cada cable; tampoco el consumo de sus LED ni del Lighting Node CORE, que van por SATA. Del ventilador trasero de serie (AirGuide), Corsair no publica ninguna cifra.</li>
+              <li data-i18n="mypc.note_mounts">Las cotas de los agujeros de montaje del techo y del frontal de la caja: Corsair no las publica. El radiador va centrado en el techo y los tres ventiladores del frontal, a 120 mm entre centros.</li>
               <li data-i18n="mypc.note_layout">La posición de las piezas dentro de la caja: la placa sigue el plano del manual de MSI; lo demás es aproximado.</li>
               <li data-i18n="mypc.note_slots">En qué ranura M.2 va cada SSD: se supone el más rápido en la del procesador (M2_1).</li>
             </ul>

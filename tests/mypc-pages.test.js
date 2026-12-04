@@ -20,7 +20,7 @@ const SAVED_PROGRESS = {
 
 // Visor de mentira con la API del modelo: estado, pasos al instante y registro de llamadas
 function fakeViewer() {
-  const st = { step: N, exploded: false, glassOff: false, frontOff: false, xray: false, cables: true, airflow: false, rgb: true, rgbColor: 'accent' };
+  const st = { step: N, exploded: false, glassOff: false, frontOff: false, xray: false, cables: true, airflow: false, rgb: true, rgbColor: 'accent', rgbEffect: 'static' };
   const calls = [];
   const api = {
     N,
@@ -46,7 +46,7 @@ function connect(window, document) {
 }
 const click = (document, selector) => document.querySelector(selector).click();
 // Botones del visor 3D (la lista de piezas, también dentro de #mypc-controls, funciona siempre)
-const CONTROLS = '#mypc-controls [data-mypc], #mypc-controls [data-mypc-color], #mypc-controls [data-mypc-view]';
+const CONTROLS = '#mypc-controls [data-mypc], #mypc-controls [data-mypc-color], #mypc-controls [data-mypc-effect], #mypc-controls [data-mypc-view]';
 
 test('mi pc: carga sin errores en español y alemán, con todas las secciones rellenas', async () => {
   for (const [lang, h1, total] of [['es', 'Mi PC,', '2,5 TB'], ['de', 'Mein PC,', '2,5 TB']]) {
@@ -57,33 +57,39 @@ test('mi pc: carga sin errores en español y alemán, con todas las secciones re
       sheet: document.querySelectorAll('#mypc-sheet tbody tr').length,
       checks: document.querySelectorAll('#mypc-compat .mb-check').length,
       fails: document.querySelectorAll('#mypc-compat .mb-check.is-fail').length,
-      power: text(document.getElementById('mypc-power')).includes('453 W'),
+      power: text(document.getElementById('mypc-power')).includes('464 W'),
       clearance: document.querySelectorAll('#mypc-clearance tbody tr').length,
       drives: document.querySelectorAll('#mypc-storage .mypc-drive').length,
       total: text(document.getElementById('mypc-storage-total')),
       upgrades: document.querySelectorAll('#mypc-upgrades li').length,
       guide: document.querySelectorAll('#mypc-guide li').length,
       sources: [...document.querySelectorAll('#mypc-sources a')].every(a => /^https:\/\//.test(a.href) && a.rel.includes('noopener')),
-      dashes: /undefined|NaN|null|\{[a-z_]+\}/.test(text(document.getElementById('main')))
+      dashes: /undefined|NaN|null|\{[a-z_]+\}/.test(text(document.getElementById('main'))),
+      // Ficha de los SP120: cifras de Corsair y «—» en lo que no publica
+      fans: text([...document.querySelectorAll('#mypc-sheet tbody tr')].find(tr => tr.querySelector('[data-mypc-show="sp120"]'))),
+      effects: [...document.querySelectorAll('[data-mypc-effect]')].map(b => b.dataset.mypcEffect)
     };
     close();
     assert.deepEqual(errors, [], lang);
     assert.equal(result.h1, true, lang);
     assert.equal(result.stats.length, 4, lang);
-    assert.equal(result.stats[0], '10', lang);
+    assert.equal(result.stats[0], '12', lang);
     assert.equal(result.stats[1], total, lang);
-    assert.equal(result.stats[2], '453 W', lang);
-    assert.equal(result.sheet, 10, `${lang}: una fila por pieza`);
+    assert.equal(result.stats[2], '464 W', lang);
+    assert.equal(result.sheet, 12, `${lang}: una fila por pieza`);
     assert.ok(result.checks >= 14, `${lang}: comprobaciones`);
     assert.equal(result.fails, 0, lang);
     assert.equal(result.power, true, lang);
-    assert.equal(result.clearance, 6, lang);
+    assert.equal(result.clearance, 7, lang);
     assert.equal(result.drives, 3, lang);
     assert.equal(result.total, total, lang);
     assert.ok(result.upgrades >= 6, lang);
     assert.equal(result.guide, N, `${lang}: un paso por paso de montaje`);
     assert.equal(result.sources, true, lang);
     assert.equal(result.dashes, false, `${lang}: sin huecos ni claves sin traducir`);
+    assert.match(result.fans, /SP120 RGB ELITE/, lang);
+    assert.match(result.fans, /1[.,\s\u00a0\u202f]?500/, lang);
+    assert.deepEqual(result.effects, ['static', 'breathing', 'rainbow', 'wave'], lang);
   }
 });
 
@@ -153,7 +159,7 @@ test('mi pc: montar, desmontar, paso a paso y opciones del visor con la API del 
   const fake = connect(window, document);
   const pressed = sel => document.querySelector(sel).getAttribute('aria-pressed');
   const result = {};
-  result.enabled = [...document.querySelectorAll(CONTROLS)].filter(b => b.disabled).map(b => b.dataset.mypc || b.dataset.mypcView || b.dataset.mypcColor);
+  result.enabled = [...document.querySelectorAll(CONTROLS)].filter(b => b.disabled).map(b => b.dataset.mypc || b.dataset.mypcView || b.dataset.mypcColor || b.dataset.mypcEffect);
   // Desmontar: hasta el paso 0, pieza a pieza
   click(document, '[data-mypc="disassemble"]');
   result.disassembled = [fake.st.step, fake.calls.find(c => c[0] === 'run')[1]];
@@ -173,6 +179,10 @@ test('mi pc: montar, desmontar, paso a paso y opciones del visor con la API del 
   result.togglePressed = ['exploded', 'glass', 'front', 'xray', 'cables', 'airflow', 'rgb'].map(n => pressed(`[data-mypc="${n}"]`));
   click(document, '[data-mypc-color="red"]');
   result.color = [fake.st.rgb, fake.st.rgbColor, pressed('[data-mypc-color="red"]'), pressed('[data-mypc-color="accent"]')];
+  // Efecto de luz: con el RGB apagado, elegir uno lo enciende
+  click(document, '[data-mypc="rgb"]');
+  click(document, '[data-mypc-effect="rainbow"]');
+  result.effect = [fake.st.rgb, fake.st.rgbEffect, pressed('[data-mypc-effect="rainbow"]'), pressed('[data-mypc-effect="static"]')];
   // Cámaras
   ['front', 'side', 'back', 'top', 'inside', 'home'].forEach(v => click(document, `[data-mypc-view="${v}"]`));
   result.views = fake.calls.filter(c => c[0] === 'view').slice(-6).map(c => c[1]);
@@ -191,6 +201,7 @@ test('mi pc: montar, desmontar, paso a paso y opciones del visor con la API del 
   assert.deepEqual(result.toggles, [true, true, true, true, false, true, false]);
   assert.deepEqual(result.togglePressed, ['true', 'true', 'true', 'true', 'false', 'true', 'false']);
   assert.deepEqual(result.color, [true, 'red', 'true', 'false'], 'elegir un color enciende el RGB');
+  assert.deepEqual(result.effect, [true, 'rainbow', 'true', 'false'], 'elegir un efecto enciende el RGB');
   assert.deepEqual(result.views, ['front', 'side', 'back', 'top', 'inside', null]);
   assert.equal(result.goto, 3);
 });

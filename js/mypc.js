@@ -65,8 +65,17 @@
     if (c.type === 'gpu') return `${window.pageHref('gaming')}?gpu=${encodeURIComponent(c.name)}`;
     return null;
   }
-  // Web del fabricante de las piezas que aún no tienen catálogo (fuente, refrigeración y caja)
-  const MAKER_URL = { psu: MYPC_PSU.url, aio: MYPC_COOLER.url, case: MYPC_CASE.url };
+  // Web del fabricante de las piezas que aún no tienen catálogo (fuente, refrigeración, caja y ventiladores)
+  const MAKER_URL = { psu: MYPC_PSU.url, aio: MYPC_COOLER.url, case: MYPC_CASE.url, sp120: MYPC_FANS.url, lnc: MYPC_LNC.url };
+  const HEADERS = mypcHeaders();
+  // Cabezales en los que va cada cosa («SYS_FAN1, SYS_FAN2 y SYS_FAN4»)
+  const headersOf = device => HEADERS.fan.filter(f => f.devices.includes(device)).map(f => f.id);
+  // Lista con «y» en el idioma de la página («SYS_FAN1, SYS_FAN2 y SYS_FAN4»)
+  const list = items => {
+    if (!items.length) return '';
+    try { return new Intl.ListFormat(window.currentLocale(), { style: 'long', type: 'conjunction' }).format(items); } catch (e) { return items.join(', '); }
+  };
+  const AIR = mypcAirflow();
   const ROLE_KEY = { system: 'mypc.role_system', apps: 'mypc.role_apps', archive: 'mypc.role_archive' };
   const ROLE_DESC_KEY = { system: 'mypc.role_system_desc', apps: 'mypc.role_apps_desc', archive: 'mypc.role_archive_desc' };
 
@@ -95,6 +104,7 @@
       ['mypc.row_size', dims(MYPC_CASE.size)],
       ['mypc.row_weight', unit(MYPC_CASE.kg, 'mypc.unit_kg', 1)],
       ['mypc.row_fans_included', T('mypc.v_case_fans', { size: MM(120, 0) })],
+      ['mypc.row_fans_build', T('mypc.v_fans_build', { n: MYPC_COOLING.front.n })],
       ['mypc.row_max_gpu', MM(MYPC_CASE.maxGpu, 0)],
       ['mypc.row_max_cooler', MM(MYPC_CASE.maxCooler, 0)],
       ['mypc.row_max_psu', T('mypc.v_max_psu', { cage: MM(MYPC_CASE.maxPsuWithCage, 0), free: MM(MYPC_CASE.maxPsu, 0) })],
@@ -105,12 +115,40 @@
     front: () => [
       ['mypc.row_part_of', nameOf('case')],
       ['mypc.row_front_fans', T('mypc.v_front_fans', { n120: MYPC_CASE.fans.front.n120, n140: MYPC_CASE.fans.front.n140 })],
+      ['mypc.row_installed', `${MYPC_COOLING.front.n} × ${nameOf('sp120')}`],
       ['mypc.row_front_rad', MYPC_CASE.radiators.front.map(r => MM(r, 0)).join(' / ')]
     ],
     fans: () => [
       ['mypc.row_part_of', nameOf('case')],
-      ['mypc.row_fans_included', T('mypc.v_case_fans', { size: MM(120, 0) })],
-      ['mypc.row_free_front', T('mypc.v_free_front', { n: MYPC_CASE.fans.front.n120 - MYPC_CASE.fans.front.included, size: MM(120, 0) })]
+      ['mypc.row_model', T('mypc.v_stock_fan', { name: MYPC_CASE.fans.stock, size: MM(120, 0) })],
+      ['mypc.row_position', T('mypc.v_rear_out')],
+      ['mypc.row_header', list(headersOf('rearFan'))],
+      ['mypc.row_fan_data', DASH]
+    ],
+    sp120: () => [
+      ['mypc.row_model', `${nameOf('sp120')} (${MYPC_FANS.part})`],
+      ['mypc.row_qty', T('mypc.v_qty', { n: MYPC_FANS.n, size: MM(MYPC_FANS.size, 0), thick: MM(MYPC_FANS.thick, 0) })],
+      ['mypc.row_fan_speed', T('mypc.v_fan_rpm', { max: num(MYPC_FANS.rpm, 0), tol: MYPC_FANS.rpmTol, min: num(MYPC_FANS.rpmMin, 0) })],
+      ['mypc.row_airflow', `${range(MYPC_FANS.cfm[0], MYPC_FANS.cfm[1], n => num(n, 2))} CFM`],
+      ['mypc.row_pressure', `${range(MYPC_FANS.pressure[0], MYPC_FANS.pressure[1], n => num(n, 2))} mmH₂O`],
+      ['mypc.row_noise', `${range(MYPC_FANS.dba[0], MYPC_FANS.dba[1], n => num(n, 1))} dBA`],
+      ['mypc.row_current', T('mypc.v_fan_current', { a: unit(MYPC_FANS.amps, 'mypc.unit_a', 2), w: W(MYPC_FANS.amps * MYPC_BOARD.fanVolts, 1) })],
+      ['mypc.row_voltage', has(MYPC_FANS.volts) ? `${num(MYPC_FANS.volts, 0)} V` : DASH],
+      ['mypc.row_leds', T('mypc.v_leds_hub', { n: MYPC_FANS.leds })],
+      ['mypc.row_bearing', T('mypc.v_bearing_hydraulic')],
+      ['mypc.row_connectors', T('mypc.v_fan_connectors', { headers: list(headersOf('sp120')) })],
+      ['mypc.row_position', T('mypc.v_front_in')],
+      ['mypc.row_warranty', years(MYPC_FANS.years)]
+    ],
+    lnc: () => [
+      ['mypc.row_model', `${nameOf('lnc')} (${MYPC_LNC.part})`],
+      ['mypc.row_in_box', T('mypc.v_in_box', { part: MYPC_LNC.inBox })],
+      ['mypc.row_lnc_fans', T('mypc.v_lnc_fans', { n: HEADERS.lnc.fans, max: MYPC_LNC.maxFans })],
+      ['mypc.row_usb', T('mypc.v_lnc_usb', { header: HEADERS.lnc.usb || DASH })],
+      ['mypc.row_power_in', T('mypc.v_lnc_power')],
+      ['mypc.row_size', dims(MYPC_LNC.size)],
+      ['mypc.row_mount', T('mypc.v_lnc_mount')],
+      ['mypc.row_speed_control', T('mypc.v_lnc_speed')]
     ],
     psu: () => [
       ['mypc.row_model', `${nameOf('psu')} (${MYPC_PSU.part})`],
@@ -157,7 +195,8 @@
       ['mypc.row_tubes', MM(MYPC_COOLER.tube, 0)],
       ['mypc.row_sockets', MYPC_COOLER.sockets.join(', ')],
       ['mypc.row_tdp', DASH],
-      ['mypc.row_position', T('mypc.v_aio_position')]
+      ['mypc.row_position', T('mypc.v_aio_position')],
+      ['mypc.row_headers', T('mypc.v_aio_headers', { fans: list(headersOf('aioFan')), pump: list(headersOf('pump')), argb: list(HEADERS.rgb.filter(r => r.what === 'aio').map(r => r.id)) })]
     ],
     ram: () => [
       ['mypc.row_model', nameOf('ram')],
@@ -241,6 +280,8 @@
   const SUMMARY = {
     cpu: () => CPU ? `${T('mypc.v_cores', { cores: CPU.cores, p: CPU.p, e: CPU.e, threads: CPU.threads })} · ${GHZ(CPU.boost)} · ${W(CPU.tdp)}/${W(CPU.maxPower)}` : DASH,
     aio: () => `${MM(240, 0)} · 2 × ${MM(120, 0)} · ${T('mypc.v_aio_position')}`,
+    sp120: () => `${MYPC_FANS.n} × ${MM(MYPC_FANS.size, 0)} · ${num(MYPC_FANS.rpm, 0)} ${T('storage.unit_rpm')} · ${num(MYPC_FANS.cfm[1], 2)} CFM · ${T('mypc.v_leds_hub', { n: MYPC_FANS.leds })}`,
+    lnc: () => `${T('mypc.v_lnc_fans', { n: HEADERS.lnc.fans, max: MYPC_LNC.maxFans })} · ${T('mypc.v_lnc_usb', { header: HEADERS.lnc.usb || DASH })}`,
     mb: () => `B760 · ATX · ${MYPC_BOARD.dimms} × ${MYPC_BOARD.memory} · 2 × M.2 · ${MYPC_BOARD.wifi}`,
     ram: () => KIT ? `${GB(MYPC_RAM.modules * KIT.moduleGb)} (${MYPC_RAM.modules} × ${GB(KIT.moduleGb)}) · ${KIT.type}-${KIT.speed} CL${KIT.cl}` : DASH,
     gpu: () => GPU ? `${GPU.vram} · ${W(parseInt(GPU.tdp, 10))} · ${dims([MYPC_GPU.length, MYPC_GPU.height, MYPC_GPU.thickness])}` : DASH,
@@ -256,7 +297,7 @@
     const iface = s.drive && s.drive.kind === 'hdd' ? 'SATA' : s.drive ? pcie(s.drive.pcie, s.drive.lanes) : DASH;
     return `${size(s.gb)} · ${iface} · ${where} · ${MBS(s.read)}`;
   }
-  const KIND_KEY = { cpu: 'mypc.kind_cpu', cooler: 'mypc.kind_cooler', mb: 'mypc.kind_mb', ram: 'mypc.kind_ram', gpu: 'mypc.kind_gpu', storage: 'mypc.kind_storage', psu: 'mypc.kind_psu', case: 'mypc.kind_case' };
+  const KIND_KEY = { cpu: 'mypc.kind_cpu', cooler: 'mypc.kind_cooler', mb: 'mypc.kind_mb', ram: 'mypc.kind_ram', gpu: 'mypc.kind_gpu', storage: 'mypc.kind_storage', psu: 'mypc.kind_psu', case: 'mypc.kind_case', fans: 'mypc.kind_fans', rgb: 'mypc.kind_rgb' };
   function renderSheet() {
     const el = $('mypc-sheet');
     if (!el) return;
@@ -267,7 +308,7 @@
         const link = href
           ? `<a href="${esc(href)}">${esc(T('mypc.open_catalog'))}</a>`
           : `<a href="${esc(MAKER_URL[p.id])}" target="_blank" rel="noopener noreferrer">${esc(T('mypc.open_maker'))}</a>`;
-        const extra = p.kits ? ` <small>× ${p.kits}</small>` : '';
+        const extra = p.kits ? ` <small>× ${p.kits}</small>` : p.qty ? ` <small>× ${p.qty}</small>` : '';
         return `<tr>
           <th scope="row">${esc(T(KIND_KEY[p.kind]))}</th>
           <td><strong>${esc(p.name)}</strong>${extra}${p.ref ? `<small>${esc(p.ref)}</small>` : ''}</td>
@@ -321,11 +362,20 @@
     rows.push({ status: psuBoard.status, label: 'mypc.ck_psu_board', text: T('mypc.ck_psu_board_text', { eps: psuBoard.eps }) });
     const psuGpu = ownCheck('psuGpu');
     rows.push({ status: psuGpu.status, label: 'mypc.ck_psu_gpu', text: T('mypc.ck_psu_gpu_text', { pcie: psuGpu.pcie }) });
-    rows.push({ status: ownCheck('headers').status, label: 'mypc.ck_headers', text: T('mypc.ck_headers_text', { argb: MYPC_BOARD.headers.argb }) });
+    const headers = ownCheck('headers');
+    const amps = n => unit(n, 'mypc.unit_a', 2);
+    const aioHeader = HEADERS.fan.find(f => f.devices.includes('aioFan'));
+    const spHeader = HEADERS.fan.find(f => f.devices.includes('sp120'));
+    rows.push({
+      status: headers.status, label: 'mypc.ck_headers',
+      text: T('mypc.ck_headers_text', { used: headers.used, total: headers.total, fans: list(headersOf('sp120')), free: list(headers.free) || DASH, aio: amps(aioHeader.load), aio_max: amps(aioHeader.max), sp: amps(spHeader.load), sp_max: amps(spHeader.max) })
+    });
+    const lnc = ownCheck('lnc');
+    rows.push({ status: lnc.status, label: 'mypc.ck_lnc', text: T('mypc.ck_lnc_text', { usb: lnc.usb || DASH, fans: lnc.fans, max: lnc.max, free: list(lnc.freeUsb) || DASH }) });
     rows.push({ status: power.spare > 0 && power.meetsNvidia ? 'ok' : 'warn', label: 'mypc.ck_power', text: T('mypc.ck_power_text', { total: W(power.total), psu: W(power.psu), spare: W(power.spare), nvidia: W(power.systemPower) }) });
     const fit = ['gpu', 'radiator', 'psu', 'cooler', 'board'].map(id => clear(id).status);
     rows.push({ status: worst(fit), label: 'mypc.ck_fit', text: T('mypc.ck_fit_text', { gpu: MM(MYPC_GPU.length, 0), max_gpu: MM(MYPC_CASE.maxGpu, 0), psu: MM(MYPC_PSU.size[0], 0), max_psu: MM(MYPC_CASE.maxPsuWithCage, 0) }) });
-    rows.push({ status: 'info', label: 'mypc.ck_airflow', text: T('mypc.ck_airflow_text', { free: MYPC_CASE.fans.front.n120 - MYPC_CASE.fans.front.included }) });
+    rows.push({ status: 'info', label: 'mypc.ck_airflow', text: T('mypc.ck_airflow_text', { in: AIR.inFans, out: AIR.outFans, cfm_in: num(AIR.inCfm, 1), cfm_out: num(AIR.outCfm, 1) }) });
     return rows;
   }
   const VERDICT_KEY = { ok: 'mypc.verdict_ok', warn: 'mypc.verdict_warn', fail: 'mypc.verdict_fail' };
@@ -352,7 +402,7 @@
   }
 
   // ----- Consumo y fuente -----
-  const POWER_KEY = { cpu: 'mypc.pw_cpu', gpu: 'mypc.pw_gpu', m2a: 'mypc.pw_m2a', m2b: 'mypc.pw_m2b', hdd: 'mypc.pw_hdd', pump: 'mypc.pw_pump', aioFans: 'mypc.pw_aio_fans', mb: 'mypc.pw_mb', ram: 'mypc.pw_ram', caseFans: 'mypc.pw_case_fans' };
+  const POWER_KEY = { cpu: 'mypc.pw_cpu', gpu: 'mypc.pw_gpu', m2a: 'mypc.pw_m2a', m2b: 'mypc.pw_m2b', hdd: 'mypc.pw_hdd', pump: 'mypc.pw_pump', aioFans: 'mypc.pw_aio_fans', frontFans: 'mypc.pw_front_fans', mb: 'mypc.pw_mb', ram: 'mypc.pw_ram', rearFan: 'mypc.pw_rear_fan', lnc: 'mypc.pw_lnc' };
   function renderPower() {
     const el = $('mypc-power');
     if (!el) return;
@@ -382,12 +432,13 @@
   }
 
   // ----- Holguras -----
-  const CLEAR_KEY = { gpu: 'mypc.cl_gpu', radiator: 'mypc.cl_radiator', psu: 'mypc.cl_psu', cooler: 'mypc.cl_cooler', board: 'mypc.cl_board', slots: 'mypc.cl_slots' };
+  const CLEAR_KEY = { gpu: 'mypc.cl_gpu', radiator: 'mypc.cl_radiator', frontFans: 'mypc.cl_front_fans', psu: 'mypc.cl_psu', cooler: 'mypc.cl_cooler', board: 'mypc.cl_board', slots: 'mypc.cl_slots' };
   function renderClearance() {
     const el = $('mypc-clearance');
     if (!el) return;
     const cell = c => {
-      if (c.id === 'radiator') return [MM(c.size, 0), T('mypc.cl_radiator_max', { max: MM(c.max, 0), low: MM(MYPC_CASE.radiators.topLowProfile, 0) }), T('mypc.cl_fits')];
+      if (c.id === 'radiator') return [MM(c.size, 0), T('mypc.cl_radiator_max', { max: MM(c.max, 0), low: MM(MYPC_CASE.radiators.topLowProfile, 0) }), T('mypc.cl_radiator_fit', { rear: MM(c.gaps.rear, 0), front: MM(c.gaps.front, 0) })];
+      if (c.id === 'frontFans') return [`${c.size} × ${MM(120, 0)}`, T('mypc.v_front_fans', { n120: MYPC_CASE.fans.front.n120, n140: MYPC_CASE.fans.front.n140 }), T('mypc.cl_front_fit', { free: c.margin })];
       if (c.id === 'psu') return [MM(c.size, 0), T('mypc.cl_psu_max', { cage: MM(c.max, 0), free: MM(c.withoutCage, 0) }), MM(c.margin, 0)];
       if (c.id === 'board') return [`ATX · ${dims(c.size)}`, T('mypc.cl_board_max', { max: dims(c.max) }), T('mypc.cl_fits')];
       if (c.id === 'slots') return [MM(c.size, 0), T('mypc.cl_slots_max', { n: MYPC_CASE.slots }), T('mypc.cl_covers', { slots: c.covers.join(', ') })];
@@ -438,7 +489,8 @@
       ['mypc.up_sata', T('mypc.up_sata_text', { free: u.sata.free, total: u.sata.total, hdd: u.bays.hdd, ssd: u.bays.ssd })],
       ['mypc.up_pcie', T('mypc.up_pcie_text', { list: u.pcie.map(p => `${p.id} (${p.gen}.0 ×${p.lanes})`).join(', '), covered: u.covered.join(', ') })],
       ['mypc.up_ram', T('mypc.up_ram_text', { gb: GB(u.ram.gb), board: GB(u.ram.boardMax), cpu: GB(u.ram.cpuMax) })],
-      ['mypc.up_fans', T('mypc.up_fans_text', { n: u.fans.front, size: MM(120, 0) })],
+      ['mypc.up_fans', T('mypc.up_fans_text', { lnc: u.fans.lnc })],
+      ['mypc.up_headers', T('mypc.up_headers_text', { fans: list(u.headers.fan) || DASH, usb: list(u.headers.usb2) || DASH, rgb: list(u.headers.rgb) || DASH })],
       ['mypc.up_power', T('mypc.up_power_text', { spare: W(u.power.spare) })],
       ['mypc.up_gpu', T('mypc.up_gpu_text', { max: MM(u.gpuLength, 0), now: MM(MYPC_GPU.length, 0) })]
     ];
@@ -489,7 +541,7 @@
   let api = null;
   let stepMode = false;
   let lastStepText = '';
-  const ctlButtons = () => (controls ? [...controls.querySelectorAll('[data-mypc], [data-mypc-color], [data-mypc-view]')] : []);
+  const ctlButtons = () => (controls ? [...controls.querySelectorAll('[data-mypc], [data-mypc-color], [data-mypc-effect], [data-mypc-view]')] : []);
   const pressed = (el, on) => { if (el) el.setAttribute('aria-pressed', String(!!on)); };
   const ctl = name => (controls ? controls.querySelector(`[data-mypc="${name}"]`) : null);
 
@@ -508,7 +560,7 @@
 
   function syncControls() {
     if (!controls) return;
-    const st = api ? api.get() : { step: MYPC_STEPS.length, exploded: false, glassOff: false, frontOff: false, xray: false, cables: true, airflow: false, rgb: true, rgbColor: 'accent' };
+    const st = api ? api.get() : { step: MYPC_STEPS.length, exploded: false, glassOff: false, frontOff: false, xray: false, cables: true, airflow: false, rgb: true, rgbColor: 'accent', rgbEffect: 'static' };
     pressed(ctl('steps'), stepMode);
     pressed(ctl('exploded'), st.exploded);
     pressed(ctl('glass'), st.glassOff);
@@ -518,6 +570,7 @@
     pressed(ctl('airflow'), st.airflow);
     pressed(ctl('rgb'), st.rgb);
     controls.querySelectorAll('[data-mypc-color]').forEach(b => pressed(b, b.dataset.mypcColor === st.rgbColor));
+    controls.querySelectorAll('[data-mypc-effect]').forEach(b => pressed(b, b.dataset.mypcEffect === (st.rgbEffect || 'static')));
     const stepper = $('mypc-stepper');
     if (stepper) stepper.hidden = !stepMode;
     const info = stepInfo(st.step);
@@ -571,6 +624,9 @@
     const instant = reduced();
     if (b.dataset.mypcColor) {
       api.set({ rgb: true, rgbColor: b.dataset.mypcColor }, instant);
+    } else if (b.dataset.mypcEffect) {
+      // Fijo, respiración, arcoíris u ola (con «reducir movimiento» se ven quietos)
+      api.set({ rgb: true, rgbEffect: b.dataset.mypcEffect }, instant);
     } else if (b.dataset.mypcView !== undefined) {
       api.view(b.dataset.mypcView === 'home' ? null : b.dataset.mypcView, instant);
     } else {

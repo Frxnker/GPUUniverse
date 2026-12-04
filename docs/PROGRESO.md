@@ -1175,7 +1175,7 @@ búsqueda global adelantada a la Fase 2a y la antigua Fase 5 dividida en dos.
 | 3b — Unificar las páginas de GPU | ✅ commit `0f19830` | Las 8 páginas de GPU con el mismo diseño y estructura que las de CPU, placas y RAM: cabecera `page-hero` con cifras fijas y dibujo de GPU hecho con CSS (sin fotos generadas con IA), categorías como enlaces, tipos de memoria (de GDDR5 a HBM4) en el resumen, catálogos de workstation y servidor con los filtros, la tarjeta y la URL compartible de los de CPU, recomendador con el patrón de CPU, historia sin estilos en línea y Salón de la Fama dibujado. Mismas URL, ids de progreso y datos. | `js/gpu.js` (sustituye a `gaming.js` y `quiz.js`), `pages/gpu.html`, `gaming.html`, `workstation.html`, `server.html`, `compare.html`, `history.html`, `learn.html`, `tools.html`, `js/app.js`, `js/i18n.js`, `css/style.css`, `sw.js`, pruebas | Prueba de estructura de cabecera GPU = CPU, `npm test` en verde, revisión en 3 motores |
 | A — Repaso de la GPU y URL `/SiliconHUB/` | ✅ commit `9722c36` | Últimas diferencias entre las páginas de GPU y las de CPU (cifras en el formato del idioma, tarjeta, ficha, comparador, recomendador, rey del valor, mapa de arquitecturas y Salón de la Fama). Campos sin uso de `js/data.js` borrados. Web y repositorio con el nombre `SiliconHUB`. | `js/app.js`, `js/gpu.js`, `js/compare.js`, `js/tools.js`, `js/features.js`, `js/data.js`, `js/i18n.js`, `css/style.css`, `package.json`, `sw.js`, `scripts/serve.js`, `.vscode/launch.json`, README, todas las páginas (`npm run shell`), pruebas | Sin diferencias con CPU salvo lo propio de la GPU, nombre anterior solo en este historial, `npm test` en verde, revisión en 3 motores |
 | 4 — Almacenamiento | ✅ commit `2b22efc` | 45 modelos (229 capacidades) de SSD NVMe PCIe 5.0, 4.0 y 3.0, SSD SATA y discos duros de Samsung, WD, Seagate, Toshiba, Corsair y Transcend (interfaz, formato, lectura/escritura, IOPS, TBW, garantía, NAND y DRAM; en HDD, velocidad sostenida, rpm, caché, grabación y carga de trabajo), interfaces de SATA a PCIe 5.0, formatos, comparador a la capacidad elegida, historia, aprender (SSD M.2 y HDD en 3D), herramientas (cuánto espacio, qué admite tu placa y tiempo de copia) y recomendador. | `js/data-storage.js`, `js/storage.js`, `pages/storage*.html`, `js/learn-3d.js`, `js/progress.js`, … | Ídem |
-| M — Mi PC | ✅ en local, sin commit | Página `my-pc.html` con un PC real: torre en 3D a escala con el visor de Aprender (desmontar y montar en el orden real, paso a paso, explosionada, caja, RGB, flujo de aire y cámaras) y, con los datos de los catálogos, ficha, compatibilidad, consumo, holguras, almacenamiento, mejoras y compartir. Piezas nuevas en los catálogos: i5-14600KF, MSI B760 GAMING PLUS WIFI DDR4, kit Corsair de 2 × 8 GB DDR4-3200 y KIOXIA EXCERIA PLUS G3. | `js/data-mypc.js`, `js/mypc.js`, `js/mypc-3d.js`, `pages/my-pc.html`, `js/learn-3d.js`, `vendor/three/`, … | Ídem |
+| M — Mi PC | ✅ commit `c8fa9c7`; repaso (frontal con 3 SP120, radiador centrado y modelo con detalle) en local, sin commit | Página `my-pc.html` con un PC real: torre en 3D a escala con el visor de Aprender (desmontar y montar en el orden real, paso a paso, explosionada, caja, RGB, flujo de aire y cámaras) y, con los datos de los catálogos, ficha, compatibilidad, consumo, holguras, almacenamiento, mejoras y compartir. Piezas nuevas en los catálogos: i5-14600KF, MSI B760 GAMING PLUS WIFI DDR4, kit Corsair de 2 × 8 GB DDR4-3200 y KIOXIA EXCERIA PLUS G3. | `js/data-mypc.js`, `js/mypc.js`, `js/mypc-3d.js`, `pages/my-pc.html`, `js/learn-3d.js`, `vendor/three/`, … | Ídem |
 | 5 — Fuentes y refrigeración | ⬜ | Fuentes (potencia, certificación, conectores 12V-2x6) y refrigeración (TDP admitido, altura, radiador). Comparador, historia, aprender y herramientas. | `js/data-psu.js`, `js/data-cooling.js`, `js/psu.js`, `pages/psu*.html`, … | Ídem |
 | 6 — Cajas | ⬜ | Cajas (formatos de placa admitidos, largo máximo de GPU, altura máxima de disipador, radiadores). Comparador, historia, aprender y herramientas. | `js/data-case.js`, `js/case.js`, `pages/case*.html`, … | Ídem |
 | 7 — «Monta tu PC» | ⬜ | Asistente: uso (gaming, edición, programación, IA, ofimática, streaming…), resolución u objetivo y presupuesto. Propone una configuración completa con reparto del presupuesto, alternativas más baratas y más caras y comprobaciones de compatibilidad (socket CPU/placa con `mbCheckCompat` de la Fase 2, tipo de RAM, potencia de la fuente con margen, largo de la GPU y altura del disipador en la caja). | `js/build.js`, `pages/build.html`, `js/i18n.js`, pruebas | Cada propuesta pasa todas las comprobaciones (pruebas con muchos presupuestos y usos) |
@@ -2165,3 +2165,124 @@ con «reducir movimiento», todo va de golpe; sin WebGL, aviso y la lista de pie
   dibuja negra).
 - **Supuestos del modelo 3D:** el KIOXIA en M2_1 y el Samsung en M2_2 (los dos van a PCIe 4.0 ×4 en cualquiera), el disco
   duro en la bandeja de abajo y en SATA5, y la posición exacta de algunas piezas en la caja (las guías de Corsair no dan cotas).
+
+---
+
+# Fase M (repaso) — Frontal con 3 SP120, radiador centrado y modelo con detalle ✅ (04/12/2026; en local, sin commit)
+
+Repaso de «Mi PC» (commit `c8fa9c7`) antes de la Fase 5.
+
+**Correcciones**
+- **Radiador centrado a lo largo del techo:** antes iba de x = 128 a 405 mm; ahora va de 88 a 365, con el centro en
+  226,5 mm, la mitad de los 453 mm de la caja. Lleva las medidas de MSI (277 × 119,6 × 27 mm) y sus dos ventiladores
+  de 120 mm juntos debajo.
+  - Holguras: 18 mm sobre la memoria, 7 mm sobre el disipador de arriba de los VRM, 60 mm hasta el ventilador trasero
+    y 30 mm entre los racores y los SP120.
+  - Tubos de 273 y 275 mm (MSI da 400 mm), separados de la memoria.
+  - La ficha y las holguras lo dicen.
+- **Frontal:** 3 × Corsair iCUE SP120 RGB ELITE (pack CO-9050109-WW) metiendo aire, en los tres huecos de 120 mm.
+  - Datos de la ficha de Corsair (`MYPC_FANS`, fuente `corsairSp120`): 400–1500 rpm ± 10 %, 16,91–47,73 CFM,
+    0,28–1,46 mm H₂O, 5–22,6 dBA, 0,30 A, 8 LED en el buje, rodamiento hidráulico, PWM y 2 años.
+  - Sin publicar, a `null` («—»): voltaje, peso y tipo de conector.
+- **Iluminación:** el pack trae un Lighting Node CORE (CL-8930009, `MYPC_LNC`), pieza nueva del visor y de la ficha.
+  - Va pegado detrás de la bandeja, con alimentación SATA y en el USB 2.0 interno JUSB3.
+  - Cada SP120 conecta su cable RGB a un puerto del LNC (del 1 al 3, en orden) y su cable PWM a un cabezal de
+    ventilador de la placa: SYS_FAN1, SYS_FAN2 y SYS_FAN4.
+- **Lo que queda libre en la placa** (`mypcHeaders`, con el manual de MSI):
+  - Ventiladores: SYS_FAN3.
+  - USB 2.0: JUSB4.
+  - RGB: JRGB1 (12 V) y JARGB_V2_1 (5 V).
+  - Ningún cabezal pasa de su corriente.
+  - Los SYS_FAN vienen en modo DC: en la BIOS hay que ponerlos en PWM.
+  - Comprobaciones nuevas en la página: cabezales y LNC.
+- **Flujo de aire:** entran 3 ventiladores (143 CFM publicados) y salen 3: los dos del radiador y el AirGuide de serie
+  detrás, que se queda. Antes la presión era negativa (entraba 1 y salían 3).
+- **Consumo:** 464 W con lo publicado (+10,8 W de los SP120); sobran 286 W. No suman, porque no publican la suya, la
+  placa, la memoria, el ventilador trasero y el LNC.
+- **Montaje:** 12 pasos. Paso nuevo «Ventiladores del frontal»: los SP120 y el LNC se ponen con la caja vacía, antes
+  que la placa. Cambian los textos de los pasos del AIO, los cables y el cristal.
+- **RGB:** los SP120 forman parte del RGB con la memoria, los ventiladores del radiador y la tapa del bloque. Efectos fijo,
+  respiración, arcoíris y ola. Con «reducir movimiento» la luz queda quieta.
+
+**Modelo 3D** (`js/mypc-3d.js`, reescrito; sin logotipos, con las medidas de los fabricantes)
+- **Caja:**
+  - Techo con rejilla y filtro magnético, y E/S de arriba (encendido, reinicio, USB-C, USB-A y audio).
+  - Trasera con sus huecos, rejilla, tapas de ranura y tornillos de mano.
+  - Bandeja y barra de cables con pasacables de goma ranurados, cubierta de la fuente y jaula de discos.
+  - Frontal de malla de triángulos con su filtro.
+- **Placa:**
+  - PCB con pistas, vías y serigrafía (nombres de conectores).
+  - Disipadores de los VRM con aletas, zócalo LGA 1700 con su placa de carga y la palanca, y ranuras con pestillos
+    (la ×16 blindada).
+  - Todos los cabezales con sus pines, E/S trasera (USB, red, vídeo, audio y antenas Wi-Fi) y M.2 Shield Frozr.
+- **CPU:** IHS con sus orejas.
+- **Memoria:** disipador escalonado, PCB con chips y barra difusa con degradado.
+- **Gráfica:**
+  - Carcasa con tres ventiladores de aspas curvas (el del medio gira al revés), aletas, tubos de calor, placa trasera,
+    toma de corriente y soporte de E/S (3 DP y 1 HDMI).
+- **AIO:**
+  - Radiador de aletas finas con racores.
+  - Ventiladores con anillo ARGB.
+  - Bloque con tapa de espejo y anillo de luz, soporte LGA 1700 y tubos trenzados.
+- **SP120:** marco negro, aspas SP iluminadas desde el buje.
+- **Fuente:** rejillas, enchufe e interruptor, y tomas modulares.
+- **Unidades:** SSD con su etiqueta (KIOXIA azul, Samsung negra) y disco duro con su PCB y sus conectores SATA.
+- **Cables:**
+  - Cintas planas de 24 pines, EPS y PCIe por los pasacables.
+  - SATA.
+  - PWM y RGB de cada ventilador.
+  - USB del LNC y del frontal.
+- **Luz y aire:**
+  - Los LED emiten luz: brillo propio, luces puntuales y halos que siguen a la pieza al moverla o desvanecerla.
+  - Ventiladores a distintas velocidades.
+  - Flujo de aire: entra por los 3 SP120 y sale por el radiador y por detrás.
+
+**Rendimiento**
+- **Geometría:**
+  - Lo estático se une en una malla por capa, pieza y material.
+  - Lo repetido va en `InstancedMesh`: aspas, aletas, pines, LED, tornillos y flechas.
+  - Geometrías y materiales compartidos.
+- **Equipos modestos** (pantalla táctil o ≤ 4 núcleos o ≤ 4 GB):
+  - Menos segmentos y LED, sin detalles finos y una sola luz.
+  - Por debajo de 40 fps se quitan los detalles finos (`degrade`), antes de tocar la sombra.
+- **Shaders:**
+  - Las luces se agrupan en 2 (cada luz alarga la compilación de todos los shaders: con 7 se doblaba).
+  - Los LED comparten programa.
+- **Compilación:** antes del primer dibujo, también lo que empieza oculto (flechas, capas apagadas).
+  - En Firefox, que no compila en paralelo, se dibuja una malla por material y no todas.
+- **`js/learn-3d.js`:** enganches `degrade` y `onSelect`, el segundo para el lateral fantasma al elegir el LNC.
+- **`vendor/three/`:** `PointLight`, `AdditiveBlending`, `BufferGeometry`, `BufferAttribute`, `Float32BufferAttribute`,
+  `CircleGeometry`, `SphereGeometry` y `LatheGeometry` añadidos a `entry.js`. Recompilado con los pasos del README.
+
+| Medido (1440×900; mediana de 3 cargas en frío) | Antes | Después |
+|---|---|---|
+| Mallas (instanciadas) | 144 (13) | 123 (21) |
+| Llamadas de dibujo por fotograma | 235 | 142 |
+| Triángulos del modelo | 35 790 | 114 852 (73 694 en equipos modestos) |
+| Primer fotograma 3D, Chrome | 1335 ms | 1372 ms |
+| Primer fotograma 3D, Firefox | 1753 ms | 1881 ms |
+
+**Otros:** i18n de todo lo nuevo en los 6 idiomas; `VERSION` del service worker `v13`.
+
+**Cómo se ha comprobado**
+- **`npm test`: 411 de 411 (52 s).** Pruebas nuevas en `tests/mypc-data.test.js`:
+  - radiador centrado y sin choques;
+  - tubos dentro de su largo y sin rozar la memoria;
+  - 3 SP120 en el frontal;
+  - datos de los SP120 con su fuente;
+  - LNC y cabezales.
+- `tests/mypc-pages.test.js`: 12 piezas, 464 W, 7 holguras, la ficha de los SP120 y los botones de efecto.
+- **Navegador real:**
+  - 24 combinaciones sin errores de consola: Chrome, Firefox y WebKit; 1440×900 y 390×844; claro y oscuro; español y
+    alemán.
+  - Visor probado: efectos, explosionada, sin frontal y elegir el LNC.
+  - Capturas antes y después: montado, sin cristal, dentro, desmontado, explosionado, RGB y aire.
+  - Primeros planos: placa, zócalo, memoria, E/S, techo, frontal, trasera, fuente, disco, cables y bloque.
+
+**Riesgos y supuestos**
+- El primer fotograma tarda algo más (+37 ms en Chrome y +128 ms en Firefox) con el triple de triángulos, porque ahora
+  se compila también lo oculto. A cambio no hay tirones al abrir capas, y hay un 40 % menos de llamadas de dibujo por
+  fotograma.
+- Posición del LNC detrás de la bandeja, recorrido de los cables y cabezales elegidos: supuestos razonables. Las guías
+  de Corsair no dan cotas.
+- Los conectores de los cables de los SP120 no salen en la ficha: «—».

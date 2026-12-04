@@ -2167,6 +2167,7 @@
         partMats[highlighted].forEach(m => m.emissive.copy(accent));
         glow(performance.now());
       }
+      if (model.onSelect) model.onSelect(highlighted);
       goTo(currentView());
     }
 
@@ -2214,7 +2215,11 @@
       perf.frames = perf.time = 0;
       if (fps >= 40) perf.done = true;
       else if (pixelRatio > 1) renderer.setPixelRatio(pixelRatio = 1);
-      else {
+      // Un modelo externo puede quitar sus detalles finos antes de tocar la sombra
+      else if (model.degrade && !perf.degraded) {
+        perf.degraded = true;
+        model.degrade();
+      } else {
         setShadowQuality(512, 3, 6);
         perf.done = true;
       }
@@ -2310,24 +2315,37 @@
     // en el primer fotograma (~0,5 s seguidos): se usan de uno en uno, dibujando cada malla sola en un
     // píxel (que no llega a verse), y se cede el hilo cada vez que aparece un programa nuevo.
     await yieldToMain();
+    // Las capas y piezas ocultas también se compilan, para que no se atasque el fotograma en que aparecen
+    const hidden = [];
+    modelGroup.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } });
     if (parallel) await renderer.compileAsync(scene, camera);
     else {
-      const meshes = [];
+      // Una malla por cada material y tipo de malla: las demás usan el mismo programa
+      const meshes = [], seen = new Set();
       modelGroup.traverse(o => { if (o.isMesh) meshes.push(o); });
       meshes.forEach(m => { m.visible = false; });
+      const firsts = meshes.filter(m => {
+        const key = [].concat(m.material).map(x => x.uuid).join() + (m.isInstancedMesh ? (m.instanceColor ? 'ic' : 'i') : '') + (m.castShadow ? 's' : '');
+        return !seen.has(key) && seen.add(key);
+      });
       renderer.setScissorTest(true);
       renderer.setScissor(0, 0, 1, 1);
-      for (const m of meshes) {
+      for (const m of firsts) {
         const programs = renderer.info.programs.length;
+        // Se dibuja aunque quede fuera del encuadre
+        const culled = m.frustumCulled;
+        m.frustumCulled = false;
         m.visible = true;
         renderer.render(scene, camera);
         m.visible = false;
+        m.frustumCulled = culled;
         if (renderer.info.programs.length > programs) await yieldToMain();
       }
       meshes.forEach(m => { m.visible = true; });
       renderer.setScissorTest(false);
       renderer.clear();
     }
+    hidden.forEach(o => { o.visible = false; });
     await yieldToMain();
     ready = true;
     section.classList.add('has-webgl');
@@ -2347,6 +2365,7 @@
         restoreGlow(highlighted);
         highlighted = null;
         selectPart(null, true);
+        if (model.onSelect) model.onSelect(null);
       }
       goTo(currentView(), instant);
     }

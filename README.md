@@ -101,14 +101,16 @@ compilar nada. Fuentes, refrigeración y cajas llegarán por fases (plan en [`do
 
 - **Un PC real** (`pages/my-pc.html`, destacado en la portada y en la barra): Intel Core i5-14600KF, MSI B760
   GAMING PLUS WIFI DDR4, 4 × 8 GB Corsair Vengeance RGB PRO DDR4-3200, GIGABYTE RTX 5070 WINDFORCE OC SFF,
-  KIOXIA EXCERIA PLUS G3 1 TB, Samsung 980 500 GB, Seagate BarraCuda 1 TB, MSI MAG CORELIQUID A13 240,
-  Corsair RM750 y Corsair 4000D AIRFLOW. Cada pieza enlaza a su ficha del catálogo o a la web del fabricante.
+  KIOXIA EXCERIA PLUS G3 1 TB, Samsung 980 500 GB, Seagate BarraCuda 1 TB, MSI MAG CORELIQUID A13 240 (centrado
+  en el techo), Corsair RM750, Corsair 4000D AIRFLOW y 3 × Corsair iCUE SP120 RGB ELITE delante con su Lighting
+  Node CORE. Cada pieza enlaza a su ficha del catálogo o a la web del fabricante.
 - **Torre en 3D a escala real** (medidas de los fabricantes, sin logotipos): clic en una pieza o lista con
   teclado, desmontar y montar en el orden real, paso a paso con la explicación de cada paso, vista
-  explosionada, sin cristal o sin frontal, caja transparente, cables, flujo de aire, RGB con color y cinco
-  cámaras. Sin WebGL, la lista de piezas y sus fichas siguen funcionando.
+  explosionada, sin cristal o sin frontal, caja transparente, cables, flujo de aire, RGB con color y efecto
+  (fijo, respiración, arcoíris y ola) y cinco cámaras. Menos detalle en equipos modestos. Sin WebGL, la lista de
+  piezas y sus fichas siguen funcionando.
 - **Con los datos**: ficha resumen, compatibilidad (las comprobaciones de placa, memoria y almacenamiento de
-  la web y las propias de este PC), consumo estimado y margen de la fuente, holguras dentro de la caja,
+  la web y las propias de este PC, también los cabezales de ventilador, USB y RGB libres), consumo estimado y margen de la fuente, holguras dentro de la caja,
   2,5 TB con el uso propuesto de cada unidad, mejoras posibles y botón de compartir.
 
 ### Para toda la web
